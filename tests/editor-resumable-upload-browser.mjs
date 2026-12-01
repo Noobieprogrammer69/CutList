@@ -84,6 +84,7 @@ try {
   const first = await initialResponse.json(); assert.equal(first.offset, 0);
   await page.locator(".edit-error[role=alert]").waitFor({ timeout: 30000 });
   const interruptionMessage = await page.locator(".edit-error[role=alert]").textContent();
+  assert.match(interruptionMessage, /Upload interrupted.*select the same file again to resume saved chunks/i);
   assert.equal(aborted, true, "the second real chunk was interrupted");
   const statusBefore = await context.request.get(`${base}/api/uploads/${first.id}`); assert.equal(statusBefore.status(), 200);
   assert.equal((await statusBefore.json()).offset, CHUNK, "the completed first chunk persists");
@@ -101,9 +102,29 @@ try {
   const media = await context.request.get(`${base}${graph.assets[0].url}`); assert.equal(media.status(), 200);
   assert.deepEqual(await media.body(), original, "imported original bytes match the selected file");
   assert.deepEqual(await readFile(filename), original, "source file is unchanged");
+  // A deliberate cancel must keep its distinct message, and real server-side
+  // validation errors must not be rewritten as connectivity failures.
+  await page.unroute(/\/api\/uploads\/[a-f0-9]{32}$/);
+  const cancelFile = path.join(temp, "cancelled.wav"); await writeFile(cancelFile, original);
+  let signalChunk, releaseChunk;
+  const chunkStarted = new Promise(resolve => { signalChunk = resolve; });
+  const chunkReleased = new Promise(resolve => { releaseChunk = resolve; });
+  await page.route(/\/api\/uploads\/[a-f0-9]{32}$/, async route => {
+    if (route.request().method() !== "PUT") return route.continue();
+    signalChunk(); await chunkReleased;
+    await route.continue().catch(() => {});
+  });
+  await page.getByLabel("Import media file", { exact: true }).setInputFiles(cancelFile);
+  await chunkStarted;
+  await page.getByRole("button", { name: "Cancel upload", exact: true }).click();
+  await page.locator(".edit-error[role=alert]").filter({ hasText: "Upload cancelled." }).waitFor({ timeout: 10000 });
+  releaseChunk(); await page.unroute(/\/api\/uploads\/[a-f0-9]{32}$/);
+  await page.getByLabel("Import media file", { exact: true }).setInputFiles({ name: "a".repeat(256) + ".wav", mimeType: "audio/wav", buffer: Buffer.from([0]) });
+  await page.locator(".edit-error[role=alert]").filter({ hasText: "Choose a recording between 1 byte" }).waitFor({ timeout: 10000 });
   assert.deepEqual(errors, []);
   console.log(`Resumable browser upload passed: first ${CHUNK} of ${original.length} bytes persisted across failed second chunk and reload; reselect resumed at the saved offset and imported bytes matched.`);
   console.log(`Observed interruption message: ${interruptionMessage.trim()}`);
+  console.log("Cancellation retained its own message; the real server's validation error remained visible.");
 } finally {
   await browser?.close();
   for (const child of children.reverse()) await stop(child);
