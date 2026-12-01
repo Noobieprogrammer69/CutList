@@ -428,12 +428,20 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                     raise ValueError("This laptop editor supports at most eight simultaneous media clips. Reduce overlapping layers.")
                 seconds = (end - start) / FPS
                 command = ["ffmpeg", "-hide_banner", "-v", "error", "-nostdin", "-y", "-threads", "1", "-filter_complex_threads", "1"]
+                offsets = []
                 for track, clip in media:
                     asset = assets[clip["assetId"]]
                     if asset["kind"] == "image":
+                        offsets.append(0)
                         command += ["-loop", "1"]
                     else:
-                        command += ["-ss", f"{(clip['sourceInFrame'] + start - clip['startFrame']) / FPS:.9f}"]
+                        source_frame = clip["sourceInFrame"] + start - clip["startFrame"]
+                        # Decode from a nearby earlier keyframe, preserving the
+                        # picture that spans the in-point. Seeking exactly to an
+                        # in-between timestamp discards that picture altogether.
+                        seek_seconds = max(0, source_frame // FPS - 2)
+                        offsets.append(source_frame - seek_seconds * FPS)
+                        command += ["-noaccurate_seek", "-ss", str(seek_seconds)]
                     command += ["-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(asset["path"])]
                 filters = [f"color=c={project['background']}:s={project['width']}x{project['height']}:r={FPS}:d={seconds:.9f}[base]", f"anullsrc=r=48000:cl=stereo,atrim=duration={seconds:.9f}[silence]"]
                 picture, audios = "base", ["silence"]
@@ -449,7 +457,11 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                         scaled_pixels += width * height
                         if scaled_pixels > 3840 * 2160 * 3:
                             raise ValueError("This zoom exceeds the local renderer's memory bound. Reduce scale or canvas resolution.")
-                        filters += [f"[{index}:v]trim=duration={seconds:.9f},setpts=PTS-STARTPTS,fps={FPS},scale={width}:{height}:flags=lanczos,setsar=1[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
+                        # Anchor the conversion to the coarse seek's time origin.
+                        # Convert before trimming so frames spanning the in-point
+                        # can survive fractional-rate and variable-rate sources.
+                        offset = offsets[index]
+                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
                         picture = f"p{index}"
                     if asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
                         gain = str(clip.get("volume", 1))
@@ -459,7 +471,7 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                             duration = clip["durationFrames"] / FPS
                             f = min(fade["seconds"], duration / 2)
                             gain += f"*min(1,max(0,(t+{offset:.9f})/{f}))*min(1,max(0,({duration - offset:.9f}-t)/{f}))"
-                        filters.append(f"[{index}:a]atrim=duration={seconds:.9f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
+                        filters.append(f"[{index}:a]atrim=start={offsets[index] / FPS:.9f}:duration={seconds:.9f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
                         audios.append(f"a{index}")
                 subtitle = work / f"captions-{section}.ass"
                 subtitle.write_text(subtitles(project, active, assets, start, end, caption_lookups))
