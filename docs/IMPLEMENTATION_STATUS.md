@@ -1,6 +1,12 @@
-# Implementation status — 2026-11-29
+# Implementation status
 
-Current target: first working editor milestone (phases1–2 plus the three essential registry blocks fromphase3). The implementation is integrated and unit/API/media/build verified. **The complete first milestone is not accepted yet: ordinary browser interaction and visual parity verification remain blocked by this sandbox.** Full SaaS and later phases are not complete.
+## Current status — December 1, 2026
+
+The ordinary editor and clip-discovery browser workflows have passed, including actual editor MP4/SRT upload, editing, fresh-page reopen and export. Focused browser/export comparisons cover synthetic clip boundaries, overlay ordering and caption onset with documented tolerances. The scoped first local-editor milestone is accepted after two independent reviews, a full Python run (153 tests, 145 passed and eight optional skips), focused editor checks, TypeScript and production build. Tested synthetic comparison tolerances are recorded below; no general codec, whole-frame or sample-accurate parity is claimed. Advanced editor capabilities, accounts and production SaaS are still incomplete. See the latest entries below and HANDOFF.md for actual tests and ongoing work.
+
+## Historical baseline — November 29
+
+The following section records the initial sandbox and test state; later dated updates supersede its then-current blockers.
 
 ## Shipped source in this increment
 
@@ -211,3 +217,11 @@ QA-008 completed: agent and independent reviewer real browser/export test passed
 QA-008 synthetic cut-boundary regression pushed non-force to GitHub development/editor-reliability at 686ed5e after path and common credential-pattern checks; durable bundle verified. UI-011/MED-012 continue.
 
 UI-011 completed: full isolated Chromium workflow passed closing original editor page and reopening saved project in a fresh page in the same browser context, graph equality/visible clips/playback/export. Independently reviewed, integrated 2d0b7fc; this is not a browser or worker restart test.
+
+UI-011 fresh-page recovery acceptance pushed non-force to GitHub development/editor-reliability at 3aa6ddd after path and common credential-pattern checks; durable bundle verified. MED-012 caption onset comparison active.
+
+MED-012 completed: agent and independent reviewer passed normal/trim/section caption-onset browser vs sequential export test; bounds <=8px at1280, sampled centered ASCII cue. Integrated 1cccec7/5ff7919. npm run test:editor:caption-onset requires optional OpenCV (cv2) in .venv; no universal rendering guarantee.
+
+## First local-editor milestone accepted
+
+The eleven requested interactions passed in a real browser, including real MP4/SRT upload and closing/reopening the saved project in a fresh page within the same context. Independent preview/export tests cover sampled cut, layering and caption-onset cases with stated tolerances. Full regression: 153 Python tests, 145 passed and eight optional model skips; timeline23, gestures13, viewport12, playback14, recovery8 and checkpoint8 passed; TypeScript and production build passed. This does not complete the entire phase-2 feature inventory, prove sample-accurate A/V or every codec/font, benchmark 7–15 hour footage, or provide production accounts/security. Scaled-title guard remains conservative. Phase 3 begins in small tested blocks.

@@ -185,3 +185,15 @@ QA-008 synthetic cut-boundary regression pushed non-force to GitHub development/
 UI-011 source-reviewed test b6821a9 is in verified bundle; full browser run is in progress and has not yet passed.
 
 UI-011 completed: full isolated Chromium workflow passed closing original editor page and reopening saved project in a fresh page in the same browser context, graph equality/visible clips/playback/export. Independently reviewed, integrated 2d0b7fc; this is not a browser or worker restart test.
+
+UI-011 fresh-page recovery acceptance pushed non-force to GitHub development/editor-reliability at 3aa6ddd after path and common credential-pattern checks; durable bundle verified. MED-012 caption onset comparison active.
+
+MED-012 WIP 4515f4a preserved in verified bundle on development/caption-onset-investigation; automated test has not yet passed. Chromium paused-seek may return stale frames; use sequential decoded export as oracle.
+
+MED-012 completed: agent and independent reviewer passed normal/trim/section caption-onset browser vs sequential export test; bounds <=8px at1280, sampled centered ASCII cue. Integrated 1cccec7/5ff7919. npm run test:editor:caption-onset requires optional OpenCV (cv2) in .venv; no universal rendering guarantee.
+
+QA-009 phase gate: lead running full Python regression; editor_ui and clipboard_review independently assess first milestone against actual tests/limitations. UI-001/INT-001/REV-001 remain unchanged until evidence is reviewed.
+
+QA-009, UI-001, INT-001 and REV-001 COMPLETED for the scoped first local-editor milestone; 153 Python tests (145 pass/8 optional skip), focused editor suites, TypeScript, build and two independent reviews passed. Phase3 BLOCK-002 now active in a narrow block increment; broad phase2/SaaS not complete.
+
+Phase3 shared contract: grayscale v1, no parameters, free visual block on video tracks (video/image), clip duration; applies to media only, captions/audio unchanged. editor_ui owns frontend registry/model/preview and tests; specialists owns Python validation/render and media tests, separate worktrees. Both raise compatible distinct block cap 3→4. Independent preview/export comparison required before exposure acceptance.

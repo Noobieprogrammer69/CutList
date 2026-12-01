@@ -44,7 +44,8 @@
     "test:editor:title-warning": "node tests/editor-title-export-warning.mjs",
     "test:editor:title-warning:browser": "node tests/editor-title-export-warning-browser.mjs",
     "test:editor:layer-order": "node tests/editor-layer-order-browser.mjs",
-    "test:editor:milestone-parity": "node tests/editor-milestone-parity-browser.mjs"
+    "test:editor:milestone-parity": "node tests/editor-milestone-parity-browser.mjs",
+    "test:editor:caption-onset": "node tests/editor-caption-onset-browser.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
