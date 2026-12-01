@@ -155,6 +155,10 @@ def validate(project, assets):
         total_transitions += len(transitions)
     if total_transitions > 10000:
         raise ValueError("Use at most 10,000 transitions per project.")
+    if not total_transitions:
+        if len(clip_ids) - len(assets) > 10000:
+            raise ValueError("Use at most 10,000 clip instances per project.")
+        return project
     lower_indexes = []
     for track in tracks:
         if track["kind"] == "video" and not track["hidden"]:
