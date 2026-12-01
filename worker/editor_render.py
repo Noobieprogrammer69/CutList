@@ -182,9 +182,24 @@ def probe(path, name):
             if max(display_width, display_height) > 32768:
                 raise ValueError("The recording's display dimensions exceed the local editor limit. Re-export a smaller square-pixel recording.")
             dimensions = {"width": display_width, "height": display_height}
-        check = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(path), "-t", "0.1", "-f", "null", "-"], capture_output=True, timeout=30)
+        check_command = ["ffmpeg", "-v", "error", "-nostdin", "-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(path)]
+        # ffprobe reports encoded dimensions, while FFmpeg and browsers both
+        # apply still-image EXIF rotation when decoding. Ask the same decoder
+        # used by export for its first displayed frame's dimensions. Framehash
+        # has a small, bounded text output and does not write a decoded image.
+        check_command += (["-map", "0:v:0", "-frames:v", "1", "-threads", "1", "-f", "framehash", "-"] if image
+                          else ["-t", "0.1", "-f", "null", "-"])
+        check = subprocess.run(check_command, capture_output=True, timeout=30)
         if check.returncode:
             raise ValueError("The file header is readable but its media cannot be decoded. Re-export as H.264/AAC MP4 or WAV.")
+        if image:
+            match = re.search(rb"(?m)^#dimensions 0: (\d+)x(\d+)\s*$", check.stdout)
+            if not match:
+                raise ValueError("Could not determine the decoded image dimensions. Re-export it as a PNG or JPEG and try again.")
+            width, height = map(int, match.groups())
+            if not 0 < width <= 32768 or not 0 < height <= 32768 or width * height > 7680 * 4320:
+                raise ValueError("The decoded image exceeds the local editor's size limit. Re-export a smaller image.")
+            dimensions = {"width": width, "height": height}
         format_name = info.get("format", {}).get("format_name", "")
         mime = {"png_pipe": "image/png", "jpeg_pipe": "image/jpeg", "webp_pipe": "image/webp", "mp3": "audio/mpeg", "wav": "audio/wav", "flac": "audio/flac", "ogg": "audio/ogg", "matroska,webm": "video/webm" if video else "audio/webm"}.get(format_name, "video/mp4" if video else "audio/mp4")
         return {"mimeType": mime, "name": name, "kind": "image" if image else "video" if video else "audio", "durationFrames": 16 * 3600 * FPS if image else max(1, math.floor(duration * FPS + .0001)), "hasAudio": bool(audio), **dimensions, "captions": []}
@@ -197,6 +212,24 @@ def probe(path, name):
 def params(clip, kind):
     block = next((b for b in clip.get("blocks", []) if b["blockId"] == kind), None)
     return {**BLOCKS[kind], **block["parameters"]} if block else None
+
+
+def refresh_image_dimensions(project, assets, check=lambda: None):
+    """Correct old asset metadata in memory without altering saved projects."""
+    images = {clip["assetId"] for track in project["tracks"] if not track["hidden"] and track["kind"] == "video"
+              for clip in track["clips"] if assets[clip["assetId"]]["kind"] == "image"}
+    if not images:
+        return assets
+    refreshed = dict(assets)
+    for identifier in images:
+        check()
+        asset = assets[identifier]
+        current = probe(asset["path"], asset.get("name", "image"))
+        check()
+        if current["kind"] != "image":
+            raise ValueError("A saved image is missing or has changed. Re-import it before exporting.")
+        refreshed[identifier] = {**asset, "width": current["width"], "height": current["height"]}
+    return refreshed
 
 
 def ass_stamp(seconds):
@@ -401,6 +434,7 @@ def render(project, assets, output, progress=lambda value, message: None, check=
     """Render originals in bounded active-clip intervals, then losslessly join."""
     check()
     validate(project, assets)
+    assets = refresh_image_dimensions(project, assets, check)
     validate_scaled_title_exports(project)
     visible = [(t, c) for t in project["tracks"] if not t["hidden"] for c in t["clips"]]
     if not visible:
