@@ -78,6 +78,8 @@ try {
     // the export must correct geometry in memory without changing either.
     const seed=`import json,sqlite3,sys\ndb=sqlite3.connect(sys.argv[1]);pid,aid=sys.argv[2:]\nr=db.execute('select data from editor_assets where id=? and project=?',(aid,pid)).fetchone();assert r\na=json.loads(r[0]);a['width'],a['height']=120,80\ndb.execute('update editor_assets set data=? where id=? and project=?',(json.dumps(a),aid,pid))\nr=db.execute('select data from editor_projects where id=?',(pid,)).fetchone();assert r\np=json.loads(r[0]);items=[x for x in p['assets'] if x['id']==aid];assert len(items)==1;items[0]['width'],items[0]['height']=120,80\ndb.execute('update editor_projects set data=? where id=?',(json.dumps(p),pid));db.commit();db.close()`;
     execFileSync(path.resolve('.venv/bin/python'),['-c',seed,path.join(data,'cutlist.sqlite3'),projectId,asset.id]);
+    const assetRow=()=>execFileSync(path.resolve('.venv/bin/python'),['-c',"import sqlite3,sys; db=sqlite3.connect(sys.argv[1]); r=db.execute('select data from editor_assets where id=? and project=?',(sys.argv[2],sys.argv[3])).fetchone(); assert r; print(r[0])",path.join(data,'cutlist.sqlite3'),asset.id,projectId],{encoding:'utf8'});
+    const savedAssetRow=assetRow();
     await page.reload();await saved();project=await graph();assert.deepEqual([project.assets[0].width,project.assets[0].height],[120,80]);
     const img=page.locator('.edit-visual-layer img').first();await img.waitFor();
     await page.waitForFunction(()=>{const i=document.querySelector('.edit-visual-layer img');return i&&i.complete&&i.naturalWidth===80&&i.naturalHeight===120;});
@@ -95,6 +97,7 @@ try {
     for(let i=1;i<5;i++)for(let channel=0;channel<3;channel++)assert.ok(Math.abs(shown[i][channel]-expected[i-1][channel])<=20,`orientation ${orientation}: incorrect displayed corner ${i} ${shown[i]}`);
     for(let i=0;i<points.length;i++)for(let channel=0;channel<3;channel++)assert.ok(Math.abs(shown[i][channel]-exported[i][channel])<=25,`orientation ${orientation}: ${JSON.stringify({shown,exported})}`);
     assert.deepEqual(await graph(),project,'export must not rewrite the saved project or stale metadata');
+    assert.equal(assetRow(),savedAssetRow,'export must not rewrite the server-owned asset record');
     const after=await page.request.get(`${base}${asset.url}`);assert.equal(after.status(),200);assert.deepEqual(await after.body(),source,'original JPEG must stay unchanged');
     console.log(`EXIF ${orientation} editor preview/export matches:`,JSON.stringify({shown,exported}));
   }
