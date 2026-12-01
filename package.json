@@ -39,7 +39,11 @@
     "benchmark:editor:playback": "node scripts/benchmark_editor_playback.mjs",
     "test:editor:captions": ".venv/bin/python -m unittest discover -s worker/tests -p test_editor_caption_parity.py -v",
     "test:editor:import-recovery": "node tests/editor-import-recovery-browser.mjs",
-    "test:editor:upload-resume": "node tests/editor-resumable-upload-browser.mjs"
+    "test:editor:upload-resume": "node tests/editor-resumable-upload-browser.mjs",
+    "test:editor:frame-seek": ".venv/bin/python -m unittest worker.tests.test_editor_frame_seek -v",
+    "test:editor:title-warning": "node tests/editor-title-export-warning.mjs",
+    "test:editor:title-warning:browser": "node tests/editor-title-export-warning-browser.mjs",
+    "test:editor:layer-order": "node tests/editor-layer-order-browser.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
