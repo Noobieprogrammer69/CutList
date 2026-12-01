@@ -241,3 +241,11 @@ Grayscale frontend/backend reviewed and integrated f7e239d/d61eab2. Root targete
 BLOCK-003/BLOCK-004/QA-010 completed: Black & white block applies to video/image media only with declarative v1 empty parameters, undo/redo and serialization. Frontend and backend independently reviewed; root unit3/media4/TypeScript passed, agent and independent reviewer browser/export regression passed (synthetic blue preview RGB18/18/18 vs export17/17/17; yellow caption preserved). Separate RGBA rendering tests pass; single browser fixture is not universal parity. Integrated d61eab2/f7e239d/6e345f5. BLOCK-002 remains active for later block categories.
 
 Phase3 grayscale increment production build passed on integrated source.
+
+BLOCK-006 remains IN_PROGRESS and gated. The scoped readiness implementation and public-path acceptance scaffold are isolated; simulated decoder-stall and moving-frame coverage must pass and be reviewed, and the normal-interface test has not yet run. Drag-to-seam is being implemented in a separate worktree.
+
+BLOCK-006 simulated mid-playback stall correctly held timeline/audio but failed to resume in the isolated test; the feature remains disabled. A broad active-media buffering contract is being assessed. The public-test synthetic moving fixture was generated/decoded independently, but the normal browser/export test remains unrun. AI-002 backend handoff investigation started separately.
+
+BLOCK-006: simulated incoming stall/resume now passes in the isolated harness, but ordinary active-media/post-seam synchronization is still unimplemented and feature remains gated. AI-002: isolated media-transfer primitive has passing security/race tests; independent media ownership and public API remain incomplete.
+
+An independent rerun of the isolated transition harness failed a pause-in-transition assertion after earlier checks passed; the failure is under diagnosis and no transition release is approved.

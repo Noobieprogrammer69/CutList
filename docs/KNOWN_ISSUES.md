@@ -50,3 +50,9 @@ MED-010 review: pre-existing audio delay may be collapsed when source audio stre
 MED-010 update: representative CFR/VFR seek and leading delayed AAC audio now pass real-render and Chromium comparisons. Negative or discontinuous source timestamps, later gaps, other codecs/browser implementations and exact audio timing remain unverified; decoding can start at an earlier GOP keyframe, with no strict seek-cost bound.
 
 MED-011 real browser/export checks refuted the suspected stacking mismatch for three tested overlap cases: captions over video and titles over captions match in preview/export. This establishes these cases only; reusable regression in progress.
+
+Cross-dissolve remains unavailable while incoming-media readiness and normal-path preview/export are verified. The isolated stall simulation does not establish behavior for real network/hardware stalls or other media tracks; one-frame and seam-edge cases require targeted evidence.
+
+AI-002 transfer WIP hard links a completed discovery source into editor storage. It survives unlink but would share in-place content changes; independent immutability has not been established. Keep it unexposed until addressed and owner-checked API coverage passes.
+
+Actual-byte-range buffering test 9c3e46f times out in setup before Play; the test must accept metadata readiness and verify a real waiting event after playback starts. This is not proof of product stall behavior.

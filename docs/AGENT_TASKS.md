@@ -211,3 +211,11 @@ Guarded foundation and Project JSON unloaded-state fix passed independent review
 Correction: experimental renderer was accidentally cherry-picked to shared integration during harness setup and briefly pushed as 6688bf6; public export remained gated. Lead pushed non-force revert 24bc7ba and verified its tree equals the reviewed foundation a52fcd1. Preserve original WIP branch, use only dedicated agent worktrees, and push reviewed commit hashes rather than moving HEAD.
 
 MED-014 completed: lead/agent passed and QA reviewed standalone 90-frame millisecond-PTS regression b186711, integrated as 7bd6cff; separate Chromium H.264 sample confirms tested source-PTS behavior. No renderer change. UI and media agents continue isolated transition work; public gates remain in place.
+
+BLOCK-006: editor_ui owns readiness preview and test harness (912b3df/7e06711); clipboard_review owns a new isolated seam-drag adapter in /tmp/cutlist-dissolve-seam-drag, branch agent/dissolve-seam-drag, with no shared editor-core ownership. specialists independently reviewed readiness and is inactive. Lead owns integration/checkpoints; public feature gates stay closed.
+
+specialists assigned AI-002 in a new isolated worktree based on verified fd86448; inspect source ownership, durable media and safe handoff, and implement/test a small backend increment if safe. No transition-renderer/UI ownership. clipboard_review continues seam drag; editor_ui investigates synchronization and a failing stall-resume case.
+
+AI-002 specialist worktree /tmp/cutlist-discovery-editor, branch development/discovery-editor-foundation; owns a new transfer primitive and tests, with editor/worker shared interfaces only after review. Source expiry and cleanup race are explicit design constraints. BLOCK-006 WIP c99889e/e423f9b remain unmounted and gated.
+
+clipboard_review handed off isolated drag 7f2a66f and starts a separate ordinary-playback buffering browser regression in a new worktree; owns only new test files, not editor core. editor_ui owns coordinator/preview work; specialists owns discovery-transfer API work.
