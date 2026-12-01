@@ -408,6 +408,21 @@
       "acceptance": "Security/performance/browser/recovery/migration audits, observability and deploy approval",
       "status": "PENDING",
       "validation": []
+    },
+    {
+      "id": "RTK-001",
+      "phase": 0,
+      "title": "Verify RTK automatic command output and native-subagent inheritance",
+      "owner": "lead",
+      "dependencies": [
+        "REC-001"
+      ],
+      "acceptance": "Actual ordinary main-agent and two native-subagent git/status/log/search inspections; before/after global RTK counters, effective output comparison and sandbox limits recorded; permanent AGENTS instructions added without duplicate hooks/config changes",
+      "status": "COMPLETED",
+      "validation": [
+        "Initial and post-inspection RTK JSON snapshots remain1command/25input/12output/13saved/52percent/6ms. Both actual native agents independently observed condensed ordinary git status and grouped file search versus raw subprocess control; non-mutating history.db O_RDWR probes fail EROFS30 in all contexts. No extra savings credited.",
+        "Actual native rtk_editor_audit independently reviewed report/instructions and approved. Main and child preservation comparisons confirm existing AGENTS product/recovery/Agent Office sections unchanged.4global config SHA256 hashes match;1inspected RTK handler remains. npm run recover validates29tasks. Verification is completed with accounting limitation: EROFS30 history DB, zero recorded delta; no internal event-trace or billed token claim."
+      ]
     }
   ],
   "agents": [
@@ -545,6 +560,26 @@
         "tests/editor-caption-fixture.mjs",
         "docs/agent-reports/CAPTION_PARITY.md"
       ]
+    },
+    {
+      "id": "rtk_editor_audit",
+      "taskIds": [
+        "RTK-001"
+      ],
+      "worktree": "/home/jover/CutList",
+      "branch": "main",
+      "active": false,
+      "files": []
+    },
+    {
+      "id": "rtk_media_audit",
+      "taskIds": [
+        "RTK-001"
+      ],
+      "worktree": "/home/jover/CutList",
+      "branch": "main",
+      "active": false,
+      "files": []
     }
   ]
 }

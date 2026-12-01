@@ -1,4 +1,16 @@
+@/home/jover/.codex/RTK.md
+
 # Cutlist development instructions
+
+## RTK command output and native agents
+
+Read `/home/jover/.codex/RTK.md` in the main agent and native subagents. Run ordinary commands such as `git status`, `git log` and `rg` normally; allow the installed integration to optimize supported output automatically. Do not manually add RTK prefixes merely to make verification counters increase. Batch related read-only commands when useful and preserve complete errors and exit statuses.
+
+Treat condensed output as the complete result unless it explicitly supplies a recovery path. Use `rtk bypass <cmd>` only when output is unusable: unexpectedly empty, inconsistent with its exit code, or garbled. Do not bypass merely because output is shorter.
+
+For RTK verification, record `rtk gain` or `rtk gain --format json` before and after real main-agent and native-subagent commands. Statistics are global and RTK token estimates are not billed model-token measurements; do not add the same global snapshot across agents or credit pre-existing savings. Confirm output compression separately from statistics recording. If the history database is read-only or counters do not advance, report the observed limitation and unrecorded delta honestly; do not reset statistics, relocate the database or bypass sandbox permissions to manufacture savings. Instructions alone do not prove hook execution or inheritance.
+
+Do not install duplicate hooks, run RTK initialization/uninstallation, or rewrite existing Codex/RTK configuration during routine development. Reuse the installed integration and preserve Agent Office configuration, statuses, peer checks and the recovery protocol below. Read-only audits may share this checkout with no owned source files; implementation agents still require separate branches/worktrees and disjoint ownership. See `docs/RTK_VERIFICATION.md` for the latest measured behavior and sandbox limits.
 
 ## Product and preservation
 
