@@ -476,7 +476,7 @@ try {
     buffer: Buffer.from("1\n00:00:01,000 --> 00:00:03,000\nFirst overlapping cue\n\n2\n00:00:00,000 --> 00:00:04,000\nSecond overlapping cue\n\n3\n00:00:01,000 --> 00:00:02,000\nTied overlapping cue\n"),
   });
   assert.equal((await captionResponse).status(), 200);
-  await page.getByText("Captions imported. Drop the Animated captions block onto a video clip.", { exact: true }).waitFor();
+  await page.getByRole("status").filter({ hasText: "Captions imported. Drop the Animated captions block onto a video clip." }).waitFor();
   await saved();
   const overlappingGraph = await graph();
   assert.equal(overlappingGraph.assets[0].captions.length, 3);
@@ -489,7 +489,7 @@ try {
   // Repeating a ~two-minute source 32 times tests distant viewport navigation
   // without requiring an hour-long media fixture or exporting an hour of video.
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
-  await page.getByRole("button", { name: "New project", exact: true }).click(); await saved();
+  await page.getByRole("button", { name: "New project" }).click(); await saved();
   await page.getByLabel("Project name", { exact: true }).fill("Long timeline viewport acceptance");
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByRole("button", { name: "Load sample", exact: true }).click();
