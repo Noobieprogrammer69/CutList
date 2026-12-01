@@ -1,0 +1,95 @@
+# Agent assignments and dependencies
+
+Maximum active children: three. Functional roles are real work assignments, not nine invented concurrent agents.
+
+| Agent | Roles / task IDs | Worktree / branch | Owned files |
+|---|---|---|---|
+| Lead /root | 1 architect/PM,4 AI audit,7 commercial roadmap,8 integration QA/security,9 recovery/DevOps; REC-001,AUD-001,INT-001 | checkout + /tmp/cutlist-development, development/editor-foundation | AGENTS.md, shared docs/tasks, navigation/dashboard, main.py integration, package scripts, recovery tooling |
+| editor_engine | 3 engine, architecture review; ENG-001 | /tmp/cutlist-engine, agent/editor-engine | app/editor/model.ts,blocks.ts; tests/editor-model.mjs; docs/agent-reports/ENGINE.md |
+| media_backend | 5 media,6 backend,9 deployment audit; MED-001 | /tmp/cutlist-media, agent/media-backend | worker/editor_api.py,editor_render.py; worker/tests/test_editor.py; docs/agent-reports/MEDIA.md |
+| frontend | 2 UI,7 business audit; UI-001 | /tmp/cutlist-frontend, agent/frontend | app/editor/page.tsx,editor-workspace.tsx,editor.css; tests/editor-browser.mjs; docs/agent-reports/FRONTEND.md |
+
+After implementation, assign independent review across these agents (REV-001), resolving critical findings before first-milestone acceptance. Agents report changed files, actual tests, limitations/dependencies and commit. No concurrent edits to core files. AI pipeline audit belongs to Lead; paid billing and marketplace implementation remain pending.
+
+## Final assignment checkpoint — 2026-11-29
+
+| Task | Actual result | Owner handoff |
+|---|---|---|
+| REC-001 / AUD-001 | COMPLETED: persistent recovery, audit and fresh baseline | Lead |
+| ENG-001 | COMPLETED: 19 model tests, TS/build; independent frontend review | editor_engine final ecaabc62; ENGINE.md |
+| MED-001 | COMPLETED: 14 real media/API tests and independent engine approval; integrated cookie/client contract passes | media_backend final 8a58c8f; MEDIA.md |
+| INT-001 | TESTING (browser gate pending): preserved clipping, added routes/lifecycle/shared render queue, 107-test suite passes with 8 optional skips | Lead |
+| UI-001 / REV-001 | BLOCKED: integrated UI/build/static review complete; ordinary browser acceptance still required | frontend final 2ff9f16; FRONTEND.md; Lead continues from HANDOFF.md |
+
+All three actual child agents have handed off and stopped. No agents are claimed active after their final messages. Lead persists checkpoints and verified commits/bundle. Next session should initialize only the review/implementation agents needed after reading current state. UI findings fixed: recovery draft preservation, save-before-project-read ordering, clamped preview frames, captured media-node pause and exclusive source/timeline audio. No screenshot or browser success is fabricated.
+
+## Resumed session assignments
+
+The previous agents have completed their handoffs. New actual agents work from integration a6b2e52 in separate worktrees:
+
+| Agent | Task / owned files | Worktree / branch |
+|---|---|---|
+| ui_review_resume | UI-002: workspace, new recovery.ts helper, editor-recovery/browser tests, UI_RESUME report | /tmp/cutlist-ui-review-resume / agent/ui-review-resume |
+| data_recovery | MED-002: editor_api.py, new editor_recovery.py, test_editor_recovery.py, DATA_RECOVERY report | /tmp/cutlist-data-recovery / agent/data-recovery |
+| Lead | REC-002: checkpoint scripts/tests; shared task/status/handoff docs; isolated recovery panel and integration | root + /tmp/cutlist-development |
+
+Fresh source comparison matches a6b2e52 except generated CHECKPOINT.md. Existing frontend untracked engine copies/node_modules are preserved, not reintegrated. Browser discovery is still empty and loopback binding returns EPERM. UI-001/REV-001 remain blocked; no later-phase feature expansion is underway. Structured active file ownership is in tasks.json agents[].
+
+## Reliability handoff — verified integration
+
+UI-002, MED-002 and REC-002 are COMPLETED against their unit/API/review acceptance criteria. Both actual resumed agents have handed off and stopped; tasks.json marks them inactive. UI tip bc858cb (earlier dade473,90090ba) and media tip 28d0857 are integrated as ccb7417,70017ce,704919b,4ff4973. Lead owns the recovery panel/CSS, checkpoint tooling, package scripts and final integration documents. Media ownership also included editor_render.py for the inherited render lease.
+
+Independent review: Lead reviewed the UI operation gate/save call sites and media API/recovery/lease diffs; ui_review_resume independently reviewed the Lead checkpoint helper and recovery panel and ran all8 checkpoint tests. The review found a save/media revision race and stale recovery-panel project render; both were corrected before acceptance. Reports: UI_RESUME.md, DATA_RECOVERY.md and QA_RESUME.md.
+
+UI-001/REV-001 remain BLOCKED; INT-001 stays TESTING. No ordinary-browser milestone or visual parity pass is inferred. Reinitialize only necessary agents after the HANDOFF gate can be exercised.
+
+## Current core gesture assignments
+
+Two actual children resumed from verified0f1adbc: timeline_gestures owns ENG-002 in /tmp/cutlist-timeline-gestures (agent/timeline-gestures), new timeline.ts planner/test/report only; timeline_ui owns UI-003 in /tmp/cutlist-timeline-ui (agent/timeline-ui), workspace/CSS/browser-runner/report only. UI borrows the engine helper for compilation without committing it. Lead owns shared contracts/integration/status and MED-003 real API/export contract tests. No concurrent ownership. Browser connection and local sockets remain unavailable; UI-003 and the full first milestone require eventual ordinary-browser acceptance.
+
+## Gesture increment handoff
+
+ENG-002 is COMPLETED: timeline_gestures tip8d1b2e6 integrated0d51d51;13 planner tests,19 model tests and TypeScript pass; Lead and UI agent independently approved. MED-003 is COMPLETED: Lead real JS-planner/cookie-API/FFmpeg contract passed and engine agent independently reviewed it; commit e9738b9 includes that test.
+
+UI-003 is TESTING: timeline_ui tip5e65324 integratedfc18b59; source review by timeline_gestures and Lead approved after resolving canceled canvas drops, zero-motion trim snapping, duplicate planning, narrow handles and stale block hits during scrolling. UI agent also reviewed final engine helper. See TIMELINE_UI.md, TIMELINE_GESTURES.md and QA_TIMELINE.md for actual evidence/limitations.
+
+Both current children have handed off and stopped. Structured assignments are inactive; borrowed node_modules/timeline.ts in UI worktree are not unfinished independent work. Lead owns final integration/tests/docs. Ordinary-browser acceptance remains the next gate for UI-003/UI-001/REV-001; do not accept these based on source review or API tests alone.
+
+## Current phase-two viewport assignments
+
+New actual children from db037b2: viewport_engine owns ENG-003 in /tmp/cutlist-viewport-engine (agent/viewport-engine): new viewport.ts, viewport tests, synthetic benchmark script/report. viewport_ui owns UI-004 in /tmp/cutlist-viewport-ui (agent/viewport-ui): workspace/CSS/browser cases/report. UI borrows helper only for compilation. Lead owns shared docs/integration/package scripts and QA-002 extension to the real API/export contract. No simultaneous core-file ownership.
+
+This addresses KI-005 timeline rendering of offscreen clips and all-duration ruler ticks, without bypassing browser acceptance or starting later phases. Previous children are finished/inactive. New tasks remain unaccepted until actual checks/review; browser interaction stays separate.
+
+
+Viewport integration checkpoint: engine74fdb221 integratedc3a63f3 and UI2172077 integrated4606c3b. Both actual agents handed off/inactive; independent reviews approved. Root viewport12/model19/TypeScript pass; fullPython regression and productionbuild are running. ENG-003 COMPLETED; QA-002 TESTING; UI-004 TESTING pending ordinary browser. Root main/d810a96 stays unchanged; no remote push.
+
+## Viewport handoff — reviewed integration
+
+Both actual children handed off and are inactive in tasks.json. viewport_engine74fdb221 integratedc3a63f3; viewport_ui2172077 integrated4606c3b. Engine independently reviewed UI final source and Lead's real full-graph export fixture. UI independently reviewed helper final source. Lead reviewed all owned diffs, requested fair benchmark geometry/labels and keyboard/pending-zoom fixes, then ran integrated checks. No unresolved critical source finding.
+
+ENG-003 and QA-002 COMPLETED; UI-004 TESTING pending the normal browser gate. Lead owns package commands, fixture extension, final integration/test evidence, shared docs and bundle. UI/engine report actual changed files/tests/dependencies in VIEWPORT_UI.md and VIEWPORT_ENGINE.md. Borrowed helper/node_modules in UI worktree are untracked compilation aids, not additional unfinished implementation. Full integrated123Python tests115passed/8optional skips; viewport12/model19/TypeScript/build passed. See QA_VIEWPORT.md for evidence and limitations.
+
+## Active phase-two preview lookup increment
+
+Recovery source matches verifiedf45bf68 (only generated checkpoint differs); fresh viewport12 and recover validation pass. Browser selection still reports unavailable and socket creation EPERM. UI-004/UI-003/full first milestone stay unaccepted; no later-phase work begins.
+
+Current ENG-004: actual preview_engine owns new playback.ts/read tests/CPU benchmark/report in /tmp/cutlist-preview-engine, branch agent/preview-engine fromf45bf68. Actual preview_ui owns workspace/browser cases/report in /tmp/cutlist-preview-ui, branch agent/preview-ui; borrows helper only for compilation. Lead owns QA-003 real API/FFmpeg fixture verification plus shared docs/tasks/integration. Dependencies/file ownership are recorded in tasks.json.
+
+Reason: existing activeClips scans all clip instances and caption .find scans source cues every playback frame even after timeline DOM culling. Introduce presentation read indices, preserve exact first-cue/half-open/source-time/hidden-layer behavior, keep original graph/renderer/sync unchanged. No benchmark or acceptance result for new work yet. Exact next steps: finish helper/tests, integrate UI, independently review, run relevant actual media/TypeScript/build checks, checkpoint/commit/bundle. Ordinary browser remains required for UI acceptance.
+
+## Preview read integration verified; export overlap correction active
+
+ENG-004 and QA-003 COMPLETED; UI-005 TESTING. Engine75168cba integrated7b7b08a; UI d54b4c12 integrated27a9fe7. Both actual children handed off/inactive after independent cross-reviews; Lead approved helper/tests/benchmark/UI. Root14preview unit tests,31real editor/API/media/recovery tests (9.449s), TypeScript/build and syntax passed on final source. Normal browser remains unavailable; UI-005/UI-004/UI-003/fullmilestone unaccepted.
+
+Root combined CPU benchmark: valid15h/10000clips/16tracks/45000cues with10000caption blocks,10warmups/100samples; oldmedian1.6795ms/p953.5994ms, indexedmedian0.0213ms/p950.0347ms; index1.415ms, lazyfirstquery3.9211ms. Selections/references/sourceframes are equal. These are CPU lookups, not browser/media/HD/RAM measurements. Logs/JSON persist in ignored test-evidence.
+
+Current MED-004, phase2: actual caption_parity agent in /tmp/cutlist-caption-parity, branch agent/caption-parity from27a9fe7, owns worker/editor_render.py plus new caption-parity Python/JS tests/report only. Lead confirmed existing export emits2 simultaneous overlapping cue events while old/new preview select first original-array cue. Resolve export to that same half-open priority with preserved pop animation phase and bounded per-job preparation, then independently review/test realFFmpeg pixels/source timing. No later-phase expansion. Lead owns shareddocs/tasks/checkpoints/integration. Exact nextsteps: finish/render-review/test MED-004, integrate, run relevant final regressions/build, checkpoint/commit/bundle; ordinary browser is still required.
+
+Lead MED-004 browser follow-up: tests/editor-browser.mjs now imports an actual overlapping SRT through Caption file, reads persisted cue order, checks actual source/caption boundaries and reopens. Syntax passed; ordinary-browser scenario authored/unexecuted. Root owns this browser-test extension after preview_ui handoff; active media agent owns only renderer/new tests/report, no collision.
+
+## Final preview/caption handoff
+
+All three actual children handed off/inactive. ENG-004/QA-003 completed from preview work; MED-004 completed after caption_parity5393e037 integrated9cc8e24. Media owns only renderer,new10test module,actualJSfixture,CAPTION_PARITY report. Lead independently reviewed sweep/cache/animation/guard/timestamp math and all10tests, then ran full133test regression (125pass8optional skips37.786s). Final source matches committed media bytes. No conflicts with prior UI ownership: Lead added only the overlapping-SRT ordinary-browser test after preview_ui handed off.
+
+UI-005 remains TESTING; earlier UI/REV/INT browser gates remain open. Current next owner is Lead for actual browser acceptance or justified explicit phase-two work; do not reinitialize finished agents or re-merge stale worktrees. Full assignment branches/files and task acceptance are in tasks.json; actual Git state is generated in CHECKPOINT.md.

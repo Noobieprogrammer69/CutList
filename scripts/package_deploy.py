@@ -6,10 +6,10 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = (
     "package.json", "package-lock.json", "next.config.ts", "tsconfig.json",
     "next-env.d.ts", "README.md", "MODEL-NOTICES.md", "DEPLOY-LIGHTNING.md",
-    ".env.example", ".env.hosted.example", ".gitignore", "cutlist",
+    ".env.example", ".env.hosted.example", ".gitignore", "cutlist", "AGENTS.md",
 )
 SOURCE_TYPES = {
-    "docs": {".md"},
+    "docs": {".md", ".json"},
     "benchmarks": {".json"},
     "app": {".ts", ".tsx", ".css"},
     "worker": {".py", ".txt", ".json"},

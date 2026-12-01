@@ -1,0 +1,47 @@
+# Editor engine contract
+
+New creative projects are independent of the legacy shortlist composition format. schemaVersion:1; fps:30; all starts/durations/source offsets are integer frames. Video exports are 30 fps; source seek time is sourceInFrame / 30. Quantization is at most one project frame per boundary; no accumulation of fractional seconds through edits.
+
+Assets contain ID, kind, durationFrames, dimensions, hasAudio, playback URL and source-timed caption cues. The server is authoritative for source file paths and asset ownership. Tracks have kind, locked/hidden/muted flags and clip instances. Clips contain timeline startFrame, sourceInFrame, durationFrames, volume, transform (normalized center x/y and contain-relative scale), optional text/style, versioned block instances. Separate instances may reuse the same source. Same-track collisions are validated; additional overlapping layers need explicit renderer support.
+
+A pure command reducer and history update the authoritative graph. A drag commits once after pointer/drop completion; intermediate ghost positions are ephemeral. Undo/redo restores the whole graph; server revision is a concurrency token, not an artistic edit. Autosave must not erase a newer server edit or lose a failed-save browser recovery draft.
+
+Initial blocks: caption-pop (whole-cue text scale 1 to 1.06 over first .12 seconds), punch-in (static 1.15 zoom multiplier), audio-fade (.3 second linear edges). Registry holds IDs, categories, defaults, target compatibility, duration/version/entitlement metadata and renderer identifiers. Unknown blocks are rejected, not silently rendered differently.
+
+Acceptance gate: two dragged/reordered portions, animated captions, zoom, music, directly positioned text, undo/redo, reopen, source-faithful export. Media verification checks timing/source order/audio/rendered pixels where feasible. Supported transforms, bounds, limits and rendering tolerance will be updated from actual implementation/tests before acceptance. Advanced controls remain on the roadmap until implemented.
+
+## Implemented bounds and validation evidence
+
+V1 supports up to 128 assets, 16 tracks, 1,000 clips per track / 10,000 total, and a 16-hour timeline. Dimensions are even, 64–3840 pixels per side. Gain is 0–1 to match native browser media volume. Same-track overlap is rejected; separate video tracks stack in array order, captions above all media, text above captions. Hidden layers retain timeline length. Unsupported properties (including rotation/speed/keyframes) and unsafe media URLs are rejected instead of silently ignored. Rotation/SAR in source metadata is normalized for displayed dimensions and tested; this is distinct from an editing rotation control.
+
+The same model passes 19 behavioral tests and a real JS-reducer -> cookie-authenticated API -> FFmpeg contract test. Export verification includes 90-frame source reorder/reuse and 150-frame client-generated composition, audio, caption escaping, zoom geometry and positioned text pixels. Final output timing tolerance is one 30 fps frame plus 2 ms for container duration; ASS timestamps quantize to 10 ms. Live preview corrects native seek drift above 120 ms; actual browser comparison is pending, so this threshold is an implementation setting rather than a measured synchronization guarantee. CSS/ASS typography can vary.
+
+Reorder packs that track from frame zero; ripple delete affects its track only. Advanced grouping, keyframes, explicit transitions, project-media relink/import bundles, multiselect drag remain pending. Horizontal viewport rendering is implemented/source-reviewed and awaits ordinary-browser acceptance. Initial imports use existing resumable uploads; manual editing does not invoke AI.
+
+## Frame-based gesture planning
+
+`timeline.ts` parses untrusted internal drag data and proposes the exact existing model command for both feedback and commit. It rejects extra fields/accessors/unknown blocks, stale clip references, incompatible/locked tracks, overlaps and invalid source ranges. Asset proposals carry stable project-local IDs. Same-track hits retain the documented packed reorder behavior; free moves preserve the captured grab offset and gaps. Both clip edges snap with a screen-distance threshold; the moving clip is excluded from its own targets.
+
+Non-ripple trim proposals clamp to source bounds, neighboring clips, one-frame minimum and16hour project limit. Start trimming changes timeline start and source-in together while retaining the old right edge. Proposals never modify history; committing one actual change creates one undo action. Pointer/canvas cancellation, native protected-mode caching, current block hit testing and edge scrolling are integrated in the workspace but await normal-browser acceptance (UI-003 TESTING). Keyboard edge arrows adjust one frame; Shift+arrows adjust one second. Press/release without movement makes no trim.
+
+Thirteen behavioral planner tests and a real planner->owned API->FFmpeg contract pass. The latter verifies150frames/5seconds of correctly trimmed/reordered/reused footage, intentional gaps, audio and immutable source bytes. Synthetic45kcaption planning medians were about10ms; this is not measured native browser or long-media performance. The UI reuses unchanged-frame proposals and memoizes transcript filtering rather than claiming an unmeasured speedup.
+
+## Horizontal viewport adapter
+
+`viewport.ts` is a presentation-only index/query layer over immutable track clip arrays. WeakMap caches a sorted copy/prefix-end index and ID lookup per array; binary searches select half-open project-frame intersections and retain long clips crossing the window. Returned objects are the original graph references. Up to8explicit pins are supported (UI uses selected/focused/active gesture); missing IDs never resurrect deleted edits. Reindexing occurs after immutable array changes. Truly dense visible intervals are never silently capped.
+
+Sticky150px labels consume screen width, not source/project time. The UI uses200px overscan, RAF-batched scroll/ResizeObserver measurements, stable keys and full-width lanes; only clip wrappers/ruler labels are culled. Tracks remain fully represented within the16-track limit. Adaptive roughly80px ticks have a256tick bound and correct hour labels. Center-preserving zoom and frame reveal change scroll only, not graph/history. Cancellation and project changes clear transient pins/pending zoom.
+
+Twelve helper behavior tests pass, including16h boundaries, invalid geometry, unsorted/long/dense intervals, identity/nonmutation, pins, zoom and ruler/reveal. The real API/FFmpeg fixture queries only one visible clip but saves/reopens/renders all three graph clips. A valid15h/10000clip16track synthetic plan generates16clip wrappers/22ruler labels at the measured viewport versus10000/10803previously. See TESTING.md and QA_VIEWPORT.md for exact CPU-only benchmark context. UI-004 stays TESTING; no actual browser speed/RAM/HD analysis or live-parity guarantee follows from these tests.
+
+## Indexed active preview and caption reads
+
+`playback.ts` exports createPreviewIndex(project), previewItemsAt(index, projectFrame), and captionAtFrame(captions, sourceFrame). Project and frame are distinct from source offsets. Integer frames outside[0,MAX_PROJECT_FRAMES) produce no item/cue; valid graph ranges remain enforced by the existing reducer/server, not by these read adapters. Asset and track arrays cache independently, reusing viewport indices and retaining original references. Captions index lazily per immutable array.
+
+The caption query exactly preserves the old original-array .find priority for unsorted, tied and overlapping cues. It never invents/reorders/drops real cues to meet a speed target. Normal nonoverlapping cues query in logarithmic time after index construction; dense overlapping/long spanning cues can still require a linear candidate scan. Real source frames are computed before querying. Full authoritative project data remains input to playback, saves and exports. Native synchronization and caption pop animation equations are unchanged. Source/build/CPU benchmark evidence never substitutes for actual browser decoder/visual verification.
+
+## Caption overlap export contract
+
+MED-004 export resolves first original-array active cue exactly as captionAtFrame, including unsorted/tied/nested overlaps. It does not sort stored captions or stack lower-priority cues on the same media clip; separate captioned video layers still stack in track order. Winner spans are prepared once per used asset per render job (O(nlogn) build/O(n) spans), queried in O(logn+returnedspans), and never serialized. Hidden layers remain excluded by the existing active-layer adapter.
+
+Animation onset is clip.startFrame + max(cue.startFrame - clip.sourceInFrame,0); elapsed uses the actual visible span start even after occlusion/section changes. Caption event timestamps floor integer frame time to the preceding centisecond, which falls after the preceding30fps frame and at/before the intended frame. This fixes one-frame-late selection caused by nearest rounding. The representation is<10ms early; ASS pop millisecond interpolation and CSS/font differences retain documented tolerance. General/text ass_stamp behavior is unchanged. Ten new actualJS/ASS/FFmpeg tests and the full133-test suite pass (125pass/8optional skips); no browser parity is certified.

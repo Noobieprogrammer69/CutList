@@ -1,0 +1,13 @@
+# Phase-two timeline integration review
+
+Lead owns coordination/integration and tests; timeline_gestures owns only timeline.ts/behavior tests/report; timeline_ui owns workspace/CSS/browser runner/report. Worktrees start at0f1adbc, with reviewed engine8d1b2e6 integrated as0d51d51. Original graph schema, media bytes, renderer and clipper remain unchanged.
+
+Lead independently reviewed engine payload parsing, exact-command validation, stable project-local insert IDs, locked/source/destination compatibility, half-open block targeting, grab-offset handling, deterministic snapping and non-ripple source/neighbor clamps. Thirteen actual tests cover the contracts; Lead's integrated execution passed13 and TypeScript. No critical planner blocker found.
+
+The engine agent independently reviewed Lead's cross-language fixture and real API/media test: no fake graph results, cookie owner checks, save/reopen, actual FFmpeg export,150frames/5seconds with expected source intervals/colors/gaps/audio, and unchanged source SHA256. Actual execution passed1 test in1.931s. Gap edge sampling permits the documented one-frame boundary tolerance; this is not a browser visual comparison.
+
+During UI review, Lead flagged duplicate per-event planning, missing same-integer trim dedup, stale asset references, cancel guards reset by ambiguous dragenter and keyboard propagation. The engine reviewer additionally found canvas-drop cancellation bypass, zero-movement trim snapping, long-caption per-render filtering and short-clip handle overlap. The UI agent resolved these before integration. Final tip5e65324 matches the independently approved source and was integrated asfc18b59; browser-runner syntax and productionbuild pass. The engine reviewer confirmed no remaining critical source issue. Ordinary-browser evidence remains pending; UI-003 must not be marked complete while that gate is blocked.
+
+Actual synthetic engine measurement:15hour generated45000caption/singleclip graph,12drop+12trim proposals. Drop median10.31ms/max17.39ms; trim median10.25ms/max12.14ms. No real long-stream/browser/GPU performance or speedup is inferred. Unchanged-frame proposals should be reused; full model validation is retained for correctness.
+
+Final integrated validation:123 Python tests,115 passed/8 optional skips in32.741s; strict TypeScript and productionbuild passed. Engine13 tests, model19 and recovery/checkpoint8 each passed during continuation. Final UI tip5e65324 was independently approved by engine reviewer and Lead, integratedfc18b59. Both agents handed off. Browser execution remains unavailable; UI-003 remains TESTING. No whole-platform completion is inferred.

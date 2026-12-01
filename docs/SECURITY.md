@@ -1,0 +1,15 @@
+# Security status and boundaries
+
+Current baseline is a local single-host app, not a production SaaS security certification. Opaque HttpOnly SameSite workspace cookies scope existing jobs/uploads/preferences; optional invitation key controls access. Origin validation protects mutations. Browser cookies are not recoverable user accounts. Hosted worker operators can access media on their disks.
+
+New editor APIs must independently validate owner on project, media and exports, use random opaque IDs, validate finite integer timing/size/range references, cap upload/render concurrency/cost and reject arbitrary paths, URLs, FFmpeg expressions and executable block data. Server manifests resolve immutable asset files. Saves require matching revisions. Incomplete uploads and interrupted jobs must fail usefully and allow recovery. Editor media has explicit user deletion, not silent analysis expiry.
+
+Existing processing runs local FFmpeg subprocesses; OS/container isolation and CPU/disk/time quotas require additional production hardening. No public deployment until account/tenant tests, rate limits, signed storage, resource sandboxing, secrets management, dependency audit, deletion/retention, backups and monitoring pass. No private media goes to third-party AI without informed authorization. Do not expose model/admin/setup services publicly. Billing later requires verified webhook signatures and sandbox tests; templates remain declarative with rights/moderation checks.
+
+## Reviewed recovery boundaries
+
+Recovery routes validate the cookie owner/project, opaque artifact ID and server-owned manifest path. Responses expose no host filesystem paths. Known incomplete imports are refused; restore runs the existing real media probe/decode path and atomically registers the asset. Registered originals cannot be discarded through interrupted-file endpoints. Inventory is bounded; symlinks and unsafe parent components are rejected. Cleanup requires a verified generated scratch tree and a free inherited render lease; uncertainty preserves files. Actual cross-owner, symlink, rollback, restart and active-child tests passed. Browser interaction remains pending.
+
+Development source snapshots exclude dotfiles, arbitrary roots and generated data; static source/destination symlinks are rejected. This is trusted local tooling, not a hostile-host filesystem sandbox. Neither recovery nor this review makes the local cookie-based app a production multi-tenant service.
+
+Timeline drag payloads are parsed as bounded references/frame ranges with strict own data fields; inherited properties, accessors, symbols, unknown blocks and extra keys are rejected. Every resulting command uses the existing model validation and server-owned project/asset/export validation. Protected-mode dragover cannot validate external MIME data; release-time validation is mandatory. Canceled/stale drops share one guard across timeline and canvas. No new file/URL/executable template capability or server authorization bypass was introduced. Actual parser/model/API tests pass; native browser interaction is still pending.

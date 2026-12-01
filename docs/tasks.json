@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 1,
+  "currentPhase": 2,
+  "currentTask": "UI-005",
+  "tasks": [
+    {
+      "id": "REC-001",
+      "phase": 0,
+      "title": "Persistent development recovery",
+      "owner": "lead",
+      "dependencies": [],
+      "acceptance": "Instructions, structured task validation and checkpoint inventory survive interruptions",
+      "status": "COMPLETED",
+      "validation": [
+        "AGENTS.md recovery instructions, 15 unique tasks, atomic checkpoint inventory and recovery validation installed; npm run checkpoint/recover passed 2026-11-29.",
+        "Verified complete Git bundle and restored a new independent checkout from it at055d985; restored npm run recover validation passed. Source archive127files2.4MB integrity/required recovery docs/private-data exclusions passed."
+      ]
+    },
+    {
+      "id": "AUD-001",
+      "phase": 0,
+      "title": "Repository audit and test baseline",
+      "owner": "lead",
+      "dependencies": [],
+      "acceptance": "Independent architecture/UI/media/AI/security/commercial findings; actual existing test baseline",
+      "status": "COMPLETED",
+      "validation": [
+        "Fresh baseline: npm test 92 tests, 84 passed, 8 optional skips, 23.636s; npm run typecheck passed; test:preview 4 passed; test:quality 7 authored fixtures passed. Engine/media/UI independent audit findings received."
+      ]
+    },
+    {
+      "id": "ENG-001",
+      "phase": 2,
+      "title": "Authoritative editor graph and commands",
+      "owner": "editor_engine",
+      "dependencies": [
+        "AUD-001"
+      ],
+      "acceptance": "Integer-frame model, source reuse/reorder, history and meaningful model tests",
+      "status": "COMPLETED",
+      "validation": [
+        "19 client model/history/registry tests passed on integrated source; strict TypeScript and Next production build passed. Independent frontend/root review; server limits aligned."
+      ]
+    },
+    {
+      "id": "MED-001",
+      "phase": 2,
+      "title": "Durable owned editor assets and faithful export",
+      "owner": "media_backend",
+      "dependencies": [
+        "AUD-001"
+      ],
+      "acceptance": "Owned storage, optimistic saves, sample/upload, background render; actual media/auth tests",
+      "status": "COMPLETED",
+      "validation": [
+        "14 actual API/FFmpeg tests passed, including ownership/ranges/CAS/recovery/cancel/rotation/source colors/frame count/audio/pixels. Independent engine review approved commit8a58c8f. Integrated client reducer+real cookie API+FFmpeg test passed (150frames5seconds). Shared render queue and lifecycle wired in main.py."
+      ]
+    },
+    {
+      "id": "UI-001",
+      "phase": 1,
+      "title": "Working drag-and-drop editor workspace",
+      "owner": "frontend",
+      "dependencies": [
+        "AUD-001",
+        "ENG-001",
+        "MED-001"
+      ],
+      "acceptance": "Normal browser first milestone upload/twoportions/reorder/captions/zoom/music/canvas/undo/reopen/export",
+      "status": "BLOCKED",
+      "validation": [
+        "Workspace integrated; TypeScript and production build pass. Independent review fixed stale project opening, unresolved-draft overwrite, source/timeline audio exclusivity, playhead bounds and media pause cleanup. Normal browser runner authored+syntax checked; attempted preflight exits because localhost unreachable. In-app browser unavailable; socket bind EPERM. Ordinary UI acceptance remains required."
+      ]
+    },
+    {
+      "id": "INT-001",
+      "phase": 2,
+      "title": "Integrate dashboard/editor with preserved clipper",
+      "owner": "lead",
+      "dependencies": [
+        "ENG-001",
+        "MED-001",
+        "UI-001"
+      ],
+      "acceptance": "Navigation/project dashboard plus regressions, build and editor integration checks",
+      "status": "TESTING",
+      "validation": [
+        "Full integrated npm test107tests:99passed8optional skips in31.561s; timeline19pass, preview4pass, quality7authored fixtures pass, typecheck+productionbuild pass. Original clipping functions remain with additive /editor,/dashboard. Client-API-export cross-contract passes with real cookie middleware.",
+        "Implementation/regressions verified; complete acceptance waits for UI-001 normal browser gate, so status remains TESTING.",
+        "Resumed reliability integration: 122 Python tests, 114 passed / 8 optional skips (32.211s), checkpoint8, recovery8, fresh timeline19/preview4, TypeScript and production build passed. Still TESTING pending UI-001 browser acceptance."
+      ]
+    },
+    {
+      "id": "REV-001",
+      "phase": 2,
+      "title": "Independent review and milestone verification",
+      "owner": "independent_review",
+      "dependencies": [
+        "INT-001"
+      ],
+      "acceptance": "Critical findings resolved; actual browser/export evidence; limitations documented",
+      "status": "BLOCKED",
+      "validation": [
+        "Independent model/media/UI reviews completed and critical source defects fixed. Full ordinary browser acceptance and visual parity still blocked by environment. Do not mark first milestone complete until npm run test:editor:browser succeeds on a normal running instance."
+      ]
+    },
+    {
+      "id": "REC-002",
+      "phase": 2,
+      "title": "Persist current agent assignments and safe source checkpoints",
+      "owner": "lead",
+      "dependencies": [
+        "REC-001"
+      ],
+      "acceptance": "Checkpoint snapshots current registered agents, rejects unsafe paths/symlinks and records actual worktrees; recovery tests pass",
+      "status": "COMPLETED",
+      "validation": [
+        "8 checkpoint tests passed: backlog evidence/dependency validation, active/handoff snapshots, hashes, missing-source preservation, source/destination symlink rejection and atomic replacement. UI reviewer independently ran the tests and reviewed allowlists/snapshot safety; approved for trusted local developer tooling, not adversarial filesystem isolation. npm run checkpoint/recover pass.",
+        "Complete updated Git bundle verified and restored into a fresh checkout at127f095; restored recovery validation and all8 checkpoint tests passed. Root tracked source matched integration; final metadata checkpoint follows."
+      ]
+    },
+    {
+      "id": "MED-002",
+      "phase": 2,
+      "title": "Recover interrupted media imports and derived render artifacts",
+      "owner": "data_recovery",
+      "dependencies": [
+        "MED-001"
+      ],
+      "acceptance": "Originals preserved; owner-scoped recover/discard, atomic manifest registration, safe idempotent derived cleanup and actual restart/symlink/active-file tests",
+      "status": "COMPLETED",
+      "validation": [
+        "15 new real filesystem/API/FFmpeg recovery tests passed; full integrated npm test: 122 tests, 114 passed and 8 optional skips in 32.211s. Covers ownership, atomic rollback, known-incomplete/unknown imports, download/discard, idempotent startup, active/symlink protection and a real FFmpeg child retaining its render lease after parent SIGKILL. Lead independently reviewed API, recovery paths and renderer lease integration; no critical blocker found. Recovery panel compiles/builds; ordinary-browser acceptance remains separate UI-001/REV-001 gate."
+      ]
+    },
+    {
+      "id": "UI-002",
+      "phase": 2,
+      "title": "Protect conflict reload and serialize editor asset mutations",
+      "owner": "ui_review_resume",
+      "dependencies": [
+        "ENG-001",
+        "MED-001"
+      ],
+      "acceptance": "Deferred-promise regressions verify failed reload preserves dirty state and concurrent imports cannot race revisions; TS/build pass; browser remains separate acceptance gate",
+      "status": "COMPLETED",
+      "validation": [
+        "8 deferred-promise recovery/operation-gate tests passed, integrated TypeScript and production build passed. Lead review found and agent fixed autosave/manual-save versus import revision races; preflight save retains the outer lease. Failed conflict reload preserves dirty state, imports serialize, detached source pauses. Browser regression scenarios authored and syntax checked; not executed because no connected browser and socket bind EPERM."
+      ]
+    },
+    {
+      "id": "MED-003",
+      "phase": 2,
+      "title": "Gesture-planned edits through owned API and source-faithful export",
+      "owner": "lead",
+      "dependencies": [
+        "ENG-002"
+      ],
+      "acceptance": "Real JS gesture proposals save/reopen under cookie ownership and render correct source frames/timing/audio without mutating originals",
+      "status": "COMPLETED",
+      "validation": [
+        "Actual gesture planner -> cookie-owned API -> save/reopen -> FFmpeg contract passed1 test in1.931s,150frames5seconds with expected source ranges/color/gaps/audio and original SHA256 unchanged. Engine agent independently reviewed test/fixture and approved. This establishes model/API/export contract, not browser gesture acceptance.",
+        "Included and passed in final full123-test integrated regression after UI integration (115pass8optionalskip)."
+      ]
+    },
+    {
+      "id": "UI-003",
+      "phase": 2,
+      "title": "Timeline drop feedback, trim handles and gesture cancellation",
+      "owner": "timeline_ui",
+      "dependencies": [
+        "ENG-002"
+      ],
+      "acceptance": "Gesture UI uses the same planned command for feedback/commit; duration ghost, compatibility, trim, cancel and autoscroll work in normal browser with undo/reopen/export; TS/build and browser checks pass",
+      "status": "TESTING",
+      "validation": [
+        "Workspace/CSS/browser-runner implementation5e65324 integrated asfc18b59. Independent engine+Lead source review approved after cancellation, zero-motion trim, repeated planning, narrow handles and current block-hit fixes. StrictTypeScript and productionbuild passed. Agent executed model19/planner13/recovery8 and browser-runner syntax; pointer/keyboard/drop/autoscroll browser scenarios are authored but unexecuted. Normal-browser gate remains required.",
+        "Final integrated npm test123 total:115 passed and8 optional skips in32.741s; root TypeScript and productionbuild passed. No real browser connection; no gesture/playback/screenshot or live parity pass claimed."
+      ]
+    },
+    {
+      "id": "ENG-002",
+      "phase": 2,
+      "title": "Frame-aware drop and trim gesture planning",
+      "owner": "timeline_gestures",
+      "dependencies": [
+        "ENG-001",
+        "MED-001"
+      ],
+      "acceptance": "Pure validated drop/trim proposals preserve source/time bounds, compatibility, snapping and immutability; meaningful command/history tests and independent review pass",
+      "status": "COMPLETED",
+      "validation": [
+        "13 actual gesture planning tests and19 existing model tests passed; strictTS passed. Lead independently reviewed helper/test implementation and integrated8d1b2e6 as0d51d51. Exact existing commands validate preview and commit, strict untrusted payloads reject, trims preserve source/neighbors/minimum1frame. Synthetic45kcaption planning measured ~10ms median; not a browser/media benchmark.",
+        "Recovery bundle restored into a fresh checkout at a58a64f; restored backlog/recovery validation and all13 gesture tests passed. Final metadata checkpoint follows; source behavior unchanged."
+      ]
+    },
+    {
+      "id": "BLOCK-002",
+      "phase": 3,
+      "title": "Expand blocks to transitions/layout/effects",
+      "owner": "unassigned",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Registry entries have matching tested preview/export adapters",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "AI-002",
+      "phase": 4,
+      "title": "Discovery and transcript editor integration",
+      "owner": "unassigned",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Grounded suggestions/passages drag to timeline without redundant analysis",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "QA-002",
+      "phase": 2,
+      "title": "Viewport selection never prunes saved or exported footage",
+      "owner": "lead",
+      "dependencies": [
+        "ENG-003",
+        "MED-003"
+      ],
+      "acceptance": "Real viewport query excludes offscreen clips while full graph saves/reopens and actual FFmpeg still exports every intended source interval; independent review passes",
+      "status": "COMPLETED",
+      "validation": [
+        "Lead extended the real JS-planner/cookie-owned API/FFmpeg fixture with the actual viewport query: window [120,150) returns only the final reused clip by identity; full three-clip graph is unchanged. Final full regression passed123 tests:115 passed/8 optional skips in42.084s, including save/reopen/export150frames5seconds, all source ranges/colors/gaps/audio and immutable original SHA256.",
+        "viewport_engine independently reviewed the root fixture and approved. Viewport rendering never becomes persistence or export input. This contract does not establish browser behavior or live visual parity."
+      ]
+    },
+    {
+      "id": "UI-004",
+      "phase": 2,
+      "title": "Windowed timeline rendering with zoom and playhead navigation",
+      "owner": "viewport_ui",
+      "dependencies": [
+        "ENG-003"
+      ],
+      "acceptance": "Visible/overscan timeline DOM and adaptive ruler preserve gestures/focus, zoom anchor, navigation and full project/export; TS/build and real browser scrolling/long-project tests pass",
+      "status": "TESTING",
+      "validation": [
+        "UI2172077 integrated4606c3b; helper74fdb221 integratedc3a63f3. Independent engine+Lead source review approved after keyboardSpace/pending-zoom cleanup fixes. Root viewport12/model19, strictTypeScript, productionbuild and browser-runner syntax passed. FullPython123 tests:115 passed/8 optional model skips in42.084s.",
+        "Actual browser scenarios for windowing, centered zoom/reveal, focus/selected/native-drag pins and full-graph invariance are authored and syntaxchecked, not executed. UI-004 remains TESTING because browser connection unavailable/local socket EPERM. No browser performance or long-media speedup claimed."
+      ]
+    },
+    {
+      "id": "ENG-003",
+      "phase": 2,
+      "title": "Indexed visible timeline ranges and bounded ruler geometry",
+      "owner": "viewport_engine",
+      "dependencies": [
+        "ENG-001",
+        "ENG-002"
+      ],
+      "acceptance": "Pure indexed half-open viewport selection preserves source graph and explicit pins; adaptive tick counts stay bounded for15h timelines; boundary/zoom/invalid geometry tests and independent review pass; actual synthetic measurements documented",
+      "status": "COMPLETED",
+      "validation": [
+        "Final engine74fdb221 integratedc3a63f3; root12viewport tests and19model tests passed; strictTypeScript passed. Independent UI+Lead review approved half-open index/pins/ruler/zoom/reveal behavior; no graph/schema/media mutation.",
+        "Root synthetic valid15h10000clip16track benchmark: old10000wrappers/10803rulerlabels versus indexed16/22; indexbuild2.8615ms, oldmedian3.4459ms p955.1594ms, indexedmedian0.0261ms p950.0555ms. Pure Node planning only, excludes real browser/media/RAM; JSON evidence preserved.",
+        "Verified complete bundle restored atd575f26 in a fresh independent checkout; recovery validation and12viewport tests passed. Root source matched every integration-tracked file before final metadata update. Evidence: viewport-bundle-restored.log."
+      ]
+    },
+    {
+      "id": "ENG-004",
+      "phase": 2,
+      "title": "Indexed active preview and source-caption lookups",
+      "owner": "preview_engine",
+      "dependencies": [
+        "ENG-003",
+        "ENG-001"
+      ],
+      "acceptance": "Pure cached read queries match existing activeClips and first original-array caption precedence across bounds/unsorted overlaps/history, retain graph refs and full source timing; meaningful tests, fair synthetic benchmark and independent review pass",
+      "status": "COMPLETED",
+      "validation": [
+        "Engine75168cba integrated7b7b08a; root14preview read tests passed (randomized activeClips/naive first-cue equivalence, immutable/cache/history/source/bounds/50k cues). TypeScript/build passed; independent UI+Lead source/test/benchmark reviews approved.",
+        "Root valid15h/10000clip/16track/45000cue/10000caption-block combined-query benchmark onNode26.7: indexbuild1.415ms, firstquery+lazycueindex3.9211ms; oldmedian1.6795ms/p953.5994ms, indexedmedian0.0213ms/p950.0347ms,10warmups/100samples. Same real result/reference/source-cue work. CPUonly; no browser/decoder/HD/RAM claim; dense overlaps may remain linear. Evidence preview-final-benchmark.json."
+      ]
+    },
+    {
+      "id": "UI-005",
+      "phase": 2,
+      "title": "Use indexed preview reads without changing playback behavior",
+      "owner": "preview_ui",
+      "dependencies": [
+        "ENG-004"
+      ],
+      "acceptance": "Workspace uses memoized authoritative-project preview index and indexed source captions, preserves media identity/source offsets/edits/reopen; TS/build and actual ordinary-browser timing/caption checks pass",
+      "status": "TESTING",
+      "validation": [
+        "UI d54b4c12 integrated27a9fe7; memoized track/asset references and indexed source captions preserve native SyncedMedia logic/stablekeys. Root14unit/31media/TypeScript/build and syntax pass; independent engine+Lead review approved. Agent model19/planner13/viewport12/recovery8 also passed.",
+        "NormalUI sample/reused portions/actualnative paused seek/cue boundaries/edit/undo/reopen scenarios authored, syntaxchecked, not executed. Actual browser runner attempt exits1 at localhost preflight; browser unavailable/socket EPERM. UI-005 remains TESTING."
+      ]
+    },
+    {
+      "id": "QA-003",
+      "phase": 2,
+      "title": "Indexed preview matches full saved project and rendered intervals",
+      "owner": "lead",
+      "dependencies": [
+        "ENG-004",
+        "QA-002"
+      ],
+      "acceptance": "Actual JS preview index checks source/gap/caption timing on real server-probed command graphs before owned save/reopen/FFmpeg export; independent review and real media subset tests pass",
+      "status": "COMPLETED",
+      "validation": [
+        "Two root fixtures extended with actual JS index assertions: source gaps/reused ranges/identity/shifted actualsample caption start/end/fullgraph unchanged before owned save/reopen/FFmpeg. Both actual contracts passed2 in2.752s; final editor/API/media/recovery subset31passed in9.449s on same final helper/UI source. Independent preview_engine review approved. Live browser parity remains separate."
+      ]
+    },
+    {
+      "id": "MED-004",
+      "phase": 2,
+      "title": "Resolve overlapping caption priority consistently in preview and export",
+      "owner": "caption_parity",
+      "dependencies": [
+        "ENG-004",
+        "MED-001"
+      ],
+      "acceptance": "Source-cue overlaps/ties follow first original-array winner in exported ASS/pixels and actual JS preview; half-open source/clip/segment bounds and animation phase preserved, bounded per-job resolution, meaningful tests/real FFmpeg/independent review pass",
+      "status": "COMPLETED",
+      "validation": [
+        "Lead reproduced existing mismatch: original-order cues FIRST30..90 and SECOND0..120 generate2 simultaneous export events at30..60 while preview selects onlyFIRST. Source caption read optimization preserves existing preview behavior; renderer correction in progress.",
+        "Agent initial new8test run:7passed/1failed at real FFmpeg overlapping winner frame75, caused by nearest-centisecond timestamp rounding; existing31editor/API/media tests passed9.502s. Caption-only integer-frame floor timestamp correction and stronger boundary checks in progress. Not yet accepted.",
+        "Final agent10newtests passed5.494s after caption-only integer-frame floor correction; actualJS source winners, realFFmpeg frame10/11/75/76 references, original-onset resume, escaping/cache/immutability verified. Lead independently reviewed renderer/10tests/JSfixture and approved. Full root integrated npm test is running on copied final source; acceptance pending its actual result/agent commit.",
+        "Final caption5393e037 integrated9cc8e24, exact renderer/test/JSfixture bytes match root full-regression source. Full npm test133 total:125passed/8optional model skips in37.786s.10new logical/actualJS/realFFmpeg caption tests included; initial frame75 rounding failure fixed by caption-only integer floor timestamps, exact frame10/11/75/76 switches and pop resume pass. Lead independent source/10tests/fixture review approved; browser remains separate gate.",
+        "Complete local bundle restored into fresh /tmp/cutlist-caption-recovery-cknzxcn2 at65ac0a5. Restored recovery validation,14preview tests and10actualJS/FFmpeg caption tests all passed using existing Python dependencies. Root source matched every tracked integration file before final metadata updates. Evidence: data/development-recovery/test-evidence/preview-caption-bundle-restored.log. Final metadata-only checkpoint follows; implementation unchanged."
+      ]
+    },
+    {
+      "id": "MAGIC-001",
+      "phase": 5,
+      "title": "Structured Magic Edit and AI Director",
+      "owner": "unassigned",
+      "dependencies": [
+        "AI-002",
+        "BLOCK-002"
+      ],
+      "acceptance": "Validated proposed edits, review/accept/reject/undo; provider-independent local path",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "TPL-001",
+      "phase": 6,
+      "title": "Recipes Template Studio and brand kits",
+      "owner": "unassigned",
+      "dependencies": [
+        "BLOCK-002",
+        "REV-001"
+      ],
+      "acceptance": "Versioned declarative editable recipes with preview/export and safe sharing",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "SAAS-001",
+      "phase": 7,
+      "title": "Account isolation and metered entitlements",
+      "owner": "unassigned",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Real owner accounts, quotas/storage adapters and sandbox billing eligibility gate",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "BATCH-001",
+      "phase": 8,
+      "title": "Creator batch and client collaboration",
+      "owner": "unassigned",
+      "dependencies": [
+        "SAAS-001",
+        "TPL-001"
+      ],
+      "acceptance": "Isolated client workspaces, tested variants/bulk jobs/comments",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "MARKET-001",
+      "phase": 9,
+      "title": "Licensed moderated marketplace",
+      "owner": "unassigned",
+      "dependencies": [
+        "SAAS-001",
+        "TPL-001",
+        "BATCH-001"
+      ],
+      "acceptance": "Legal,moderation,creator rights,payout gates met before selling",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "PROD-001",
+      "phase": 10,
+      "title": "Production readiness",
+      "owner": "unassigned",
+      "dependencies": [
+        "SAAS-001",
+        "BATCH-001"
+      ],
+      "acceptance": "Security/performance/browser/recovery/migration audits, observability and deploy approval",
+      "status": "PENDING",
+      "validation": []
+    }
+  ],
+  "agents": [
+    {
+      "id": "ui_review_resume",
+      "taskIds": [
+        "UI-002"
+      ],
+      "worktree": "/tmp/cutlist-ui-review-resume",
+      "branch": "agent/ui-review-resume",
+      "active": false,
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "app/editor/recovery.ts",
+        "tests/editor-recovery.mjs",
+        "tests/editor-browser.mjs",
+        "docs/agent-reports/UI_RESUME.md"
+      ]
+    },
+    {
+      "id": "data_recovery",
+      "taskIds": [
+        "MED-002"
+      ],
+      "worktree": "/tmp/cutlist-data-recovery",
+      "branch": "agent/data-recovery",
+      "active": false,
+      "files": [
+        "worker/editor_api.py",
+        "worker/editor_render.py",
+        "worker/editor_recovery.py",
+        "worker/tests/test_editor_recovery.py",
+        "docs/agent-reports/DATA_RECOVERY.md"
+      ]
+    },
+    {
+      "id": "timeline_gestures",
+      "worktree": "/tmp/cutlist-timeline-gestures",
+      "branch": "agent/timeline-gestures",
+      "active": false,
+      "taskIds": [
+        "ENG-002"
+      ],
+      "files": [
+        "app/editor/timeline.ts",
+        "tests/editor-timeline.mjs",
+        "docs/agent-reports/TIMELINE_GESTURES.md"
+      ]
+    },
+    {
+      "id": "timeline_ui",
+      "worktree": "/tmp/cutlist-timeline-ui",
+      "branch": "agent/timeline-ui",
+      "active": false,
+      "taskIds": [
+        "UI-003"
+      ],
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "app/editor/editor.css",
+        "tests/editor-browser.mjs",
+        "docs/agent-reports/TIMELINE_UI.md"
+      ]
+    },
+    {
+      "id": "viewport_engine",
+      "taskIds": [
+        "ENG-003"
+      ],
+      "worktree": "/tmp/cutlist-viewport-engine",
+      "branch": "agent/viewport-engine",
+      "active": false,
+      "files": [
+        "app/editor/viewport.ts",
+        "tests/editor-viewport.mjs",
+        "scripts/benchmark_editor_viewport.mjs",
+        "docs/agent-reports/VIEWPORT_ENGINE.md"
+      ]
+    },
+    {
+      "id": "viewport_ui",
+      "taskIds": [
+        "UI-004"
+      ],
+      "worktree": "/tmp/cutlist-viewport-ui",
+      "branch": "agent/viewport-ui",
+      "active": false,
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "app/editor/editor.css",
+        "tests/editor-browser.mjs",
+        "docs/agent-reports/VIEWPORT_UI.md"
+      ]
+    },
+    {
+      "id": "preview_engine",
+      "taskIds": [
+        "ENG-004"
+      ],
+      "worktree": "/tmp/cutlist-preview-engine",
+      "branch": "agent/preview-engine",
+      "active": false,
+      "files": [
+        "app/editor/playback.ts",
+        "tests/editor-playback.mjs",
+        "scripts/benchmark_editor_playback.mjs",
+        "docs/agent-reports/PREVIEW_ENGINE.md"
+      ]
+    },
+    {
+      "id": "preview_ui",
+      "taskIds": [
+        "UI-005"
+      ],
+      "worktree": "/tmp/cutlist-preview-ui",
+      "branch": "agent/preview-ui",
+      "active": false,
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "tests/editor-browser.mjs",
+        "docs/agent-reports/PREVIEW_UI.md"
+      ]
+    },
+    {
+      "id": "caption_parity",
+      "taskIds": [
+        "MED-004"
+      ],
+      "worktree": "/tmp/cutlist-caption-parity",
+      "branch": "agent/caption-parity",
+      "active": false,
+      "files": [
+        "worker/editor_render.py",
+        "worker/tests/test_editor_caption_parity.py",
+        "tests/editor-caption-fixture.mjs",
+        "docs/agent-reports/CAPTION_PARITY.md"
+      ]
+    }
+  ]
+}

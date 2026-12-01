@@ -1,0 +1,51 @@
+# Development handoff — resume here
+
+## Current state
+
+Read AGENTS.md, PRODUCT_VISION.md, FEATURE_BACKLOG.md, ROADMAP.md, CHECKPOINT.md, IMPLEMENTATION_STATUS.md, AGENT_TASKS.md and KNOWN_ISSUES.md. Run `npm run recover`; inspect actual Git/worktrees/source and the bundle. Preserve user/unfinished changes. Do not repeat the completed audit, rebuild completed features or merge older agent tips over newer integrated source.
+
+Phase2 current task **UI-005 TESTING**, pending ordinary-browser acceptance. ENG-004 indexed preview/source-caption reads, QA-003 real full-graph source/export contract and MED-004 overlapping-caption export parity are COMPLETED against their scoped criteria. Earlier viewport/gesture/recovery/model/media work remains intact. Original Find clips stays `/`; editor `/editor`, projects `/dashboard`.
+
+Implemented/source-reviewed: immutable cached active-layer/asset/source-caption reads; first original-array half-open cue priority for unsorted/tied/overlapping captions; preserved source offsets and graph refs. Export now uses the same winners, per-job lazy sweep/heap/bisect lookup reuse, original clipped-cue onset for animation resume, and caption-only integer-frame floor timestamps. Reproduced two-dialogue overlap and one-frame-late ASS boundary defects are resolved. Original media/caption arrays are immutable; schema/native synchronization/text timestamps/ownership/process limits/FFmpeg inherited lease unchanged.
+
+## Actual verification
+
+- Full root `npm test`: **133 tests,125 passed/8 optional model skips in37.786s** on exact committed media source. Includes10new actualJS/ASS/realFFmpeg tests. Initial7/8 new run caught frame75 nearest-centisecond rounding; floor correction and residue tests resolved it. New final10passed5.494s in agent; existing31passed8.989s after correction.
+- Root14new preview tests, freshviewport12, strict TypeScript, productionbuild and runner syntax passed. Preview-only31media subset passed9.449s before caption correction; full final suite supersedes that evidence. Agent model19/planner13/viewport12/recovery8 passed. Frontend source unchanged after its build; renderer-only correction did not require another build.
+- Actual server-probed JS fixtures -> real cookie API/save/reopen -> FFmpeg preserve source gaps/reuse/identity, shifted sample caption timing and150frame exports. Caption tests compare actualJS/naive winners every frame, then actual render pixels against independent single-original-cue references at frame10/11/12/75/76, trim/reuse/hidden/gaps/section changes and midpop resume. Mean cropRGBerror<1/255 and white-maskIoU>.94 allow H.264 noise; originalSHA256 unchanged.
+- Pure CPU benchmarks: valid15h/10000clips/16tracks/45000cues/10000captionblocks; Node oldcombinedmedian1.6795ms/p953.5994ms versus indexed0.0213ms/0.0347ms, index1.415ms/lazyfirstquery3.9211ms.10warmups/100samples, equivalent results/source refs. RootPython50k disjoint/dense builds75.474/114.820ms,1000queries1.268/1.741ms. None measures browser/layout/decoder/HD/RAM/export throughput.16active layers still need16decoders; dense JS caption overlaps can remain linear.
+
+Raw logs/JSON persist under ignored `data/development-recovery/test-evidence/preview-*` and `caption-final-python.log`. No new model/dependency download or paid service.
+
+UI-005/UI-004/UI-003 stay **TESTING**, UI-001/REV-001 **BLOCKED**, INT-001 **TESTING**. Browser discovery has no connections, local socket creation returns EPERM, actual browser runner exits1 at localhost preflight. All ordinary-browser scenarios are authored/unexecuted; no native drag/focus/playback/screenshot/live visual parity or complete first milestone is accepted. Caption event representation is<10ms early within correct30fps frames; libass animation interpolation and browser/font differences remain. Later blocks/AI/recipes/accounts/billing/marketplace pending.
+
+## Actual agents and reviewed commits
+
+All children handed off/inactive; no unfinished independent feature work known.
+
+- preview_engine: `/tmp/cutlist-preview-engine`, agent/preview-engine,75168cba→integration7b7b08a. Owns playback.ts,14tests,CPU benchmark/report. Independently approved Lead fixtures and finalUI.
+- preview_ui: `/tmp/cutlist-preview-ui`, agent/preview-ui,d54b4c12→27a9fe7. Owns workspace/browser/report. Independently reviewed helper/tests and ran14. Borrowed helper/node_modules are untracked compilation aids.
+- caption_parity: `/tmp/cutlist-caption-parity`, agent/caption-parity,5393e037→9cc8e24. Owns renderer,new10test module,actualJSfixture,CAPTION_PARITY.md. Lead independently reviewed sweep/cache/onset/range guard/floor math and alltests, approved, integrated and ran full suite. Clean handed-off worktree.
+- Lead: package commands, both server-probed contract fixture extensions, final normal-UI overlapping-SRT import/reopen test (authored only), shared tasks/docs/checkpoints, QA_PREVIEW.md/QA_CAPTION.md, tests/recovery/bundle. No conflicting core-file edits. Prior agent branches/worktrees are preserved/inventoried, not re-merged.
+
+## Exact next steps
+
+1. Run recovery/source comparison and read actual checkpoint. No renderer/helper reimplementation or expensive model analysis is needed. If new user changes exist, preserve/review them first.
+2. Where local servers are permitted, start `npm run dev`; open http://127.0.0.1:3000/editor and /dashboard using supported single-worker Linux mode. Connect an available browser. In another terminal run `npm run test:editor:browser` and original `npm run test:browser`.
+3. Actual first milestone must pass sample/upload, two-portion drag, reorder/reuse, animated captions/zoom/music, canvas transforms, undo/redo, save/reopen and MP4 export. Inspect test-results/editor-light.png, editor-dark.png and editor-acceptance.mp4; verify native stop/source bounds, themes, focus and console errors/live parity. Manually exercise genuine interrupted-import recovery/download/discard.
+4. Authored follow-ups cover gesture trim/drop/cancel/autoscroll, same-turn imports/conflict/offline reload/exclusive playback, long timeline culling/ruler/zoom/reveal/focus retention, and actual native paused seeking/caption boundaries after trim/undo/reopen. New overlapping-SRT import uses the normal file input and persisted source order; verify it in a real browser. No fake graph/API writes/mocks substitute for UI acceptance.
+5. Fix observed defects as small owned tasks, run relevant checks, checkpoint/commit/bundle. Only complete UI/INT/REV when actual criteria pass. If browser environment unchanged, keep gate open and continue only justified explicit phase-two work. Do not bypass it for billing/marketplace. After accepted milestone, BLOCK-002 and AI-002 are next expansions.
+
+## Git and durable recovery
+
+Root `/home/jover/CutList` stays main at `d810a969262b2babf478350546863fbb9c7560a0` because .git is read-only; reviewed changes remain as source here. Preserve them; never stage sandbox mounts such as .aws. Writable integration `/tmp/cutlist-development`, branch development/editor-foundation, includes7b7b08a/27a9fe7, Leadb4eb547 and media9cc8e24 plus final verification/checkpoint commits. Generated CHECKPOINT.md records actual latest HEAD/dirty state/worktrees; inspect Git rather than guessing final metadata hashes.
+
+Verified complete source/history is in ignored `data/development-recovery/cutlist.bundle`. If /tmp disappears, verify/clone to a new writable directory, switch development/editor-foundation, compare with durable source here and review snapshots before integrating. /tmp alone is not recovery. Pending snapshots are UNVERIFIED and may predate final source; never blindly copy them. Bundle excludes dependencies/customer media/credentials. Fresh restore results are recorded below only after actual execution. No remote push.
+
+`npm run checkpoint` validates/inventories and snapshots active allowlisted source; `npm run recover` validates read-only. Neither commits/resets/pushes/runs models or invents results. Core checks: npm test; test:timeline; test:timeline:gestures; test:timeline:viewport; test:editor:playback; test:editor:captions; test:editor:recovery; test:checkpoint; typecheck; build.
+
+Creative projects/originals do not expire. Cookie workspaces are not recoverable accounts; retain originals/JSON/cookies. Known incomplete imports require reimport; uncertain/unleased/symlinked scratch/finalMP4s preserved, no orphan process killed. Linux single-worker required. Native font/decoder/animation parity, actual7–15hHD/RAM throughput, proxies/waveforms/filmstrips and advanced SaaS remain limits. No production deployment, realbilling, paidAPI, destructive migration or push occurred or is authorized by this handoff.
+
+## Final recovery verification
+
+Complete local bundle restored into fresh /tmp/cutlist-caption-recovery-cknzxcn2 at65ac0a5. Restored recovery validation,14preview tests and10actualJS/FFmpeg caption tests all passed using existing Python dependencies. Root source matched every tracked integration file before final metadata updates. Evidence: data/development-recovery/test-evidence/preview-caption-bundle-restored.log. Final metadata-only checkpoint follows; implementation unchanged.

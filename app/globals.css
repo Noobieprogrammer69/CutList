@@ -409,3 +409,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-ink); min-height: 
 @media (max-width: 600px) { .setup-feature { flex-wrap: wrap; gap: 8px; } .setup-panel, .transcript-workbench, .preference-panel, .cut-segments { padding: 12px; } .sentence-cuts > div { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 900px) { .speed-feature { align-items: flex-start; flex-wrap: wrap; gap: 10px 16px; } .feature-limit { margin-left: 0; max-width: none; } }
 @media (max-width: 600px) { .speed-feature { padding: 16px; flex-direction: column; } .clip-toolbar { grid-template-columns: 1fr; gap: 10px; } .clip-pagination { flex-wrap: wrap; gap: 10px; } }
+
+.workspace-nav { display:flex; gap:18px; font-size:14px; letter-spacing:0; }
+.workspace-nav a { text-decoration:none; }
+.workspace-nav a:hover { text-decoration:underline; }

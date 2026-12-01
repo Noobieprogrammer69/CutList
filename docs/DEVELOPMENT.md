@@ -101,3 +101,9 @@ For a hosted worker, use [`.env.hosted.example`](../.env.hosted.example), an exa
 The [Lightning deployment notes](../DEPLOY-LIGHTNING.md) apply only to existing accounts: a signup attempt reported new registrations closed on November 27, 2026. Published free-tier pricing is not proof of eligibility. No remote cloud deployment has been verified.
 
 See [testing and benchmarks](TESTING.md) before making performance or quality claims.
+
+## Creative editor and resumable development
+
+`/dashboard` lists durable editing projects and `/editor` opens the additive timeline workspace. The existing clipping workflow remains at `/`. Read [EDITOR_ENGINE.md](EDITOR_ENGINE.md) for the v1 graph and rendering contract and [EDITOR_GUIDE.md](EDITOR_GUIDE.md) for user steps. Editor tables/media are independent of expiring discovery jobs. Back up originals together with SQLite and editor asset manifests; project JSON alone does not contain footage. No new model is required for manual editing.
+
+Contributors must read [AGENTS.md](../AGENTS.md) and [HANDOFF.md](HANDOFF.md) before changes. `npm run recover` validates the persistent backlog and inspects actual Git state; `npm run checkpoint` atomically writes an inventory and preserves only assigned agent source files to ignored local recovery storage. Neither command stages, resets or pushes. Keep `data`/models/venv excluded from TypeScript compilation and source packages. The current sandbox's protected Git metadata requires an independent local clone and durable Git bundle, documented in CHECKPOINT.md.

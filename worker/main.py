@@ -62,6 +62,8 @@ async def lifespan(application):
         for process in list(processes.values()):
             if process.poll() is None:
                 stop_process(process)
+        if "editor_service" in globals():
+            await asyncio.to_thread(editor_service.shutdown)
         pool.shutdown(wait=False, cancel_futures=True)
         export_pool.shutdown(wait=False, cancel_futures=True)
         workspace_pool.shutdown(wait=False, cancel_futures=True)
@@ -1181,3 +1183,8 @@ workspace_pool = install_workspace(app, store, DATA, get_job, guard, persist_res
 from worker.setup import SetupManager, install as install_setup
 setup_manager = SetupManager(ROOT, DATA)
 install_setup(app, setup_manager)
+
+
+# Creative editing is additive: original analysis jobs and exports stay intact.
+from worker.editor_api import install as install_editor
+editor_service = install_editor(app, store, DATA, ROOT, MAX_BYTES, executor=export_pool)

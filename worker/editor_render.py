@@ -1,0 +1,435 @@
+"""Bounded-memory, frame-based rendering for the additive Cutlist editor.
+
+The graph is declarative. Paths are resolved by the owning API, never by clients.
+Each interval between edit boundaries is rendered separately, keeping the number
+of simultaneous decoders bounded by active tracks rather than project length.
+"""
+import json
+import fcntl
+import heapq
+import math
+import os
+import shutil
+import re
+import subprocess
+import tempfile
+import threading
+import time
+from pathlib import Path
+from fractions import Fraction
+from bisect import bisect_right
+
+FPS = 30
+FORMATS = "mov,matroska,mp3,wav,flac,ogg,avi,mpeg,mpegts,aac,png_pipe,jpeg_pipe,webp_pipe"
+BLOCKS = {
+    "caption-pop": {"color": "#FFFFFF", "size": 40, "x": .5, "y": .86},
+    "punch-in": {"scale": 1.15},
+    "audio-fade": {"seconds": .3},
+}
+HEX = re.compile(r"#[a-fA-F0-9]{6}\Z")
+
+
+def number(value, low, high):
+    return type(value) in {int, float} and math.isfinite(value) and low <= value <= high
+
+
+def frame(value, minimum=0):
+    return type(value) is int and minimum <= value <= 16 * 3600 * FPS
+
+
+def validate(project, assets):
+    """Reject unsupported graphs rather than quietly producing a different film."""
+    if not isinstance(project, dict) or type(project.get("schemaVersion")) is not int or project["schemaVersion"] != 1 or project.get("fps") != FPS:
+        raise ValueError("This editor supports project schema 1 at 30 fps.")
+    if not isinstance(project.get("name"), str) or not 1 <= len(project["name"].strip()) <= 200:
+        raise ValueError("Give the project a name between 1 and 200 characters.")
+    if any(type(project.get(k)) is not int or not 64 <= project[k] <= 3840 or project[k] % 2 for k in ("width", "height")):
+        raise ValueError("Canvas dimensions must be even numbers between 64 and 3840 pixels.")
+    if not isinstance(project.get("background"), str) or not HEX.fullmatch(project["background"]):
+        raise ValueError("Use a six-digit hexadecimal background color.")
+    unknown = set(project) - {"schemaVersion", "id", "name", "revision", "fps", "width", "height", "background", "assets", "tracks", "createdAt", "updatedAt"}
+    if unknown:
+        raise ValueError("Unsupported project fields: " + ", ".join(sorted(unknown)))
+    tracks = project.get("tracks")
+    if not isinstance(tracks, list) or len(tracks) > 16:
+        raise ValueError("Use at most 16 tracks in this editor milestone.")
+    track_ids, clip_ids, block_ids = set(assets), set(assets), set(assets)
+    all_ids = set(assets)
+    for track in tracks:
+        if not isinstance(track, dict) or track.get("kind") not in {"video", "audio", "text"}:
+            raise ValueError("Tracks must be video, audio, or text.")
+        if set(track) - {"id", "name", "kind", "locked", "hidden", "muted", "clips"}:
+            raise ValueError("This editor cannot render the supplied track properties.")
+        identifier = track.get("id")
+        if not isinstance(identifier, str) or not 1 <= len(identifier) <= 100 or identifier in all_ids:
+            raise ValueError("Track IDs must be unique strings.")
+        track_ids.add(identifier)
+        all_ids.add(identifier)
+        if not isinstance(track.get("name"), str) or not 1 <= len(track["name"].strip()) <= 100:
+            raise ValueError("Track names must be 1–100 characters.")
+        if any(type(track.get(k)) is not bool for k in ("locked", "hidden", "muted")):
+            raise ValueError("Track lock, visibility, and mute settings must be boolean.")
+        clips = track.get("clips")
+        if not isinstance(clips, list) or len(clips) > 1000:
+            raise ValueError("Use at most 1,000 clip instances per track.")
+        previous = 0
+        for clip in sorted(clips, key=lambda c: c.get("startFrame", -1) if isinstance(c, dict) else -1):
+            if not isinstance(clip, dict):
+                raise ValueError("Invalid clip instance.")
+            if set(clip) - {"id", "assetId", "startFrame", "sourceInFrame", "durationFrames", "volume", "transform", "text", "blocks", "textColor", "textSize"}:
+                raise ValueError("This editor cannot render the supplied clip properties.")
+            identifier = clip.get("id")
+            if not isinstance(identifier, str) or not 1 <= len(identifier) <= 100 or identifier in all_ids:
+                raise ValueError("Clip IDs must be unique strings.")
+            clip_ids.add(identifier)
+            all_ids.add(identifier)
+            if not frame(clip.get("startFrame")) or not frame(clip.get("durationFrames"), 1) or not frame(clip.get("sourceInFrame")):
+                raise ValueError("Clip timing must use nonnegative integer frames and a positive duration.")
+            end = clip["startFrame"] + clip["durationFrames"]
+            if end > 16 * 3600 * FPS or clip["startFrame"] < previous:
+                raise ValueError("Clips on the same track cannot overlap; keep the timeline within 16 hours.")
+            previous = end
+            transform = clip.get("transform")
+            if not isinstance(transform, dict) or set(transform) != {"x", "y", "scale"} or not all(number(transform.get(k), -2, 3) for k in ("x", "y")) or not number(transform.get("scale"), .05, 8):
+                raise ValueError("Clip position must be between -2 and 3 and scale between 0.05 and 8.")
+            if not number(clip.get("volume"), 0, 1):
+                raise ValueError("Clip volume must be between 0 and 1.")
+            if track["kind"] == "text":
+                if not isinstance(clip.get("text"), str) or not 1 <= len(clip["text"].strip()) <= 2000 or "assetId" in clip or clip["sourceInFrame"] != 0:
+                    raise ValueError("Text clips need plain text and cannot reference a media asset.")
+            else:
+                asset = assets.get(clip.get("assetId"))
+                if not asset or (track["kind"] == "audio" and asset["kind"] != "audio") or (track["kind"] == "video" and asset["kind"] not in {"video", "image"}):
+                    raise ValueError("A clip references missing media or an incompatible track.")
+                if clip.get("sourceInFrame", 0) + clip["durationFrames"] > asset["durationFrames"]:
+                    raise ValueError("A source interval extends beyond its recording.")
+            if "textColor" in clip and (not isinstance(clip["textColor"], str) or not HEX.fullmatch(clip["textColor"])):
+                raise ValueError("Text colors must be six-digit hexadecimal colors.")
+            if "textSize" in clip and not number(clip["textSize"], 12, 200):
+                raise ValueError("Text size must be between 12 and 200 pixels.")
+            blocks = clip.get("blocks")
+            if not isinstance(blocks, list) or len(blocks) > 3:
+                raise ValueError("Use at most one of each supported block per clip.")
+            seen = set()
+            for block in blocks:
+                if not isinstance(block, dict) or block.get("blockId") not in BLOCKS or block.get("version") != 1:
+                    raise ValueError("Unknown Smart Edit Block or unsupported block version.")
+                if set(block) != {"id", "blockId", "version", "parameters"}:
+                    raise ValueError("Unsupported Smart Edit Block properties.")
+                kind = block["blockId"]
+                if kind in seen or not isinstance(block.get("id"), str) or not 1 <= len(block["id"]) <= 100 or block["id"] in all_ids:
+                    raise ValueError("Block IDs must be unique; apply each block once per clip.")
+                seen.add(kind)
+                block_ids.add(block["id"])
+                all_ids.add(block["id"])
+                params = block.get("parameters")
+                if not isinstance(params, dict) or set(params) - set(BLOCKS[kind]):
+                    raise ValueError("Unknown block parameters are not supported.")
+                p = {**BLOCKS[kind], **params}
+                if kind == "caption-pop" and not assets.get(clip.get("assetId"), {}).get("captions"):
+                    raise ValueError("Add timed source captions before applying a caption block.")
+                if kind == "audio-fade" and not assets.get(clip.get("assetId"), {}).get("hasAudio"):
+                    raise ValueError("This source has no audio to fade.")
+                if kind == "caption-pop" and (track["kind"] != "video" or assets[clip["assetId"]]["kind"] != "video" or not isinstance(p["color"], str) or not HEX.fullmatch(p["color"]) or not number(p["size"], 12, 200) or not all(number(p[k], 0, 1) for k in ("x", "y"))):
+                    raise ValueError("Caption blocks require video and valid color, size, and canvas position.")
+                if kind == "punch-in" and (track["kind"] != "video" or not number(p["scale"], 1, 3)):
+                    raise ValueError("Punch-in blocks require visual media and scale 1–3.")
+                if kind == "audio-fade" and (track["kind"] == "text" or not number(p["seconds"], .01, 10)):
+                    raise ValueError("Audio fade blocks require media and a duration of 0.01–10 seconds.")
+    if len(clip_ids) - len(assets) > 10000:
+        raise ValueError("Use at most 10,000 clip instances per project.")
+    return project
+
+
+def probe(path, name):
+    try:
+        process = subprocess.run(["ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-show_format", "-show_streams", "-of", "json", str(path)], capture_output=True, timeout=30)
+        if process.returncode:
+            raise ValueError("This format cannot be decoded. Re-export as H.264/AAC MP4, WebM, WAV/MP3, PNG, JPEG, or WebP.")
+        info = json.loads(process.stdout)
+        streams = info.get("streams", [])
+        video = next((s for s in streams if s.get("codec_type") == "video" and not s.get("disposition", {}).get("attached_pic")), None)
+        audio = next((s for s in streams if s.get("codec_type") == "audio"), None)
+        image = info.get("format", {}).get("format_name") in {"png_pipe", "jpeg_pipe", "webp_pipe", "image2"}
+        if not video and not audio:
+            raise ValueError("No readable video, image, or audio stream was found.")
+        duration = float((video or audio or {}).get("duration") or info.get("format", {}).get("duration") or 0)
+        if not image and (not math.isfinite(duration) or not 0 < duration <= 16 * 3600):
+            raise ValueError("Recordings must have a readable duration of no more than 16 hours.")
+        if video and (not video.get("width") or not video.get("height") or video["width"] * video["height"] > 7680 * 4320):
+            raise ValueError("Visual media larger than 8K is outside this laptop editor's decoding limit. Import a smaller proxy.")
+        dimensions = {}
+        if video:
+            try:
+                sar = float(Fraction(video.get("sample_aspect_ratio", "1:1").replace(":", "/")))
+            except (ValueError, ZeroDivisionError):
+                sar = 1.0
+            rotation = next((float(item["rotation"]) for item in video.get("side_data_list", []) if "rotation" in item), float(video.get("tags", {}).get("rotate", 0)))
+            if not math.isfinite(rotation) or abs(rotation / 90 - round(rotation / 90)) > .0001 or not .125 <= sar <= 8:
+                raise ValueError("This recording uses an unsupported rotation or pixel aspect ratio. Re-export with square pixels and baked-in orientation.")
+            display_width, display_height = max(1, round(video["width"] * sar)), int(video["height"])
+            if round(rotation / 90) % 2:
+                display_width, display_height = display_height, display_width
+            if max(display_width, display_height) > 32768:
+                raise ValueError("The recording's display dimensions exceed the local editor limit. Re-export a smaller square-pixel recording.")
+            dimensions = {"width": display_width, "height": display_height}
+        check = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(path), "-t", "0.1", "-f", "null", "-"], capture_output=True, timeout=30)
+        if check.returncode:
+            raise ValueError("The file header is readable but its media cannot be decoded. Re-export as H.264/AAC MP4 or WAV.")
+        format_name = info.get("format", {}).get("format_name", "")
+        mime = {"png_pipe": "image/png", "jpeg_pipe": "image/jpeg", "webp_pipe": "image/webp", "mp3": "audio/mpeg", "wav": "audio/wav", "flac": "audio/flac", "ogg": "audio/ogg", "matroska,webm": "video/webm" if video else "audio/webm"}.get(format_name, "video/mp4" if video else "audio/mp4")
+        return {"mimeType": mime, "name": name, "kind": "image" if image else "video" if video else "audio", "durationFrames": 16 * 3600 * FPS if image else max(1, math.floor(duration * FPS + .0001)), "hasAudio": bool(audio), **dimensions, "captions": []}
+    except FileNotFoundError:
+        raise ValueError("FFmpeg and FFprobe are required. On Omarchy: sudo pacman -S ffmpeg") from None
+    except subprocess.TimeoutExpired:
+        raise ValueError("Media decoding timed out. The file may be damaged; try re-exporting it.") from None
+
+
+def params(clip, kind):
+    block = next((b for b in clip.get("blocks", []) if b["blockId"] == kind), None)
+    return {**BLOCKS[kind], **block["parameters"]} if block else None
+
+
+def ass_stamp(seconds):
+    cs = max(0, round(seconds * 100))
+    return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
+
+
+def ass_frame_stamp(frames):
+    # ASS has centisecond events. Floor in integer arithmetic so a 30 fps frame
+    # boundary is represented after the preceding frame and at/before this one;
+    # nearest rounding can otherwise keep the old winner for one extra frame.
+    return ass_stamp((frames * 100 // FPS) / 100)
+
+
+def ass_escape(text):
+    return text.replace("\\", "＼").replace("{", "｛").replace("}", "｝").replace("\r", "").replace("\n", "\\N")
+
+
+def ass_color(value):
+    return "&H00" + value[5:7] + value[3:5] + value[1:3] + "&"
+
+
+class CaptionLookup:
+    """Disjoint SOURCE-frame winners with the preview's original-array priority.
+
+    A sweep visits each cue boundary once; a lazy heap retains the lowest active
+    original position. Construction is O(n log n), with at most 2n - 1 spans.
+    Range queries skip past finished spans in O(log n + returned spans). Cue
+    objects stay untouched, including their onset for animation after occlusion.
+    Instances belong to one render job, never a global private-media cache.
+    """
+    def __init__(self, captions):
+        events = sorted((boundary, position) for position, cue in enumerate(captions)
+                        if cue["startFrame"] < cue["endFrame"]
+                        for boundary in (cue["startFrame"], cue["endFrame"]))
+        spans, heap = [], []
+        previous, winner = None, None
+        cursor = 0
+        while cursor < len(events):
+            boundary = events[cursor][0]
+            if winner is not None and previous < boundary:
+                cue = captions[winner]
+                if spans and spans[-1][1] == previous and spans[-1][2] is cue:
+                    spans[-1] = (spans[-1][0], boundary, cue)
+                else:
+                    spans.append((previous, boundary, cue))
+            while cursor < len(events) and events[cursor][0] == boundary:
+                position = events[cursor][1]
+                if captions[position]["startFrame"] == boundary:
+                    heapq.heappush(heap, position)
+                cursor += 1
+            while heap and captions[heap[0]]["endFrame"] <= boundary:
+                heapq.heappop(heap)
+            previous, winner = boundary, heap[0] if heap else None
+        self.spans = tuple(spans)
+        self.ends = tuple(span[1] for span in spans)
+
+    def between(self, start, end):
+        """Yield intersecting half-open spans; do not scan the whole source."""
+        if start >= end:
+            return
+        position = bisect_right(self.ends, start)
+        while position < len(self.spans):
+            span = self.spans[position]
+            if span[0] >= end:
+                break
+            yield span
+            position += 1
+
+
+def subtitles(project, active, assets, start, end, caption_lookups=None):
+    # Direct callers get an isolated lookup; render shares it across its sections
+    # and reused source ranges, then releases all derived data with the job.
+    if caption_lookups is None:
+        caption_lookups = {}
+    w, h = project["width"], project["height"]
+    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 0", "[V4+ Styles]", "Format: Name,Fontname,Fontsize,Bold,Italic,PrimaryColour,OutlineColour,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV", f"Style: Default,Noto Sans,40,-1,0,&H00FFFFFF,&H00000000,1,2,0,5,{round(w * .075)},{round(w * .075)},12", "[Events]", "Format: Layer,Start,End,Style,Text"]
+    ordered = [v for v in active if v[0]["kind"] != "text"] + [v for v in active if v[0]["kind"] == "text"]
+    for layer, (track, clip) in enumerate(ordered):
+        if track["kind"] == "text":
+            t = clip["transform"]
+            tags = f"\\an5\\pos({t['x'] * w:.3f},{t['y'] * h:.3f})\\fs{clip.get('textSize', 40) * t['scale']:.3f}\\c{ass_color(clip.get('textColor', '#FFFFFF'))}"
+            lines.append(f"Dialogue: {layer},0:00:00.00,{ass_stamp((end - start) / FPS)},Default,{{{tags}}}{ass_escape(clip['text'])}")
+        p = params(clip, "caption-pop")
+        if not p:
+            continue
+        asset_id = clip["assetId"]
+        if asset_id not in caption_lookups:
+            caption_lookups[asset_id] = CaptionLookup(assets[asset_id].get("captions", []))
+        source_start = clip["sourceInFrame"] + max(start - clip["startFrame"], 0)
+        source_end = clip["sourceInFrame"] + min(end - clip["startFrame"], clip["durationFrames"])
+        for a, b, cue in caption_lookups[asset_id].between(source_start, source_end):
+            a = clip["startFrame"] + max(a, source_start) - clip["sourceInFrame"]
+            b = clip["startFrame"] + min(b, source_end) - clip["sourceInFrame"]
+            onset = clip["startFrame"] + max(cue["startFrame"] - clip["sourceInFrame"], 0)
+            elapsed = (a - onset) / FPS
+            initial = 100 + min(1, elapsed / .12) * 6
+            remaining = max(0, round((.12 - elapsed) * 1000))
+            tags = f"\\an5\\pos({p['x'] * w:.3f},{p['y'] * h:.3f})\\fs{p['size']}\\c{ass_color(p['color'])}\\fscx{initial:.3f}\\fscy{initial:.3f}"
+            if remaining:
+                tags += f"\\t(0,{remaining},\\fscx106\\fscy106)"
+            lines.append(f"Dialogue: {layer},{ass_frame_stamp(a - start)},{ass_frame_stamp(b - start)},Default,{{{tags}}}{ass_escape(cue['text'])}")
+    return "\n".join(lines) + "\n"
+
+
+def run(command, progress=None, duration=0, check=lambda: None, cwd=None, lease=None):
+    """Drain progress; bound hung decoders and stop only our owned process."""
+    check()
+    with tempfile.TemporaryFile() as errors:
+        process = subprocess.Popen(command + ["-progress", "pipe:1", "-nostats"], stdout=subprocess.PIPE, stderr=errors, text=True, cwd=cwd, pass_fds=() if lease is None else (lease,))
+        finished, aborted = threading.Event(), []
+        deadline = time.monotonic() + min(6 * 3600, max(120, duration * 60))
+        def watch():
+            while not finished.wait(.25):
+                try:
+                    check()
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("Rendering exceeded the local time limit. Shorten the edit or reduce its output dimensions.")
+                except Exception as error:
+                    aborted.append(error)
+                    if process.poll() is None:
+                        process.terminate()
+                        if not finished.wait(3) and process.poll() is None:
+                            process.kill()
+                    return
+        watcher = threading.Thread(target=watch, daemon=True, name="cutlist-render-watch")
+        watcher.start()
+        try:
+            for line in process.stdout:
+                if progress and line.startswith("out_time_us=") and duration:
+                    try:
+                        progress(min(1, int(line.split("=", 1)[1]) / 1_000_000 / duration))
+                    except ValueError:
+                        pass
+            code = process.wait()
+            if aborted:
+                raise aborted[0]
+            check()
+            if code:
+                errors.seek(0)
+                diagnostic = errors.read(4000).decode(errors="replace")
+                raise ValueError("FFmpeg could not render this edit. Check that source media is readable and disk space is available. " + diagnostic[-1200:])
+        except BaseException:
+            if process.poll() is None:
+                process.terminate()
+            try:
+                process.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                process.wait()
+            raise
+        finally:
+            finished.set()
+            process.stdout.close()
+            watcher.join(timeout=1)
+
+
+def render(project, assets, output, progress=lambda value, message: None, check=lambda: None):
+    """Render originals in bounded active-clip intervals, then losslessly join."""
+    check()
+    validate(project, assets)
+    visible = [(t, c) for t in project["tracks"] if not t["hidden"] for c in t["clips"]]
+    if not visible:
+        raise ValueError("Add visible footage, audio, or text to the timeline before exporting.")
+    length = max(c["startFrame"] + c["durationFrames"] for t in project["tracks"] for c in t["clips"])
+    edges = sorted({0, length, *(v for t, c in visible for v in (c["startFrame"], c["startFrame"] + c["durationFrames"]))})
+    caption_lookups = {}
+    output = Path(output).resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="cutlist-render-", dir=output.parent) as temporary:
+        work = Path(temporary)
+        # Children inherit this open file description. A hard-killed worker
+        # cannot make a still-running FFmpeg child appear idle to recovery.
+        with (work / "render.lock").open("w") as lease:
+            fcntl.flock(lease.fileno(), fcntl.LOCK_EX)
+            lease.write("cutlist editor render lease v1\n")
+            lease.flush()
+            fonts = work / "fonts"
+            fonts.mkdir()
+            for font in (Path(__file__).resolve().parent.parent / "public" / "fonts").glob("*.ttf"):
+                try:
+                    os.link(font, fonts / font.name)
+                except OSError:
+                    shutil.copyfile(font, fonts / font.name)
+            parts = []
+            for section, (start, end) in enumerate(zip(edges, edges[1:])):
+                check()
+                active = [(t, c) for t, c in visible if c["startFrame"] <= start < c["startFrame"] + c["durationFrames"]]
+                media = [(t, c) for t, c in active if t["kind"] != "text"]
+                if len(media) > 8:
+                    raise ValueError("This laptop editor supports at most eight simultaneous media clips. Reduce overlapping layers.")
+                seconds = (end - start) / FPS
+                command = ["ffmpeg", "-hide_banner", "-v", "error", "-nostdin", "-y", "-threads", "1", "-filter_complex_threads", "1"]
+                for track, clip in media:
+                    asset = assets[clip["assetId"]]
+                    if asset["kind"] == "image":
+                        command += ["-loop", "1"]
+                    else:
+                        command += ["-ss", f"{(clip['sourceInFrame'] + start - clip['startFrame']) / FPS:.9f}"]
+                    command += ["-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(asset["path"])]
+                filters = [f"color=c={project['background']}:s={project['width']}x{project['height']}:r={FPS}:d={seconds:.9f}[base]", f"anullsrc=r=48000:cl=stereo,atrim=duration={seconds:.9f}[silence]"]
+                picture, audios = "base", ["silence"]
+                scaled_pixels = 0
+                for index, (track, clip) in enumerate(media):
+                    asset = assets[clip["assetId"]]
+                    if track["kind"] == "video":
+                        transform = clip["transform"]
+                        zoom = (params(clip, "punch-in") or {}).get("scale", 1)
+                        factor = min(project["width"] / asset["width"], project["height"] / asset["height"]) * transform["scale"] * zoom
+                        width = max(2, round(asset["width"] * factor / 2) * 2)
+                        height = max(2, round(asset["height"] * factor / 2) * 2)
+                        scaled_pixels += width * height
+                        if scaled_pixels > 3840 * 2160 * 3:
+                            raise ValueError("This zoom exceeds the local renderer's memory bound. Reduce scale or canvas resolution.")
+                        filters += [f"[{index}:v]trim=duration={seconds:.9f},setpts=PTS-STARTPTS,fps={FPS},scale={width}:{height}:flags=lanczos,setsar=1[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
+                        picture = f"p{index}"
+                    if asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
+                        gain = str(clip.get("volume", 1))
+                        fade = params(clip, "audio-fade")
+                        if fade:
+                            offset = (start - clip["startFrame"]) / FPS
+                            duration = clip["durationFrames"] / FPS
+                            f = min(fade["seconds"], duration / 2)
+                            gain += f"*min(1,max(0,(t+{offset:.9f})/{f}))*min(1,max(0,({duration - offset:.9f}-t)/{f}))"
+                        filters.append(f"[{index}:a]atrim=duration={seconds:.9f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
+                        audios.append(f"a{index}")
+                subtitle = work / f"captions-{section}.ass"
+                subtitle.write_text(subtitles(project, active, assets, start, end, caption_lookups))
+                # Relative generated names avoid filter injection/escaping even if the
+                # user's data directory contains apostrophes, colons or brackets.
+                filters += [f"[{picture}]ass=filename={subtitle.name}:fontsdir=fonts,format=yuv420p[outv]", "".join(f"[{a}]" for a in audios) + f"amix=inputs={len(audios)}:normalize=0:duration=first[outa]"]
+                part = work / f"part-{section:05d}.mov"
+                command += ["-filter_complex", ";".join(filters), "-map", "[outv]", "-map", "[outa]", "-t", f"{seconds:.9f}", "-frames:v", str(end - start), "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-threads", "2", "-c:a", "pcm_s16le", "-video_track_timescale", "90000", str(part)]
+                run(command, lambda fraction: progress(int((start + fraction * (end - start)) / length * 95), f"Rendering section {section + 1} of {len(edges) - 1}"), seconds, check, cwd=work, lease=lease.fileno())
+                parts.append(part)
+            listing = work / "parts.txt"
+            listing.write_text("\n".join(f"file '{part.name}'" for part in parts))
+            staged = output.with_suffix(".partial.mp4")
+            try:
+                progress(97, "Joining rendered sections")
+                run(["ffmpeg", "-hide_banner", "-v", "error", "-nostdin", "-y", "-f", "concat", "-safe", "1", "-i", str(listing), "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-t", f"{length / FPS:.9f}", "-movflags", "+faststart", str(staged)], duration=length / FPS, check=check, cwd=work, lease=lease.fileno())
+                staged.replace(output)
+            finally:
+                staged.unlink(missing_ok=True)
+    progress(100, "Export ready")

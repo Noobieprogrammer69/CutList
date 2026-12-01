@@ -2,7 +2,7 @@
 
 Find moments worth editing in your podcasts, interviews, and streams.
 
-Cutlist helps freelance video editors turn long recordings into a shortlist of short-form video candidates. Add a recording, find clips, review the evidence, refine your cuts, and download the results.
+Cutlist helps freelance video editors find moments in long recordings and shape them into finished videos. Discover clips, review the evidence, then build a non-destructive edit with footage, captions, text and music.
 
 Run it on your own Linux computer with a browser interface and an optional desktop shortcut. No Cutlist account or paid API is required.
 
@@ -15,6 +15,14 @@ Run it on your own Linux computer with a browser interface and an optional deskt
 - **Export your work:** download individual MP4/M4A clips, batch ZIPs, subtitles, a text shortlist, or an XML timeline for further editing.
 - **Pick up where you left off:** reopen projects, resume uploads, and reuse saved transcripts when trying different clip settings.
 - **Choose your workspace:** switch between light and dark modes and optionally use Keep / Skip feedback to personalize ranking.
+
+## Editing workspace
+
+Open **Projects** or **Open editor** from Cutlist, or visit `http://127.0.0.1:3000/editor` after starting the app. Load the sample or import media, choose source in/out points, then drag the selected range onto the timeline. Add a second range and drag clips to rearrange the story. The block library offers Pop captions, Punch in and Audio fade; add your own music and directly position a text layer on the canvas.
+
+The editor saves projects separately from expiring clip-discovery jobs. Undo/redo, autosave, reopening and original-source MP4 rendering use one frame-based project model. Manual editing requires no AI model. This editor is an early implementation: the model/API/FFmpeg checks run locally, while complete browser interaction and visual verification remain pending. Advanced transitions, recipes, accounts and billing are on the [roadmap](docs/ROADMAP.md).
+
+Read the [editor guide](docs/EDITOR_GUIDE.md) for the workflow and current limits.
 
 ## Get started
 

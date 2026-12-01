@@ -24,7 +24,20 @@
     "search:download": "node scripts/python.mjs scripts/setup_optional.py search",
     "desktop": "node scripts/desktop.mjs",
     "desktop:install": "node scripts/install-desktop.mjs",
-    "deploy:package": "node scripts/python.mjs scripts/package_deploy.py"
+    "deploy:package": "node scripts/python.mjs scripts/package_deploy.py",
+    "checkpoint": "node scripts/checkpoint.mjs",
+    "recover": "node scripts/checkpoint.mjs --check",
+    "test:timeline": "node tests/editor-model.mjs",
+    "test:editor:media": ".venv/bin/python -m unittest discover -s worker/tests -p test_editor.py -v",
+    "test:editor:browser": "node tests/editor-browser.mjs",
+    "test:checkpoint": "node tests/checkpoint.mjs",
+    "test:editor:recovery": "node tests/editor-recovery.mjs",
+    "test:timeline:gestures": "node tests/editor-timeline.mjs",
+    "test:timeline:viewport": "node tests/editor-viewport.mjs",
+    "benchmark:timeline": "node scripts/benchmark_editor_viewport.mjs",
+    "test:editor:playback": "node tests/editor-playback.mjs",
+    "benchmark:editor:playback": "node scripts/benchmark_editor_playback.mjs",
+    "test:editor:captions": ".venv/bin/python -m unittest discover -s worker/tests -p test_editor_caption_parity.py -v"
   },
   "dependencies": {
     "next": "16.4.6",
