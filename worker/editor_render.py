@@ -17,14 +17,19 @@ import threading
 import time
 from pathlib import Path
 from fractions import Fraction
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 FPS = 30
+# libass sizes fonts against Noto Sans Bold's Win ascent + descent (1519
+# units), whereas browser CSS uses its 1000-unit em. Match CSS pixel sizing.
+ASS_CSS_FONT_SCALE = 1519 / 1000
 FORMATS = "mov,matroska,mp3,wav,flac,ogg,avi,mpeg,mpegts,aac,png_pipe,jpeg_pipe,webp_pipe"
 BLOCKS = {
     "caption-pop": {"color": "#FFFFFF", "size": 40, "x": .5, "y": .86},
     "punch-in": {"scale": 1.15},
     "audio-fade": {"seconds": .3},
+    "grayscale": {},
+    "visual-fade": {"frames": 9},
 }
 HEX = re.compile(r"#[a-fA-F0-9]{6}\Z")
 
@@ -58,7 +63,7 @@ def validate(project, assets):
     for track in tracks:
         if not isinstance(track, dict) or track.get("kind") not in {"video", "audio", "text"}:
             raise ValueError("Tracks must be video, audio, or text.")
-        if set(track) - {"id", "name", "kind", "locked", "hidden", "muted", "clips"}:
+        if set(track) - {"id", "name", "kind", "locked", "hidden", "muted", "clips", "transitions"}:
             raise ValueError("This editor cannot render the supplied track properties.")
         identifier = track.get("id")
         if not isinstance(identifier, str) or not 1 <= len(identifier) <= 100 or identifier in all_ids:
@@ -108,11 +113,11 @@ def validate(project, assets):
             if "textSize" in clip and not number(clip["textSize"], 12, 200):
                 raise ValueError("Text size must be between 12 and 200 pixels.")
             blocks = clip.get("blocks")
-            if not isinstance(blocks, list) or len(blocks) > 3:
+            if not isinstance(blocks, list) or len(blocks) > 5:
                 raise ValueError("Use at most one of each supported block per clip.")
             seen = set()
             for block in blocks:
-                if not isinstance(block, dict) or block.get("blockId") not in BLOCKS or block.get("version") != 1:
+                if not isinstance(block, dict) or block.get("blockId") not in BLOCKS or (type(block.get("version")) is not int or block["version"] != 1):
                     raise ValueError("Unknown Smart Edit Block or unsupported block version.")
                 if set(block) != {"id", "blockId", "version", "parameters"}:
                     raise ValueError("Unsupported Smart Edit Block properties.")
@@ -134,8 +139,76 @@ def validate(project, assets):
                     raise ValueError("Caption blocks require video and valid color, size, and canvas position.")
                 if kind == "punch-in" and (track["kind"] != "video" or not number(p["scale"], 1, 3)):
                     raise ValueError("Punch-in blocks require visual media and scale 1–3.")
+                if kind == "grayscale" and track["kind"] != "video":
+                    raise ValueError("Grayscale blocks require visual media on a video track.")
+                if kind == "visual-fade" and (track["kind"] != "video" or type(p["frames"]) is not int or not 1 <= p["frames"] <= 300):
+                    raise ValueError("Visual fade requires visual media and 1–300 integer frames.")
                 if kind == "audio-fade" and (track["kind"] == "text" or not number(p["seconds"], .01, 10)):
                     raise ValueError("Audio fade blocks require media and a duration of 0.01–10 seconds.")
+    # Validate transitions only after all clip and block IDs are known. Tracks
+    # are non-overlapping, so interval searches avoid a clips × transitions scan.
+    total_transitions = 0
+    for track in tracks:
+        transitions = track.get("transitions", [])
+        if not isinstance(transitions, list) or len(transitions) > 1000:
+            raise ValueError("Use at most 1,000 transitions per track.")
+        total_transitions += len(transitions)
+    if total_transitions > 10000:
+        raise ValueError("Use at most 10,000 transitions per project.")
+    if not total_transitions:
+        if len(clip_ids) - len(assets) > 10000:
+            raise ValueError("Use at most 10,000 clip instances per project.")
+        return project
+    lower_indexes = []
+    for track in tracks:
+        if track["kind"] == "video" and not track["hidden"]:
+            ordered = sorted(track["clips"], key=lambda clip: clip["startFrame"])
+            lower_indexes.append(([clip["startFrame"] for clip in ordered],
+                                  [clip["startFrame"] + clip["durationFrames"] for clip in ordered]))
+        else:
+            lower_indexes.append(None)
+    for index, track in enumerate(tracks):
+        transitions = track.get("transitions", [])
+        if transitions and track["kind"] != "video":
+            raise ValueError("Visual dissolves require a video track.")
+        clips = {clip["id"]: clip for clip in track["clips"]}
+        seams = set()
+        for transition in transitions:
+            if not isinstance(transition, dict) or set(transition) != {"id", "kind", "version", "fromClipId", "toClipId", "durationFrames"}:
+                raise ValueError("Unsupported transition properties.")
+            identifier = transition["id"]
+            if not isinstance(identifier, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", identifier) or identifier in all_ids:
+                raise ValueError("Transition IDs must be unique and use ASCII letters, digits, underscores, or hyphens.")
+            all_ids.add(identifier)
+            if transition["kind"] != "cross-dissolve" or not number(transition["version"], 1, 1):
+                raise ValueError("Unknown transition or unsupported transition version.")
+            duration = transition["durationFrames"]
+            if not number(duration, 1, 300) or not float(duration).is_integer():
+                raise ValueError("A visual dissolve must last 1–300 whole frames.")
+            a_id, b_id = transition["fromClipId"], transition["toClipId"]
+            if not isinstance(a_id, str) or not isinstance(b_id, str) or a_id == b_id or a_id not in clips or b_id not in clips:
+                raise ValueError("A visual dissolve must reference two clips on the same track.")
+            a, b = clips[a_id], clips[b_id]
+            seam = a["startFrame"] + a["durationFrames"]
+            if seam != b["startFrame"] or duration > a["durationFrames"]:
+                raise ValueError("A visual dissolve requires adjacent clips and enough outgoing frames.")
+            if (a_id, b_id) in seams:
+                raise ValueError("Use at most one visual dissolve at a clip boundary.")
+            seams.add((a_id, b_id))
+            incoming = assets[b["assetId"]]
+            if incoming["kind"] != "image" and b["sourceInFrame"] < duration:
+                raise ValueError("The incoming clip needs earlier source frames for this visual dissolve.")
+            if any(block["blockId"] == "visual-fade" for block in b["blocks"]):
+                raise ValueError("Remove the incoming visual fade before adding a visual dissolve.")
+            # Flattening against the project background is safe only with no
+            # lower visible video intersecting this transition interval.
+            if not track["hidden"]:
+                for lower in lower_indexes[:index]:
+                    if lower is not None:
+                        starts, ends = lower
+                        candidate = bisect_left(starts, seam) - 1
+                        if candidate >= 0 and ends[candidate] > seam - duration:
+                            raise ValueError("A visual dissolve cannot cover another visible video layer below it. Move or hide the lower footage first.")
     if len(clip_ids) - len(assets) > 10000:
         raise ValueError("Use at most 10,000 clip instances per project.")
     return project
@@ -173,9 +246,24 @@ def probe(path, name):
             if max(display_width, display_height) > 32768:
                 raise ValueError("The recording's display dimensions exceed the local editor limit. Re-export a smaller square-pixel recording.")
             dimensions = {"width": display_width, "height": display_height}
-        check = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(path), "-t", "0.1", "-f", "null", "-"], capture_output=True, timeout=30)
+        check_command = ["ffmpeg", "-v", "error", "-nostdin", "-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(path)]
+        # ffprobe reports encoded dimensions, while FFmpeg and browsers both
+        # apply still-image EXIF rotation when decoding. Ask the same decoder
+        # used by export for its first displayed frame's dimensions. Framehash
+        # has a small, bounded text output and does not write a decoded image.
+        check_command += (["-map", "0:v:0", "-frames:v", "1", "-threads", "1", "-f", "framehash", "-"] if image
+                          else ["-t", "0.1", "-f", "null", "-"])
+        check = subprocess.run(check_command, capture_output=True, timeout=30)
         if check.returncode:
             raise ValueError("The file header is readable but its media cannot be decoded. Re-export as H.264/AAC MP4 or WAV.")
+        if image:
+            match = re.search(rb"(?m)^#dimensions 0: (\d+)x(\d+)\s*$", check.stdout)
+            if not match:
+                raise ValueError("Could not determine the decoded image dimensions. Re-export it as a PNG or JPEG and try again.")
+            width, height = map(int, match.groups())
+            if not 0 < width <= 32768 or not 0 < height <= 32768 or width * height > 7680 * 4320:
+                raise ValueError("The decoded image exceeds the local editor's size limit. Re-export a smaller image.")
+            dimensions = {"width": width, "height": height}
         format_name = info.get("format", {}).get("format_name", "")
         mime = {"png_pipe": "image/png", "jpeg_pipe": "image/jpeg", "webp_pipe": "image/webp", "mp3": "audio/mpeg", "wav": "audio/wav", "flac": "audio/flac", "ogg": "audio/ogg", "matroska,webm": "video/webm" if video else "audio/webm"}.get(format_name, "video/mp4" if video else "audio/mp4")
         return {"mimeType": mime, "name": name, "kind": "image" if image else "video" if video else "audio", "durationFrames": 16 * 3600 * FPS if image else max(1, math.floor(duration * FPS + .0001)), "hasAudio": bool(audio), **dimensions, "captions": []}
@@ -188,6 +276,24 @@ def probe(path, name):
 def params(clip, kind):
     block = next((b for b in clip.get("blocks", []) if b["blockId"] == kind), None)
     return {**BLOCKS[kind], **block["parameters"]} if block else None
+
+
+def refresh_image_dimensions(project, assets, check=lambda: None):
+    """Correct old asset metadata in memory without altering saved projects."""
+    images = {clip["assetId"] for track in project["tracks"] if not track["hidden"] and track["kind"] == "video"
+              for clip in track["clips"] if assets[clip["assetId"]]["kind"] == "image"}
+    if not images:
+        return assets
+    refreshed = dict(assets)
+    for identifier in images:
+        check()
+        asset = assets[identifier]
+        current = probe(asset["path"], asset.get("name", "image"))
+        check()
+        if current["kind"] != "image":
+            raise ValueError("A saved image is missing or has changed. Re-import it before exporting.")
+        refreshed[identifier] = {**asset, "width": current["width"], "height": current["height"]}
+    return refreshed
 
 
 def ass_stamp(seconds):
@@ -203,7 +309,25 @@ def ass_frame_stamp(frames):
 
 
 def ass_escape(text):
-    return text.replace("\\", "＼").replace("{", "｛").replace("}", "｝").replace("\r", "").replace("\n", "\\N")
+    """Encode untrusted plain text using the libass convention used by FFmpeg.
+
+    Escaping opening braces prevents ASS override injection. A word joiner after
+    each literal backslash prevents it from becoming an ASS newline or command.
+    The empty override following an escaped brace avoids libass parsing ambiguity.
+    """
+    result = []
+    for index, char in enumerate(text):
+        if char == "\\":
+            result.append("\\")
+            if index + 1 == len(text) or text[index + 1] != "\u2060":
+                result.append("\u2060")
+        elif char == "{":
+            result.append("\\{{}")
+        elif char == "\n":
+            result.append("\\N")
+        elif char != "\r":
+            result.append(char)
+    return "".join(result)
 
 
 def ass_color(value):
@@ -264,12 +388,12 @@ def subtitles(project, active, assets, start, end, caption_lookups=None):
     if caption_lookups is None:
         caption_lookups = {}
     w, h = project["width"], project["height"]
-    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 0", "[V4+ Styles]", "Format: Name,Fontname,Fontsize,Bold,Italic,PrimaryColour,OutlineColour,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV", f"Style: Default,Noto Sans,40,-1,0,&H00FFFFFF,&H00000000,1,2,0,5,{round(w * .075)},{round(w * .075)},12", "[Events]", "Format: Layer,Start,End,Style,Text"]
+    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 1", "[V4+ Styles]", "Format: Name,Fontname,Fontsize,Bold,Italic,PrimaryColour,OutlineColour,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV", f"Style: Default,Noto Sans,40,-1,0,&H00FFFFFF,&H00000000,1,2,0,5,{round(w * .075)},{round(w * .075)},12", "[Events]", "Format: Layer,Start,End,Style,Text"]
     ordered = [v for v in active if v[0]["kind"] != "text"] + [v for v in active if v[0]["kind"] == "text"]
     for layer, (track, clip) in enumerate(ordered):
         if track["kind"] == "text":
             t = clip["transform"]
-            tags = f"\\an5\\pos({t['x'] * w:.3f},{t['y'] * h:.3f})\\fs{clip.get('textSize', 40) * t['scale']:.3f}\\c{ass_color(clip.get('textColor', '#FFFFFF'))}"
+            tags = f"\\an5\\pos({t['x'] * w:.3f},{t['y'] * h:.3f})\\fs{clip.get('textSize', 40) * t['scale'] * ASS_CSS_FONT_SCALE:.3f}\\c{ass_color(clip.get('textColor', '#FFFFFF'))}"
             lines.append(f"Dialogue: {layer},0:00:00.00,{ass_stamp((end - start) / FPS)},Default,{{{tags}}}{ass_escape(clip['text'])}")
         p = params(clip, "caption-pop")
         if not p:
@@ -286,7 +410,7 @@ def subtitles(project, active, assets, start, end, caption_lookups=None):
             elapsed = (a - onset) / FPS
             initial = 100 + min(1, elapsed / .12) * 6
             remaining = max(0, round((.12 - elapsed) * 1000))
-            tags = f"\\an5\\pos({p['x'] * w:.3f},{p['y'] * h:.3f})\\fs{p['size']}\\c{ass_color(p['color'])}\\fscx{initial:.3f}\\fscy{initial:.3f}"
+            tags = f"\\an5\\pos({p['x'] * w:.3f},{p['y'] * h:.3f})\\fs{p['size'] * ASS_CSS_FONT_SCALE:.3f}\\c{ass_color(p['color'])}\\fscx{initial:.3f}\\fscy{initial:.3f}"
             if remaining:
                 tags += f"\\t(0,{remaining},\\fscx106\\fscy106)"
             lines.append(f"Dialogue: {layer},{ass_frame_stamp(a - start)},{ass_frame_stamp(b - start)},Default,{{{tags}}}{ass_escape(cue['text'])}")
@@ -345,10 +469,39 @@ def run(command, progress=None, duration=0, check=lambda: None, cwd=None, lease=
             watcher.join(timeout=1)
 
 
+def validate_scaled_title_exports(project):
+    """Reject scaled titles whose browser wrapping cannot be preserved by ASS.
+
+    CSS wraps within 85% of the canvas, then scales the laid-out element. ASS
+    wraps after scaling. For printable ASCII in bundled Noto Sans Bold, each
+    glyph advances less than one em; 1.05 em per character is a conservative
+    bound including shaping/rounding headroom. Thus passing lines cannot wrap
+    in either layout. Other scripts need font shaping before they can be
+    bounded safely. This check is export-only: project edits remain savable.
+    """
+    for track in project["tracks"]:
+        if track["hidden"] or track["kind"] != "text":
+            continue
+        for clip in track["clips"]:
+            scale = clip["transform"]["scale"]
+            if math.isclose(scale, 1, rel_tol=0, abs_tol=1e-9):
+                continue
+            text = clip["text"]
+            if any(char != "\n" and not " " <= char <= "~" for char in text):
+                raise ValueError("This scaled title may wrap differently in the exported video. Set its scale to 100% or use printable ASCII text, then export again.")
+            bound = max(map(len, text.split("\n")), default=0) * clip.get("textSize", 40) * max(1, scale) * 1.05
+            if bound > project["width"] * .85:
+                raise ValueError("This scaled title may wrap differently in the exported video. Set its scale to 100%, shorten the title, or reduce its text size, then export again.")
+
+
 def render(project, assets, output, progress=lambda value, message: None, check=lambda: None):
     """Render originals in bounded active-clip intervals, then losslessly join."""
     check()
     validate(project, assets)
+    if any(track.get("transitions") for track in project["tracks"]):
+        raise ValueError("Visual dissolves are not available for export yet. Remove them before exporting.")
+    assets = refresh_image_dimensions(project, assets, check)
+    validate_scaled_title_exports(project)
     visible = [(t, c) for t in project["tracks"] if not t["hidden"] for c in t["clips"]]
     if not visible:
         raise ValueError("Add visible footage, audio, or text to the timeline before exporting.")
@@ -381,12 +534,20 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                     raise ValueError("This laptop editor supports at most eight simultaneous media clips. Reduce overlapping layers.")
                 seconds = (end - start) / FPS
                 command = ["ffmpeg", "-hide_banner", "-v", "error", "-nostdin", "-y", "-threads", "1", "-filter_complex_threads", "1"]
+                offsets = []
                 for track, clip in media:
                     asset = assets[clip["assetId"]]
                     if asset["kind"] == "image":
+                        offsets.append(0)
                         command += ["-loop", "1"]
                     else:
-                        command += ["-ss", f"{(clip['sourceInFrame'] + start - clip['startFrame']) / FPS:.9f}"]
+                        source_frame = clip["sourceInFrame"] + start - clip["startFrame"]
+                        # Decode from a nearby earlier keyframe, preserving the
+                        # picture that spans the in-point. Seeking exactly to an
+                        # in-between timestamp discards that picture altogether.
+                        seek_seconds = max(0, source_frame // FPS - 2)
+                        offsets.append(source_frame - seek_seconds * FPS)
+                        command += ["-noaccurate_seek", "-ss", str(seek_seconds)]
                     command += ["-threads", "1", "-protocol_whitelist", "file,pipe", "-format_whitelist", FORMATS, "-i", str(asset["path"])]
                 filters = [f"color=c={project['background']}:s={project['width']}x{project['height']}:r={FPS}:d={seconds:.9f}[base]", f"anullsrc=r=48000:cl=stereo,atrim=duration={seconds:.9f}[silence]"]
                 picture, audios = "base", ["silence"]
@@ -402,7 +563,35 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                         scaled_pixels += width * height
                         if scaled_pixels > 3840 * 2160 * 3:
                             raise ValueError("This zoom exceeds the local renderer's memory bound. Reduce scale or canvas resolution.")
-                        filters += [f"[{index}:v]trim=duration={seconds:.9f},setpts=PTS-STARTPTS,fps={FPS},scale={width}:{height}:flags=lanczos,setsar=1[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
+                        # Anchor the conversion to the coarse seek's time origin.
+                        # Convert before trimming so frames spanning the in-point
+                        # can survive fractional-rate and variable-rate sources.
+                        offset = offsets[index]
+                        # CSS grayscale(1) is a luminance matrix in sRGB. Apply
+                        # it per visual layer, preserving alpha before overlay;
+                        # captions and unrelated tracks stay in their own colors.
+                        gray = ",format=rgba,colorchannelmixer=rr=.2126:rg=.7152:rb=.0722:gr=.2126:gg=.7152:gb=.0722:br=.2126:bg=.7152:bb=.0722" if params(clip, "grayscale") is not None else ""
+                        visual_fade = params(clip, "visual-fade")
+                        if visual_fade is not None:
+                            # The preview samples opacity halfway through each
+                            # project frame. Preserve that half-frame in a 90kHz
+                            # timebase; the native 30fps base would round it off.
+                            # Offset by clip-relative section start so a cut in
+                            # another track cannot restart this clip's animation.
+                            fade_frames = min(visual_fade["frames"], clip["durationFrames"] / 2)
+                            fade_seconds = fade_frames / FPS
+                            fade_out_start = 1 + (clip["durationFrames"] - fade_frames) / FPS
+                            section_offset = start - clip["startFrame"]
+                            # Alpha-only fades multiply existing source alpha.
+                            # The base picture, subtitles and audio are untouched.
+                            visual_filter = (",format=rgba,settb=1/90000,"
+                                             f"setpts=PTS+{90000 + section_offset * 3000 + 1500},"
+                                             f"fade=t=in:st=1:d={fade_seconds:.9f}:alpha=1,"
+                                             f"fade=t=out:st={fade_out_start:.9f}:d={fade_seconds:.9f}:alpha=1,"
+                                             "setpts=PTS-STARTPTS")
+                        else:
+                            visual_filter = ""
+                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1{gray}{visual_filter}[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
                         picture = f"p{index}"
                     if asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
                         gain = str(clip.get("volume", 1))
@@ -412,7 +601,12 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                             duration = clip["durationFrames"] / FPS
                             f = min(fade["seconds"], duration / 2)
                             gain += f"*min(1,max(0,(t+{offset:.9f})/{f}))*min(1,max(0,({duration - offset:.9f}-t)/{f}))"
-                        filters.append(f"[{index}:a]atrim=duration={seconds:.9f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
+                        # Keep source-relative packet timestamps after trimming.
+                        # Resetting the first packet to zero advances audio when
+                        # its stream starts later than the picture. Pad the gap
+                        # with silence before mixing against the section base.
+                        audio_start = offsets[index] / FPS
+                        filters.append(f"[{index}:a]atrim=start={audio_start:.9f}:duration={seconds:.9f},asetpts=PTS-{audio_start:.9f}/TB,aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
                         audios.append(f"a{index}")
                 subtitle = work / f"captions-{section}.ass"
                 subtitle.write_text(subtitles(project, active, assets, start, end, caption_lookups))

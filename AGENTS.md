@@ -1,4 +1,16 @@
+@/home/jover/.codex/RTK.md
+
 # Cutlist development instructions
+
+## RTK command output and native agents
+
+Read `/home/jover/.codex/RTK.md` in the main agent and native subagents. Run ordinary commands such as `git status`, `git log` and `rg` normally; allow the installed integration to optimize supported output automatically. Do not manually add RTK prefixes merely to make verification counters increase. Batch related read-only commands when useful and preserve complete errors and exit statuses.
+
+Treat condensed output as the complete result unless it explicitly supplies a recovery path. Use `rtk bypass <cmd>` only when output is unusable: unexpectedly empty, inconsistent with its exit code, or garbled. Do not bypass merely because output is shorter.
+
+For RTK verification, record `rtk gain` or `rtk gain --format json` before and after real main-agent and native-subagent commands. Statistics are global and RTK token estimates are not billed model-token measurements; do not add the same global snapshot across agents or credit pre-existing savings. Confirm output compression separately from statistics recording. If the history database is read-only or counters do not advance, report the observed limitation and unrecorded delta honestly; do not reset statistics, relocate the database or bypass sandbox permissions to manufacture savings. Instructions alone do not prove hook execution or inheritance.
+
+Do not install duplicate hooks, run RTK initialization/uninstallation, or rewrite existing Codex/RTK configuration during routine development. Reuse the installed integration and preserve Agent Office configuration, statuses, peer checks and the recovery protocol below. Read-only audits may share this checkout with no owned source files; implementation agents still require separate branches/worktrees and disjoint ownership. See `docs/RTK_VERIFICATION.md` for the latest measured behavior and sandbox limits.
 
 ## Product and preservation
 
@@ -26,7 +38,13 @@ Use local Git commits for verified changes, stage only reviewed owned files, and
 
 Use actual agents when supported, a small number concurrently (maximum three children here). Lead owns shared contracts, integration, backlog, checkpoints and status docs. Allocate separate branches/worktrees and disjoint files; never concurrently edit shared core files. Nine functional roles are architect/PM, UI, engine, AI, media, backend, business, QA/security and DevOps. One agent can cover several roles; document real assignments, not fictional activity. Each agent must report changed files, executed tests/results, unresolved issues and dependencies. Independently review major changes before acceptance.
 
+Only the lead may modify the shared integration checkout. Agents must set the working directory explicitly for every Git mutation and use their own worktree, including when preparing test harnesses. Before pushing, verify the intended commit and its complete diff, then push that exact commit hash rather than a moving HEAD. If an unintended commit reaches a remote branch, preserve the work and correct the branch with a reviewed non-force follow-up commit.
+
 Use Agent Office skill/status/peers when available; no secrets or customer media in statuses. Persist tasks independently so Office availability does not affect recovery. If unavailable, continue locally.
+
+Maintain two or three active native specialized workers whenever independent tasks are available. Keep reusable specialist configurations in `.codex/agents/` using the supported Codex schema. Use the installed FFmpeg skill at `/home/jover/.agents/skills/ffmpeg-skill/` for media processing, rendering, caption validation and export testing; apply its workflow where relevant. Preserve the existing RTK integration in all agents and do not repeat completed RTK verification without a specific reason.
+
+Resume feature development after lightweight recovery checks. Continue to the next unblocked task after each verified task, checkpoint or phase; document blockers and pursue independent work. Use targeted tests during development and comprehensive verification at phase boundaries. Stop only when the active objective is complete, a mandatory usage limit is reached, or no safe unblocked work remains.
 
 ## Engineering and permissions
 
@@ -34,4 +52,16 @@ Prefer extending the existing Next.js/TypeScript, FastAPI, SQLite, native browse
 
 Run meaningful model, API/media and browser tests. Export must match supported preview behavior; explicitly reject unsupported graphs instead of silently ignoring them. Log actual performance without claiming measured long-stream speedup. Document unsupported advanced controls instead of displaying decorative buttons.
 
-Routine reversible implementation is authorized. Ask only for consequential destructive migrations, paid services, production deployment, real billing activation or remote pushes. Payment provider selection requires owner eligibility/country/payout/tax verification; development billing stays sandbox. Marketplace follows a stable editor and subscription foundation. No secrets in Git, no unnecessary paid dependencies.
+Routine reversible implementation is authorized. Ask only for consequential destructive migrations, paid services, production deployment or real billing activation. Payment provider selection requires owner eligibility/country/payout/tax verification; development billing stays sandbox. Marketplace follows a stable editor and subscription foundation. No secrets in Git, no unnecessary paid dependencies.
+
+The user authorizes routine dependency installation, tests, local servers, Git branches, worktrees, commits and pushes to the existing Cutlist GitHub repository. After a completed phase or substantial verified milestone, commit and push reviewed changes automatically: verify the intended remote, inspect staged changes for secrets and private media, respect branch protection and never force-push. Preserve existing user work and inspect development branches and recovery bundles before assuming main is current. Do not spend money, activate production billing, deploy to production, expose credentials or modify unrelated personal files.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

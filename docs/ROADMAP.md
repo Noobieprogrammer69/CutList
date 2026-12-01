@@ -31,3 +31,18 @@ Phase-two preview follow-up in progress: ENG-004 caches active clip/asset/source
 Preview integration checkpoint: ENG-004/QA-003 now COMPLETED after14helper/31actualmedia checks and independent review; UI-005 TESTING. MED-004 is an active phase-two correctness fix for reproduced simultaneous overlapping export captions versus first-match preview. Resolve and media-test before accepting the increment. Browser gate remains unchanged.
 
 Final preview/caption checkpoint: MED-004 resolved and source/media/review accepted. Full133-test regression passes125/8optional skips; indexed preview14tests and frontend TS/build pass. UI-005 and prior normal-browser gates remain unaccepted; later phases are still pending.
+
+December1 developer-tool verification RTK-001 completed separately from editor phases: effective main/native-agent output compression verified, statistics blocked by read-only history DB, permanent instructions added without changing installed hooks. Editor phase2 browser acceptance remains UI-005 TESTING; no later product phase was started.
+
+
+Phase 2 continues: ENG-005 adds undoable timeline copy/paste; UI integration and genuine browser acceptance remain in progress. DEV-002 records reusable native specialist configuration.
+
+## Latest phase-two position
+
+The earlier environment-only browser blocker has been resolved: the isolated editor and discovery browser suites passed, including ENG-005 clipboard editing, and UI-003/004/005 plus QA-004 are completed within their recorded scopes. The first editor milestone remains open because preview/export fidelity is not fully established: the known scaled-title wrapping mismatch has a conservative export guard, and additional punctuation and font/layout cases are under investigation (MED-008). UI-006/007 independently verified import recovery and resumable uploads. QA-005 strengthened auto-scroll ghost coverage. Actual long-recording throughput and the full production SaaS architecture remain unverified or future work. Later phases continue to depend on the editor acceptance gate.
+
+The scoped first local-editor milestone was accepted after UI-011/MED-012, two independent reviews, full regression, TypeScript and production build. This does not complete all requested phase-two features or establish universal export parity. Begin phase-three block work in narrow increments with real preview/export parity and tests; continue tracking phase-two limitations.
+
+Phase 3 has added and verified black-and-white and frame-configurable visual clip fade blocks. Fade browser/export coverage samples layered footage and section boundaries, not every codec or long recording. Further transitions remain incomplete; a cross-dissolve contract investigation begins after this block, alongside a separate image-orientation parity fix.
+
+AI-003 (Phase 4 incremental): completed video analysis can now import its full original into an owned editor project (aaa3f14). Suggested clip ranges and captions are not yet transferred; AI-002 remains in progress.

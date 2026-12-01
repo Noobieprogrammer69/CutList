@@ -131,7 +131,7 @@ test("blocks are validated declarative instances and apply once per type", () =>
   const blocks = findClip(project, "first").clip.blocks;
   assert.equal(blocks.length, 2); assert.equal(blocks[1].id, blockId);
   assert.equal(blocks[1].parameters.scale, 1.4);
-  assert.equal(BLOCK_REGISTRY.length, 3);
+  assert.deepEqual(BLOCK_REGISTRY.map(block => block.id), ["caption-pop", "punch-in", "audio-fade", "grayscale", "visual-fade"]);
   assert.throws(() => createBlock("run-code", {}), /Unsupported/);
   assert.throws(() => createBlock("punch-in", { code: "alert(1)" }), /Unknown/);
   assert.throws(() => createBlock("caption-pop", { color: "url(remote)" }), /valid color/);
@@ -206,4 +206,69 @@ test("remove asset rejects in-use footage and hidden tracks leave the timeline i
   const hidden = applyCommand(project, { type: "set-track", trackId: project.tracks[0].id, patch: { hidden: true } });
   assert.equal(activeClips(hidden, 0).length, 0);
   assert.equal(projectDuration(hidden), projectDuration(project));
+});
+
+test("copy and paste preserve source ranges and blocks as one undoable operation", () => {
+  let project = applyCommand(fixture(), { type: "apply-block", clipId: "first", blockId: "punch-in", parameters: { scale: 1.3 } });
+  const clipboard = model.copyClip(project, "first");
+  const original = findClip(project, "first").clip;
+  assert.notEqual(clipboard.clip, original);
+  assert.notEqual(clipboard.clip.blocks[0], original.blocks[0]);
+  const before = serializeProject(project);
+  let history = createHistory(project);
+  history = commit(history, { type: "paste", clipboard, startFrame: 330, id: "pasted" });
+  const pasted = findClip(history.present, "pasted").clip;
+  assert.deepEqual([pasted.startFrame, pasted.sourceInFrame, pasted.durationFrames], [330, 300, 150]);
+  assert.equal(pasted.assetId, original.assetId);
+  assert.deepEqual(pasted.blocks[0].parameters, original.blocks[0].parameters);
+  assert.notEqual(pasted.blocks[0].id, original.blocks[0].id);
+  assert.equal(serializeProject(project), before);
+  assert.equal(history.past.length, 1);
+  history = undo(history);
+  assert.throws(() => findClip(history.present, "pasted"), /no longer exists/);
+  history = redo(history);
+  assert.equal(findClip(history.present, "pasted").clip.sourceInFrame, 300);
+  assert.deepEqual(parseProject(serializeProject(history.present)), history.present);
+});
+
+test("clipboard survives source deletion and reuses media without duplicating assets", () => {
+  let project = fixture();
+  const clipboard = model.copyClip(project, "first");
+  project = applyCommand(project, { type: "delete", clipId: "first" });
+  project = applyCommand(project, { type: "paste", clipboard, startFrame: 0, id: "restored" });
+  assert.equal(findClip(project, "restored").clip.sourceInFrame, 300);
+  assert.equal(project.assets.length, 1);
+  assert.equal(project.tracks.length, 1);
+});
+
+test("paste validates target, source, project, collisions, and frame bounds atomically", () => {
+  const project = fixture();
+  const clipboard = model.copyClip(project, "first");
+  const before = serializeProject(project);
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard, startFrame: 1 }), /cannot overlap/);
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard, startFrame: -1 }), /Clip start/);
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard, startFrame: 330.5 }), /Clip start/);
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard: { ...clipboard, projectId: "different" }, startFrame: 330 }), /this project/);
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard: { ...clipboard, clip: { ...clipboard.clip, assetId: "missing" } }, startFrame: 330 }), /missing media/);
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard: { ...clipboard, clip: { ...clipboard.clip, sourceInFrame: 3599 } }, startFrame: 330 }), /past the recording/);
+  const locked = applyCommand(project, { type: "set-track", trackId: project.tracks[0].id, patch: { locked: true } });
+  assert.doesNotThrow(() => model.copyClip(locked, "first"));
+  assert.throws(() => applyCommand(locked, { type: "paste", clipboard, trackId: locked.tracks[0].id, startFrame: 330 }), /Unlock/);
+  assert.equal(serializeProject(project), before);
+});
+
+test("paste supports text and audio on compatible tracks and regenerates every block ID", () => {
+  let project = fixture();
+  project = applyCommand(project, { type: "insert-text", text: "A title", id: "title", startFrame: 0, durationFrames: 30 });
+  project = applyCommand(project, { type: "add-asset", asset: createAsset({ id: "music", name: "Music", kind: "audio", duration: 10, hasAudio: true, url: "/api/editor/assets/music/media" }) });
+  project = applyCommand(project, { type: "insert", assetId: "music", sourceInFrame: 30, durationFrames: 60, id: "music-clip" });
+  project = applyCommand(project, { type: "apply-block", clipId: "music-clip", blockId: "audio-fade" });
+  const textClipboard = model.copyClip(project, "title");
+  const musicClipboard = model.copyClip(project, "music-clip");
+  assert.throws(() => applyCommand(project, { type: "paste", clipboard: musicClipboard, trackId: project.tracks[0].id, startFrame: 330 }), /audio track/);
+  project = applyCommand(project, { type: "paste", clipboard: textClipboard, startFrame: 30, id: "title-2" });
+  project = applyCommand(project, { type: "paste", clipboard: musicClipboard, startFrame: 60, id: "music-2" });
+  assert.equal(findClip(project, "title-2").clip.text, "A title");
+  assert.equal(findClip(project, "music-2").clip.sourceInFrame, 30);
+  assert.notEqual(findClip(project, "music-2").clip.blocks[0].id, musicClipboard.clip.blocks[0].id);
 });

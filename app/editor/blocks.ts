@@ -7,13 +7,14 @@ export type BlockParameter = {
   default: number | string;
   min?: number;
   max?: number;
+  integer?: boolean;
 };
 
 export type BlockDefinition = {
   id: string;
   version: 1;
   name: string;
-  category: "caption" | "motion" | "audio";
+  category: "caption" | "motion" | "audio" | "visual";
   description: string;
   preview: string;
   compatibleTargets: ("video" | "audio")[];
@@ -46,6 +47,18 @@ export const BLOCK_REGISTRY: readonly BlockDefinition[] = [
     preview: "↗ ─ ↘", compatibleTargets: ["video", "audio"], durationRule: "clip", entitlement: "free",
     parameters: { seconds: { type: "number", label: "Fade seconds", default: .3, min: .01, max: 10 } },
   },
+  {
+    id: "grayscale", version: 1, name: "Black & white", category: "visual",
+    description: "Remove color from the selected video or image without changing captions or titles.",
+    preview: "Black & white", compatibleTargets: ["video"], durationRule: "clip", entitlement: "free",
+    parameters: {},
+  },
+  {
+    id: "visual-fade", version: 1, name: "Visual fade", category: "visual",
+    description: "Fade the picture in and out over the layers below. Captions and audio stay unchanged.",
+    preview: "Fade in · fade out", compatibleTargets: ["video"], durationRule: "clip", entitlement: "free",
+    parameters: { frames: { type: "number", label: "Fade length (frames)", default: 9, min: 1, max: 300, integer: true } },
+  },
 ];
 
 export function getBlock(id: string): BlockDefinition {
@@ -72,8 +85,8 @@ export function validateBlock(instance: BlockInstance): void {
     const value = Object.hasOwn(instance.parameters, key) ? instance.parameters[key] : spec.default;
     if (spec.type === "color") {
       if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`Choose a valid color for ${definition.name}.`);
-    } else if (typeof value !== "number" || !Number.isFinite(value) || value < spec.min! || value > spec.max!) {
-      throw new Error(`${definition.name}: ${spec.label} must be between ${spec.min} and ${spec.max}.`);
+    } else if (typeof value !== "number" || !Number.isFinite(value) || value < spec.min! || value > spec.max! || (spec.integer && !Number.isInteger(value))) {
+      throw new Error(`${definition.name}: ${spec.label} must be ${spec.integer ? "a whole number " : ""}between ${spec.min} and ${spec.max}.`);
     }
   }
 }

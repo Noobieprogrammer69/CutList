@@ -43,6 +43,10 @@ class EditorService:
         self.decode_slot = threading.Semaphore(1)
         self.futures = {}
         self.stopping = threading.Event()
+        self.discovery_condition = threading.Condition()
+        self.discovery_imports = 0
+        self.discovery_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix='cutlist-discovery-import')
+        self.discovery_slots = threading.BoundedSemaphore(2)
         self.cancelled = {}
         with store.connection() as db:
             db.executescript("""
@@ -60,7 +64,12 @@ class EditorService:
             return editor_render.probe(path, name)
 
     def shutdown(self):
-        self.stopping.set()
+        # An editor-owned import may still be copying or probing a recording.
+        # Let it observe shutdown and clean its journal before returning.
+        with self.discovery_condition:
+            self.stopping.set()
+            self.discovery_condition.wait_for(lambda: self.discovery_imports == 0)
+        self.discovery_executor.shutdown(wait=True, cancel_futures=True)
         with self.lock:
             for export_id, future in self.futures.items():
                 if future.cancel():
@@ -144,6 +153,11 @@ class EditorService:
                 project["assets"] = [self.public_asset(project_id, a) for a in known.values()]
                 project["createdAt"] = old["createdAt"]
                 editor_render.validate(project, known)
+                # The declarative format is being developed in isolation. Until
+                # preview and removal are implemented, do not persist a graph
+                # that the editor would display as an ordinary hard cut.
+                if any(track.get("transitions") for track in project["tracks"]):
+                    raise ValueError("Visual dissolves are not available in the editor yet. Remove them before saving.")
             except (ValueError, TypeError, KeyError, RecursionError) as error:
                 raise HTTPException(422, str(error) or "Invalid editor project.") from None
             return self.put(project, owner, incoming["revision"])
@@ -420,6 +434,8 @@ def install(app, store, data, root, maximum=None, executor=None):
             if any(len(c.text) > 10000 for c in cues):
                 raise ValueError("Each caption cue must contain at most 10,000 characters.")
             asset["captions"] = [{"startFrame": round(c.start * 30), "endFrame": min(asset["durationFrames"], round(c.end * 30)), "text": c.text} for c in cues if round(c.start * 30) < asset["durationFrames"] and round(c.end * 30) > round(c.start * 30)]
+            if not asset["captions"]:
+                raise ValueError("No caption cues fall within the source recording at frame precision. Check the caption timings.")
             with service.lock:
                 project = service.owned(project_id, request.state.owner)
                 assets = service.assets(project_id)

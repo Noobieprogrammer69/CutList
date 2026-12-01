@@ -2,7 +2,8 @@
 // npm run dev, then node tests/editor-browser.mjs. No route mocks or injected projects.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 const base = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3000";
@@ -10,7 +11,8 @@ try { assert.equal((await fetch(`${base}/editor`)).ok, true); }
 catch { console.error(`Cannot reach ${base}/editor. Start npm run dev in another terminal.`); process.exit(1); }
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
 const browser = await chromium.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
+const context = await browser.newContext({ viewport: { width: 1600, height: 1100 } });
+let page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 mkdirSync("test-results", { recursive: true });
@@ -107,8 +109,24 @@ try {
   await page.getByLabel("Project name", { exact: true }).fill("Browser editor acceptance");
   await saved();
   await page.getByRole("tab", { name: "Media", exact: true }).click();
-  await page.getByRole("button", { name: "Load sample", exact: true }).click();
-  await page.locator(".edit-source video").waitFor();
+  const uploadedFile = path.resolve("public/sample/studio-notes.mp4");
+  await page.getByLabel("Import media file", { exact: true }).setInputFiles(uploadedFile);
+  await page.locator(".edit-asset.is-selected").filter({ hasText: "studio-notes.mp4" }).waitFor({ timeout: 30000 });
+  await saved();
+  const imported = await graph(), uploadedAsset = imported.assets.find(asset => asset.name === "studio-notes.mp4");
+  assert.ok(uploadedAsset && uploadedAsset.kind === "video");
+  const originalResponse = await page.request.get(`${base}${uploadedAsset.url}`);
+  assert.equal(originalResponse.status(), 200);
+  assert.deepEqual(await originalResponse.body(), readFileSync(uploadedFile), "editor import preserves original video bytes");
+  const sourceVideo = page.locator(".edit-source video"); await sourceVideo.waitFor();
+  await sourceVideo.evaluate(async video => { video.muted = true; await video.play(); });
+  await page.waitForFunction(() => document.querySelector(".edit-source video")?.currentTime > .2);
+  await sourceVideo.evaluate(video => video.pause());
+  await page.getByLabel("Caption file", { exact: true }).setInputFiles(path.resolve("public/sample/studio-notes.srt"));
+  await page.getByRole("status").filter({ hasText: "Captions imported." }).waitFor();
+  await saved();
+  const captionedAsset = (await graph()).assets.find(asset => asset.id === uploadedAsset.id);
+  assert.ok(captionedAsset.captions.some(cue => cue.text.includes("Welcome to Studio Notes")), "matching SRT is attached to the uploaded video");
   await page.getByLabel("Source out seconds", { exact: true }).waitFor();
   await range(5, 9);
   await page.locator(".edit-range-drag").dragTo(page.getByTestId("timeline-empty-drop"));
@@ -176,6 +194,63 @@ try {
   current = await graph(); videoTrack = current.tracks.find(track => track.kind === "video");
   assert.deepEqual(videoTrack.clips[0].blocks.map(block => block.blockId).sort(), ["caption-pop", "punch-in"]);
 
+  // Copy the selected clip, including its editable blocks, into an empty range.
+  const copiedSource = structuredClone(videoTrack.clips[0]);
+  await page.locator(`[data-clip-id="${copiedSource.id}"]`).click();
+  await page.getByRole("button", { name: "Copy selected clip", exact: true }).click();
+  const inputCopyPrevented = await page.getByLabel("Project name", { exact: true }).evaluate(input => {
+    const event = new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true, cancelable: true });
+    input.dispatchEvent(event); return event.defaultPrevented;
+  });
+  assert.equal(inputCopyPrevented, false, "text fields retain ordinary clipboard shortcuts");
+  const projectName = page.getByLabel("Project name", { exact: true });
+  await projectName.selectText(); await page.keyboard.press("Control+c"); await page.keyboard.press("Control+v");
+  assert.equal(await projectName.inputValue(), "Browser editor acceptance", "native text copy and paste work while the editor clipboard is populated");
+  await saved();
+  await page.getByRole("button", { name: "Go to end", exact: true }).click();
+  await page.keyboard.press("Control+v"); await saved();
+  let copiedGraph = await graph();
+  let pasted = copiedGraph.tracks.flatMap(track => track.clips).find(clip => !videoTrack.clips.some(original => original.id === clip.id));
+  assert.ok(pasted); assert.equal(pasted.startFrame, 240);
+  assert.deepEqual([pasted.assetId, pasted.sourceInFrame, pasted.durationFrames], [copiedSource.assetId, copiedSource.sourceInFrame, copiedSource.durationFrames]);
+  assert.deepEqual(pasted.blocks.map(block => block.blockId), copiedSource.blocks.map(block => block.blockId));
+  assert.ok(pasted.blocks.every(block => !copiedSource.blocks.some(original => original.id === block.id)));
+  assert.equal(await page.locator(`[data-clip-id="${pasted.id}"]`).evaluate(node => node.classList.contains("is-selected")), true);
+  await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+  assert.deepEqual(timings(await graph()), timings(current), "one undo removes the pasted clip");
+  assert.equal(await page.getByRole("button", { name: "Copy selected clip", exact: true }).isDisabled(), true);
+  await page.evaluate(() => {
+    window.__copyAfterUndoPrevented = null;
+    function observe(event) {
+      if (event.key.toLowerCase() !== "c" || !event.ctrlKey) return;
+      window.__copyAfterUndoPrevented = event.defaultPrevented;
+      window.removeEventListener("keydown", observe);
+    }
+    window.addEventListener("keydown", observe);
+  });
+  await page.keyboard.press("Control+c");
+  assert.equal(await page.evaluate(() => window.__copyAfterUndoPrevented), false, "copy after undo retains the native shortcut when no clip exists");
+  assert.equal(await page.locator(".edit-error[role=alert]").count(), 0);
+  await page.getByRole("button", { name: "Redo", exact: true }).click(); await saved();
+  assert.ok((await graph()).tracks.flatMap(track => track.clips).some(clip => clip.id === pasted.id));
+  await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+
+  // Keyboard copy and button paste also work, and an overlap leaves selection intact.
+  await page.locator(`[data-clip-id="${copiedSource.id}"]`).click();
+  await page.keyboard.press("Control+c");
+  await seekPreview(copiedSource.startFrame);
+  await page.getByRole("button", { name: "Paste clip at playhead", exact: true }).click();
+  assert.match(await page.locator(".edit-error[role=alert]").textContent(), /cannot overlap/);
+  assert.equal(await page.locator(`[data-clip-id="${copiedSource.id}"]`).evaluate(node => node.classList.contains("is-selected")), true);
+  assert.deepEqual(timings(await graph()), timings(current));
+  await page.getByRole("button", { name: "Dismiss error", exact: true }).click();
+  await page.getByRole("button", { name: "Go to end", exact: true }).click();
+  await page.getByRole("button", { name: "Paste clip at playhead", exact: true }).click(); await saved();
+  copiedGraph = await graph(); pasted = copiedGraph.tracks.flatMap(track => track.clips).find(clip => !videoTrack.clips.some(original => original.id === clip.id));
+  assert.ok(pasted); assert.equal(pasted.startFrame, 240);
+  await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+  await page.getByRole("button", { name: "Go to start", exact: true }).click();
+
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByLabel("Import media file", { exact: true }).setInputFiles({ name: "test-music.wav", mimeType: "audio/wav", buffer: musicWav() });
   await page.locator(".edit-asset.is-selected").filter({ hasText: "test-music.wav" }).waitFor({ timeout: 30000 });
@@ -215,7 +290,7 @@ try {
     const transfer = new DataTransfer(); transfer.setData("application/x-cutlist-edit", JSON.stringify({ type: "asset", assetId: asset.id, sourceInFrame: asset.durationFrames - 1, durationFrames: 2 }));
     const rect = lane.getBoundingClientRect(); lane.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer, clientX: rect.left + 400, clientY: rect.top + 40 }));
   }, sampleAsset);
-  assert.match(await page.getByRole("alert").textContent(), /past the recording/);
+  assert.match(await page.locator(".edit-error[role=alert]").textContent(), /past the recording/);
   assert.deepEqual(timings(await graph()), beforeGestures);
   await page.getByRole("button", { name: "Dismiss error", exact: true }).click();
   // A cancelled native session cannot route its remaining payload through the canvas.
@@ -231,17 +306,45 @@ try {
   await page.getByLabel("Timeline zoom", { exact: true }).focus(); await page.keyboard.press("End");
   await page.locator(".edit-timeline-scroll").evaluate(node => { node.scrollTop = node.scrollHeight; node.scrollLeft = 0; });
   const scrollBox = await page.locator(".edit-timeline-scroll").boundingBox(), laneBox = await overlayLane.boundingBox(); assert.ok(scrollBox && laneBox);
+  // Chromium can continue its own drag-edge scroll briefly after mouseup. Count
+  // JavaScript writes separately so this checks Cutlist's animation cleanup.
+  await page.evaluate(() => {
+    const node = document.querySelector(".edit-timeline-scroll");
+    const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft");
+    window.__timelineAutoScrollWrites = 0;
+    Object.defineProperty(node, "scrollLeft", { configurable: true,
+      get() { return descriptor.get.call(this); },
+      set(value) { window.__timelineAutoScrollWrites++; descriptor.set.call(this, value); }
+    });
+  });
   await hoverDrag(page.locator(".edit-range-drag"), overlayLane, scrollBox.x + scrollBox.width - laneBox.x - 5);
-  await ghost.waitFor(); const beforeScrollGhost = await ghost.evaluate(node => parseFloat(node.style.left));
-  await page.waitForFunction(() => document.querySelector(".edit-timeline-scroll").scrollLeft > 80);
-  assert.ok(await ghost.evaluate(node => parseFloat(node.style.left)) > beforeScrollGhost, "autoscroll keeps the drop frame attached to its stationary cursor");
+  await ghost.waitFor();
+  // Scroll may already exceed 80px before the ghost appears, and React can
+  // commit the refreshed preview after the scroll event. Wait for the actual
+  // visual relationship: the asset's start follows the stationary pointer.
+  // Snapping can move it by up to 8px, plus a few pixels of frame rounding.
+  await page.waitForFunction(pointerX => {
+    const scroller = document.querySelector(".edit-timeline-scroll");
+    const preview = document.querySelector('[data-testid="timeline-drop-ghost"]');
+    return scroller && preview && scroller.scrollLeft > 80 && Math.abs(preview.getBoundingClientRect().left - pointerX) <= 12;
+  }, scrollBox.x + scrollBox.width - 5, { polling: 50 });
+  const alignedScroll = await page.locator(".edit-timeline-scroll").evaluate(node => node.scrollLeft);
+  // Require another movement after the first aligned render so a frozen ghost
+  // cannot pass simply because the initial preview appeared after scrolling.
+  await page.waitForFunction(({ pointerX, alignedScroll }) => {
+    const scroller = document.querySelector(".edit-timeline-scroll");
+    const preview = document.querySelector('[data-testid="timeline-drop-ghost"]');
+    return scroller && preview && scroller.scrollLeft >= alignedScroll + 80 && Math.abs(preview.getBoundingClientRect().left - pointerX) <= 12;
+  }, { pointerX: scrollBox.x + scrollBox.width - 5, alignedScroll }, { polling: 50 });
   await page.keyboard.press("Escape"); await page.mouse.up();
   assert.equal(await ghost.count(), 0);
-  const stoppedScroll = await page.locator(".edit-timeline-scroll").evaluate(node => node.scrollLeft);
+  const stoppedWrites = await page.evaluate(() => window.__timelineAutoScrollWrites);
+  assert.ok(stoppedWrites > 0, "Cutlist autoscroll performed writes during the gesture");
   await page.waitForTimeout(120);
-  assert.equal(await page.locator(".edit-timeline-scroll").evaluate(node => node.scrollLeft), stoppedScroll, "cancellation stops the autoscroll animation");
+  assert.equal(await page.evaluate(() => window.__timelineAutoScrollWrites), stoppedWrites, "cancellation stops Cutlist's autoscroll animation");
   assert.deepEqual(timings(await graph()), beforeGestures);
-  await page.locator(".edit-timeline-scroll").evaluate(node => { node.scrollLeft = 0; node.scrollTop = 0; });
+  await page.mouse.move(scrollBox.x + scrollBox.width / 2, scrollBox.y - 10);
+  await page.locator(".edit-timeline-scroll").evaluate(node => { delete node.scrollLeft; node.scrollLeft = 0; node.scrollTop = 0; });
   current = await graph();
   // Two native file drops in the same event turn must not start overlapping
   // asset requests before React has displayed its busy state. Use real uploads.
@@ -321,6 +424,13 @@ try {
   await page.getByRole("button", { name: "Dark", exact: true }).click();
   await page.screenshot({ path: "test-results/editor-dark.png", fullPage: true });
   await page.reload(); await saved(); assert.deepEqual(await graph(), beforeReload);
+  // A fresh page in the same browser context must recover the durable project,
+  // not rely on React state from a reload of the original editor page.
+  const closedPage = page;
+  await closedPage.close(); assert.equal(closedPage.isClosed(), true);
+  page = await context.newPage(); page.on("pageerror", error => errors.push(error.message));
+  await page.goto(`${base}/editor?project=${encodeURIComponent(beforeReload.id)}`);
+  await saved(); assert.deepEqual(await graph(), beforeReload, "a newly opened editor page restores the saved project graph");
   assert.equal(await clips().count(), 4);
   const sourcePreview = await page.locator(".edit-source video").elementHandle();
   assert.ok(sourcePreview);
@@ -355,7 +465,7 @@ try {
   // Reuse the real sample in distinct and repeated source regions. All graph
   // changes go through editor controls; API requests only inspect saved results.
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
-  await page.getByRole("button", { name: "New project", exact: true }).click(); await saved();
+  await page.getByRole("button", { name: "New project" }).click(); await saved();
   await page.getByLabel("Project name", { exact: true }).fill("Indexed preview acceptance");
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByRole("button", { name: "Load sample", exact: true }).click();
@@ -405,7 +515,7 @@ try {
     buffer: Buffer.from("1\n00:00:01,000 --> 00:00:03,000\nFirst overlapping cue\n\n2\n00:00:00,000 --> 00:00:04,000\nSecond overlapping cue\n\n3\n00:00:01,000 --> 00:00:02,000\nTied overlapping cue\n"),
   });
   assert.equal((await captionResponse).status(), 200);
-  await page.getByText("Captions imported. Drop the Animated captions block onto a video clip.", { exact: true }).waitFor();
+  await page.getByRole("status").filter({ hasText: "Captions imported. Drop the Animated captions block onto a video clip." }).waitFor();
   await saved();
   const overlappingGraph = await graph();
   assert.equal(overlappingGraph.assets[0].captions.length, 3);
@@ -418,7 +528,7 @@ try {
   // Repeating a ~two-minute source 32 times tests distant viewport navigation
   // without requiring an hour-long media fixture or exporting an hour of video.
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
-  await page.getByRole("button", { name: "New project", exact: true }).click(); await saved();
+  await page.getByRole("button", { name: "New project" }).click(); await saved();
   await page.getByLabel("Project name", { exact: true }).fill("Long timeline viewport acceptance");
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByRole("button", { name: "Load sample", exact: true }).click();

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "currentPhase": 2,
-  "currentTask": "UI-005",
+  "currentPhase": 3,
+  "currentTask": "BLOCK-002",
   "tasks": [
     {
       "id": "REC-001",
@@ -67,9 +67,10 @@
         "MED-001"
       ],
       "acceptance": "Normal browser first milestone upload/twoportions/reorder/captions/zoom/music/canvas/undo/reopen/export",
-      "status": "BLOCKED",
+      "status": "COMPLETED",
       "validation": [
-        "Workspace integrated; TypeScript and production build pass. Independent review fixed stale project opening, unresolved-draft overwrite, source/timeline audio exclusivity, playhead bounds and media pause cleanup. Normal browser runner authored+syntax checked; attempted preflight exits because localhost unreachable. In-app browser unavailable; socket bind EPERM. Ordinary UI acceptance remains required."
+        "Workspace integrated; TypeScript and production build pass. Independent review fixed stale project opening, unresolved-draft overwrite, source/timeline audio exclusivity, playhead bounds and media pause cleanup. Normal browser runner authored+syntax checked; attempted preflight exits because localhost unreachable. In-app browser unavailable; socket bind EPERM. Ordinary UI acceptance remains required.",
+        "Scoped local first-editor milestone accepted after full real Chromium MP4/SRT upload, two source portions, reorder, caption/zoom/music, canvas move, undo/redo, fresh-page reopen and real export. Browser and media scope/limitations recorded in QA-008, MED-011, MED-012 and docs."
       ]
     },
     {
@@ -83,11 +84,12 @@
         "UI-001"
       ],
       "acceptance": "Navigation/project dashboard plus regressions, build and editor integration checks",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "Full integrated npm test107tests:99passed8optional skips in31.561s; timeline19pass, preview4pass, quality7authored fixtures pass, typecheck+productionbuild pass. Original clipping functions remain with additive /editor,/dashboard. Client-API-export cross-contract passes with real cookie middleware.",
         "Implementation/regressions verified; complete acceptance waits for UI-001 normal browser gate, so status remains TESTING.",
-        "Resumed reliability integration: 122 Python tests, 114 passed / 8 optional skips (32.211s), checkpoint8, recovery8, fresh timeline19/preview4, TypeScript and production build passed. Still TESTING pending UI-001 browser acceptance."
+        "Resumed reliability integration: 122 Python tests, 114 passed / 8 optional skips (32.211s), checkpoint8, recovery8, fresh timeline19/preview4, TypeScript and production build passed. Still TESTING pending UI-001 browser acceptance.",
+        "Preserved discovery and editor browser workflows passed, full Python153 tests with145 passes/8 optional skips, model23/gesture13/viewport12/playback14/recovery8/checkpoint8, TypeScript and production build passed at milestone. No model downloads or paid APIs."
       ]
     },
     {
@@ -99,9 +101,10 @@
         "INT-001"
       ],
       "acceptance": "Critical findings resolved; actual browser/export evidence; limitations documented",
-      "status": "BLOCKED",
+      "status": "COMPLETED",
       "validation": [
-        "Independent model/media/UI reviews completed and critical source defects fixed. Full ordinary browser acceptance and visual parity still blocked by environment. Do not mark first milestone complete until npm run test:editor:browser succeeds on a normal running instance."
+        "Independent model/media/UI reviews completed and critical source defects fixed. Full ordinary browser acceptance and visual parity still blocked by environment. Do not mark first milestone complete until npm run test:editor:browser succeeds on a normal running instance.",
+        "Two independent native reviewers approved scoped first local-editor milestone after UI-011/MED-012. Tested fixture tolerances include RGB <=32/255 (observed max25) and text edges <=2px at320; no universal browser/codec/glyph/audio or long-HD performance claim."
       ]
     },
     {
@@ -172,10 +175,11 @@
         "ENG-002"
       ],
       "acceptance": "Gesture UI uses the same planned command for feedback/commit; duration ghost, compatibility, trim, cancel and autoscroll work in normal browser with undo/reopen/export; TS/build and browser checks pass",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "Workspace/CSS/browser-runner implementation5e65324 integrated asfc18b59. Independent engine+Lead source review approved after cancellation, zero-motion trim, repeated planning, narrow handles and current block-hit fixes. StrictTypeScript and productionbuild passed. Agent executed model19/planner13/recovery8 and browser-runner syntax; pointer/keyboard/drop/autoscroll browser scenarios are authored but unexecuted. Normal-browser gate remains required.",
-        "Final integrated npm test123 total:115 passed and8 optional skips in32.741s; root TypeScript and productionbuild passed. No real browser connection; no gesture/playback/screenshot or live parity pass claimed."
+        "Final integrated npm test123 total:115 passed and8 optional skips in32.741s; root TypeScript and productionbuild passed. No real browser connection; no gesture/playback/screenshot or live parity pass claimed.",
+        "Full real editor browser acceptance passed on integrated app, including drag/trim/lock/cancel, long-timeline culling/focus/zoom/navigation, source and overlapping-caption boundaries across edit/undo/reopen, and export. Current isolated Next production build and TypeScript passed. Full log and sample evidence preserved under ignored editor-2026-12-01. Separate MED-006 caption sizing parity remains open."
       ]
     },
     {
@@ -203,19 +207,21 @@
         "REV-001"
       ],
       "acceptance": "Registry entries have matching tested preview/export adapters",
-      "status": "PENDING",
-      "validation": []
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Scoped first local-editor milestone accepted; begin one bounded visual block with real preview/export and independently reviewed tests. Full phase-2 inventory and SaaS are not complete."
+      ]
     },
     {
       "id": "AI-002",
       "phase": 4,
       "title": "Discovery and transcript editor integration",
-      "owner": "unassigned",
+      "owner": "specialists",
       "dependencies": [
         "REV-001"
       ],
       "acceptance": "Grounded suggestions/passages drag to timeline without redundant analysis",
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "validation": []
     },
     {
@@ -243,10 +249,11 @@
         "ENG-003"
       ],
       "acceptance": "Visible/overscan timeline DOM and adaptive ruler preserve gestures/focus, zoom anchor, navigation and full project/export; TS/build and real browser scrolling/long-project tests pass",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "UI2172077 integrated4606c3b; helper74fdb221 integratedc3a63f3. Independent engine+Lead source review approved after keyboardSpace/pending-zoom cleanup fixes. Root viewport12/model19, strictTypeScript, productionbuild and browser-runner syntax passed. FullPython123 tests:115 passed/8 optional model skips in42.084s.",
-        "Actual browser scenarios for windowing, centered zoom/reveal, focus/selected/native-drag pins and full-graph invariance are authored and syntaxchecked, not executed. UI-004 remains TESTING because browser connection unavailable/local socket EPERM. No browser performance or long-media speedup claimed."
+        "Actual browser scenarios for windowing, centered zoom/reveal, focus/selected/native-drag pins and full-graph invariance are authored and syntaxchecked, not executed. UI-004 remains TESTING because browser connection unavailable/local socket EPERM. No browser performance or long-media speedup claimed.",
+        "Full real editor browser acceptance passed on integrated app, including drag/trim/lock/cancel, long-timeline culling/focus/zoom/navigation, source and overlapping-caption boundaries across edit/undo/reopen, and export. Current isolated Next production build and TypeScript passed. Full log and sample evidence preserved under ignored editor-2026-12-01. Separate MED-006 caption sizing parity remains open."
       ]
     },
     {
@@ -291,10 +298,11 @@
         "ENG-004"
       ],
       "acceptance": "Workspace uses memoized authoritative-project preview index and indexed source captions, preserves media identity/source offsets/edits/reopen; TS/build and actual ordinary-browser timing/caption checks pass",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "UI d54b4c12 integrated27a9fe7; memoized track/asset references and indexed source captions preserve native SyncedMedia logic/stablekeys. Root14unit/31media/TypeScript/build and syntax pass; independent engine+Lead review approved. Agent model19/planner13/viewport12/recovery8 also passed.",
-        "NormalUI sample/reused portions/actualnative paused seek/cue boundaries/edit/undo/reopen scenarios authored, syntaxchecked, not executed. Actual browser runner attempt exits1 at localhost preflight; browser unavailable/socket EPERM. UI-005 remains TESTING."
+        "NormalUI sample/reused portions/actualnative paused seek/cue boundaries/edit/undo/reopen scenarios authored, syntaxchecked, not executed. Actual browser runner attempt exits1 at localhost preflight; browser unavailable/socket EPERM. UI-005 remains TESTING.",
+        "Full real editor browser acceptance passed on integrated app, including drag/trim/lock/cancel, long-timeline culling/focus/zoom/navigation, source and overlapping-caption boundaries across edit/undo/reopen, and export. Current isolated Next production build and TypeScript passed. Full log and sample evidence preserved under ignored editor-2026-12-01. Separate MED-006 caption sizing parity remains open."
       ]
     },
     {
@@ -408,6 +416,524 @@
       "acceptance": "Security/performance/browser/recovery/migration audits, observability and deploy approval",
       "status": "PENDING",
       "validation": []
+    },
+    {
+      "id": "RTK-001",
+      "phase": 0,
+      "title": "Verify RTK automatic command output and native-subagent inheritance",
+      "owner": "lead",
+      "dependencies": [
+        "REC-001"
+      ],
+      "acceptance": "Actual ordinary main-agent and two native-subagent git/status/log/search inspections; before/after global RTK counters, effective output comparison and sandbox limits recorded; permanent AGENTS instructions added without duplicate hooks/config changes",
+      "status": "COMPLETED",
+      "validation": [
+        "Initial and post-inspection RTK JSON snapshots remain1command/25input/12output/13saved/52percent/6ms. Both actual native agents independently observed condensed ordinary git status and grouped file search versus raw subprocess control; non-mutating history.db O_RDWR probes fail EROFS30 in all contexts. No extra savings credited.",
+        "Actual native rtk_editor_audit independently reviewed report/instructions and approved. Main and child preservation comparisons confirm existing AGENTS product/recovery/Agent Office sections unchanged.4global config SHA256 hashes match;1inspected RTK handler remains. npm run recover validates29tasks. Verification is completed with accounting limitation: EROFS30 history DB, zero recorded delta; no internal event-trace or billed token claim.",
+        "Verified full Git bundle and fresh restore /tmp/cutlist-rtk-recovery-8f3jrnsm at69721792b5f709dc58d6945a3496176fbcc1e64a; node scripts/checkpoint.mjs --check validates29tasks. RTK import/report and exact9-file docs-only allowlist pass. Root user HEAD unchanged; final metadata checkpoint follows."
+      ]
+    },
+    {
+      "id": "DEV-002",
+      "phase": 0,
+      "title": "Reusable specialist configurations and continuous development instructions",
+      "owner": "lead",
+      "dependencies": [
+        "RTK-001"
+      ],
+      "acceptance": "Supported TOML configurations, permanent instructions, independent review, validation and durable integration",
+      "status": "COMPLETED",
+      "validation": [
+        "Nine specialist TOML configurations independently inspected by lead and parsed with Python tomllib; native custom-role invocation is not exposed by current collaboration tool. Agent commit bc2df20 integrated eeebde3. Root .codex/agents required an authorized escalated write because its sandbox mount is read-only.",
+        "Nine project TOML files reviewed and parsed; permanent AGENTS instructions updated. Native custom-role selection unavailable in this collaboration API, so live invocation not claimed. No global RTK/Agent Office configuration changed."
+      ]
+    },
+    {
+      "id": "ENG-005",
+      "phase": 2,
+      "title": "Undoable timeline clip copy and paste",
+      "owner": "editor_next",
+      "dependencies": [
+        "ENG-001"
+      ],
+      "acceptance": "Validated undoable project-bound clip copying/pasting, accessible editor controls, serialization and meaningful browser checks",
+      "status": "COMPLETED",
+      "validation": [
+        "Engine agent commit 5f20229 independently reviewed and integrated as 66b293b. Root model tests 23/23 pass; agent reports gesture13, playback14 and typecheck passed. UI and actual browser checks pending.",
+        "UI agent commit 888b384 independently reviewed by engine agent and integrated as 2c1d9eb. Buttons, keyboard shortcuts, project scoping and selection added. Root model23/gesture13/playback14 and strict TypeScript pass; actual browser acceptance running. UI agent independently reviewed model, no blocking findings.",
+        "Real editor browser run exercised copy/paste, then reached auto-scroll cancellation assertion (scrollLeft 896 to1040 after Escape). Independent reviewer found stale selection after undo; UI fix c104d89 independently approved and integrated 5ac06ab; targeted browser rerun pending.",
+        "Browser rerun passed clipboard, stale-selection and autoscroll tests, then timed out on title because added test left playhead at 8s. Test now resets playhead to start, integrated 31a9946; full rerun active.",
+        "Root comprehensive npm test: 135 total, 127 passed and 8 optional skips, 64.060s. Real browser suite passed clipboard and reached export/conflict/preview/caption import, but successive legacy test locator/setup problems required fixes and final suite has not yet passed.",
+        "Real browser runs passed copy/paste controls, shortcuts, input guard, selection, undo/redo, overlap rejection and graph behavior; final general suite reached end but exposed existing non-Element keyboard event exception, guarded in 1b7f8e3. Copy/paste itself reviewed by two agents. General editor suite rerun and MED-006 visual parity remain open."
+      ]
+    },
+    {
+      "id": "QA-004",
+      "phase": 2,
+      "title": "Restore browser regression and verify editor acceptance",
+      "owner": "specialists",
+      "dependencies": [
+        "ENG-004",
+        "MED-001"
+      ],
+      "acceptance": "Diagnose observed browser test failures and run genuine browser acceptance to completion when available",
+      "status": "COMPLETED",
+      "validation": [
+        "Actual local browser tests reached app via authorized localhost. Existing discovery runner failed on 10 quality-benchmark summary matches; editor runner reached line 218 then failed because route announcer is also role alert. Investigation and precise locator correction underway.",
+        "Native browser run exposed genuine duplicate React keys across transcript, benchmark and batch panels, causing repeated DOM. Specialist is fixing/testing. Separate timeline autoscroll Escape assertion failed; UI agent investigating whether browser-native or app scrolling.",
+        "Autoscroll diagnostic showed scrollLeft 672 to800 after Escape/mouseup with no additional JS writes (17 before and after), consistent with Chromium native drag scroll. Test followup 1f5854a independently reviewed and integrated d279875 counts app writes, ghost removal and unchanged graph; full browser rerun ongoing.",
+        "Discovery key fix allowed workflow to proceed through benchmark export, batch ZIP, media/captions/audio, replay, save/reopen and invalid-media checks; mobile overflow assertion failed and specialist investigating. Full suite not passed.",
+        "Editor browser rerun passed clipboard, autoscroll, canvas and recovery then found existing Playwright browser.newPage owned-context issue in second-tab test. Explicit browser.newContext fix 90820b7 integrated 404ff62; full rerun active.",
+        "Discovery React keys/mobile wrap fix c2d8858 integrated e42b18f after lead review. Specialist full browser workflow passed on isolated frontend/worker with fresh data: sample, replay, media/captions/audio, edited clip, batch, benchmark, reopen, invalid media and mobile light/dark 390/320. Lead inspected mobile screenshot and FFmpeg skill contact sheet/probe of 17.4s H.264/AAC 302x540 export; no preview/export pixel parity claim. Editor suite still running.",
+        "FFmpeg skill inspected browser editor export: 8s, 1280x720, 30fps, 240 frames, H.264/AAC stereo. Lead and specialist reviewed screenshot/contact sheet. Content and approximate placement match; possible caption size/wrapping difference is being checked at matching frame; no parity claim.",
+        "Editor browser run reached final error assertion after all scenarios and reported target.closest is not a function from Escape dispatched on window. Guard dbde8d1 independently inspected, integrated 1b7f8e3; full rerun pending. Genuine matching-frame caption layout mismatch MED-006 remains open.",
+        "Both complete real browser suites passed after fixing duplicate keys, mobile header, brittle selectors, explicit context and non-element event guard. Editor sample MP4 8s/30fps H.264/AAC; final success log persisted. Separate MED-006 visual sizing discrepancy remains open.",
+        "A separate editor browser run under concurrent media-test load failed ghost movement assertion at line306; isolated full rerun passed. Reviewer identified likely async React test timing race; separate test stabilization in progress. Cause not proven."
+      ]
+    },
+    {
+      "id": "MED-005",
+      "phase": 2,
+      "title": "Prevent caption replacement from invalidating project graphs",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "MED-001"
+      ],
+      "acceptance": "Out-of-range caption replacements cannot invalidate saved caption blocks; rejection preserves stored captions and revision; valid replacement accepted, API tests and independent review pass",
+      "status": "COMPLETED",
+      "validation": [
+        "Reviewer identified that all-out-of-range SRT may filter to no cues after initial parsing, potentially invalidating existing caption-pop blocks. Reproduction and focused fix assigned; no result claimed.",
+        "Reproduced 200/data loss with real API before fix. Agent aa34cbe integrated cb355eb after lead independent review; root focused API regression 2/2 passed, agent existing API7/7 passed. 422 rejects no frame-valid cues before database mutation; mixed cues retain valid entries and saved revision/captions survive rejected upload. FFmpeg skill probe sample 115.15s.",
+        "Independent specialist review approved asset deserialization/locking/transaction path, 2 focused API tests passed independently. Evidence limited to public project state and code review; no internal DB assertion."
+      ]
+    },
+    {
+      "id": "MED-006",
+      "phase": 2,
+      "title": "Match caption sizing and wrapping in preview and export",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-004",
+        "ENG-004"
+      ],
+      "acceptance": "Same-frame caption size and wrapping agree within documented rendering tolerance across supported sample cases; preserve cue priority/timing and validate with real browser/FFmpeg output plus independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent same-frame comparison: editor-light.png transport frame0 vs FFmpeg skill extracted export frame0 from the same saved graph. Preview caption glyph band about41px high normalized to1280x720, export about26px; first line wraps after had in preview vs just in export. Real mismatch; investigation assigned, no fix claimed.",
+        "Agent 768298f integrated 8ab7e2e after independent UI+lead review. Bundled Noto Sans Bold Win metrics 1519/1000 correct libass font scale and greedy wrapping. Root real-render size/width/2-line and font-metric tests 2/2 pass (optional dependencies present); root existing caption timing/overlap suite10/10 pass; agent editor API/media14/14 pass. Same-frame screenshots show improved sample. Limitations: off-center/scaled titles, unusual Unicode/fallback fonts, escaping, line spacing/shadow and very long tokens not generally proven."
+      ]
+    },
+    {
+      "id": "UI-006",
+      "phase": 2,
+      "title": "Exercise interrupted media import recovery through normal browser UI",
+      "owner": "editor_ui",
+      "dependencies": [
+        "MED-002"
+      ],
+      "acceptance": "Actual interrupted import appears in recovery UI, download/discard work and user can reimport original; isolated test data and independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned focused browser investigation; no results yet.",
+        "Agent test92db0df integrated e0606cf; independently reviewed by clipboard_review and lead. Actual agent and root isolated browser runs both passed: hard-stopped test-owned worker after32768/96044 bytes, UI showed incomplete, disabled restore, downloaded exact bytes, Keep preserved, explicit discard removed, and UI reimported original. Interruption injected through real streaming API; normal resumable UI path used for reimport, not itself interrupted. Initial root rerun hit Next dev lock because our separate server was running; stopped only our server then rerun passed. Port allocation race remains possible."
+      ]
+    },
+    {
+      "id": "MED-007",
+      "phase": 2,
+      "title": "Investigate off-center and scaled text preview/export parity",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-006"
+      ],
+      "acceptance": "Actual same-frame browser/export evidence for off-center/scaled supported text; fix confirmed differences with focused regression or document limitations",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated investigation after MED-006; no result yet.",
+        "Real same-frame reproduction: scale 200% title wraps 2 lines in browser vs4 in export; ASS fscx/fscy experiment still wraps after scaling. Specialist implementing conservative explicit render-time rejection for potentially wrapping scaled titles, retaining editable saved graphs and short safe titles. No fix accepted yet.",
+        "Agent e19fb5c integrated 03a2869 after independent UI+lead review. Root five guard/API/real-render tests pass; agent caption10/editor media14 plus full browser rerun pass. Real UI export error gives remediation. Guard is intentionally conservative: some fitting narrow ASCII and all scaled non-ASCII titles rejected; projects still save, short scaled ASCII and unscaled titles remain eligible. It avoids silently mismatched export rather than implementing universal wrap parity."
+      ]
+    },
+    {
+      "id": "UI-007",
+      "phase": 2,
+      "title": "Verify resumable browser upload after network interruption",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-006"
+      ],
+      "acceptance": "Real browser upload interrupted at chunk boundary then resumed/reloaded with original bytes verified, or a reproduced defect documented and fixed",
+      "status": "COMPLETED",
+      "validation": [
+        "Isolated worktree created; no result claimed.",
+        "Isolated real browser test passed: interrupted second chunk after8388608/9437228 bytes, reload/reselect same file resumed same upload ID and offset, final imported bytes matched. Error was unhelpful TypeError: Failed to fetch; agent implementing network-only guidance preserving server errors and cancellation.",
+        "Agent test8f8f0fc and network-only guidance2df02ce integrated 0bf7945/c6889cb; TypeScript and isolated real browser resume/cancel/server-validation test passed. Independent reviewer approved narrowed fetch-only catch; root independent browser rerun pending. npm script added a038b89.",
+        "Root independent npm run test:editor:upload-resume passed exit0 after agent browser pass: interrupted second chunk, persisted 8388608/9437228 bytes, reload/reselection resumed same ID/offset, imported bytes matched; network guidance, intentional cancellation and real server error preserved. TypeScript passed; independent review approved. Small free-port bind race remains."
+      ]
+    },
+    {
+      "id": "QA-005",
+      "phase": 2,
+      "title": "Stabilize and strengthen timeline drag ghost browser coverage",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "ENG-002"
+      ],
+      "acceptance": "Real browser test proves the drag ghost remains aligned through continued auto-scroll and cleans up on cancellation; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Agent proposed 87386d6 and focused browser test passed twice; independent UI review identified a coverage gap and requested a second alignment after further scroll.",
+        "Agent follow-up 408b927 captures initial aligned scroll and requires 80px further scroll with ghost aligned; focused Chromium passed once, independent review pending.",
+        "Follow-up 408b927 independently approved by editor_ui, integrated 16c828e/053131c; focused real Chromium passed, syntax check passed. Full suite was previously green; no full rerun of this test-only fix claimed."
+      ]
+    },
+    {
+      "id": "MED-008",
+      "phase": 2,
+      "title": "Investigate next concrete preview and export parity gap",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-007"
+      ],
+      "acceptance": "Reproduce a concrete supported preview/export mismatch and document or correct it with focused real-render regression and independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Read-only investigation assigned; no result claimed.",
+        "Specialist isolated worktree /tmp/cutlist-ass-escape, development/ass-text-escaping; investigating literal brace and backslash substitution; reproduction/fix pending.",
+        "Real before/after renders reproduce substitution of braces and backslashes; candidate FFmpeg/libass escape displays ASCII and literal override-like text at center; regression work active.",
+        "Agent 741c1ff integrated c398a44; lead and independent reviewer each ran new actual-render suite 5/5. Agent caption timing suite10/10 and API/media14/14; two independent reviews. Tested literal ASCII braces/backslashes, override-like strings, LF and literal backslash-N in title/caption renders. Pixel checks are indirect, not OCR; complex scripts, line-breaking, CR and universal parity remain limitations."
+      ]
+    },
+    {
+      "id": "UI-008",
+      "phase": 2,
+      "title": "Surface unsupported scaled-title export before rendering",
+      "owner": "editor_ui",
+      "dependencies": [
+        "MED-007"
+      ],
+      "acceptance": "Accurate, accessible editor warning for titles that fail the existing render guard, without blocking editing, with focused tests and independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated investigation and implementation; no results claimed.",
+        "Isolated worktree /tmp/cutlist-title-export-guidance, branch agent/title-export-guidance. Advisory only; cross-language parity against renderer required.",
+        "Agent 2643ed0: typecheck, 2210 cross-language guard cases and isolated browser guidance/edit/save test passed; independent review requested.",
+        "Independent review and 2 cross-language test groups passed; persistent live region requested for reliable screen-reader announcement, refinement in progress.",
+        "Integrated 6eb0a01/1ba342e after independent review. Lead cross-language 2 test groups, TypeScript and isolated real-browser warning/edit/save/visibility/live-region test all passed; author also passed them. Real screen-reader announcement not independently tested."
+      ]
+    },
+    {
+      "id": "MED-009",
+      "phase": 2,
+      "title": "Add adversarial literal subtitle rendering regression",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "MED-008"
+      ],
+      "acceptance": "Actual renders of backslash/brace combinations and override-like text remain centered and literal within documented pixel-test limits; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent reviewer probed five adversarial combinations in real renders; committed regression assigned separately.",
+        "Agent 07dfacb actual render passed 1 test/6 subcases; deliberate in-memory lost-backslash mutation made three cases fail. Independent review requested.",
+        "Independent specialists review approved 07dfacb, integrated f152d51; root independently ran 1 test/6 actual renders successfully, no skips. Bounding-box checks do not prove every glyph; optional OpenCV/Pillow needed."
+      ]
+    },
+    {
+      "id": "MED-010",
+      "phase": 2,
+      "title": "Investigate next common preview/export fidelity gap",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-008"
+      ],
+      "acceptance": "Identify and reproduce a concrete supported mismatch; implement scoped fix or document explicit limitation with real media tests and review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated read-only investigation; no result claimed.",
+        "Real synthetic 10fps source: project in-point frame1 (0.033s) previews first red frame but exported first frame is next green frame at0.1s; input seek appears to discard covering frame. Long-source bounded-seek fix under investigation; no solution claimed.",
+        "Real Chromium sampling confirms first source frame at .033333s is red while exported frame0 is green; bounded seek/phase fix being investigated.",
+        "Initial prototype rejected due fractional rate regression; revised prototype matched synthetic integer/fractional FPS, reused-source sections and Chromium MediaRecorder VFR including 3.5s still; AAC nonzero-inpoint pulse alignment inspected at 10ms. Not yet committed; durable regression and independent review required.",
+        "Independent review: 3 original real-media tests passed and synthetic VFR fixture probed. Found likely pre-existing loss of positive audio-stream start delay due atrim/asetpts; reproduction and fix/rejection requested. Long GOP can decode earlier than 2s, no strict decode bound.",
+        "Unverified WIP eab3f0b committed in /tmp/cutlist-preview-export-investigation (development/preview-export-investigation), included in verified durable bundle. Do not integrate until delayed-audio issue and review resolved. Synthetic delayed-audio probe reports audio start 0.497333s.",
+        "Confirmed synthetic Ogg source audio starts 0.497333s while current export starts at 0; candidate async resampling preserves observed initial gap, broader trimmed/fade/sample-rate tests pending.",
+        "Agent eab3f0b/1f9d680 integrated 4bccc14/637b205 after independent review. Lead and reviewer each passed 5 focused real-media tests; lead editor media/API14 and caption parity10 passed final integrated source. CFR/VFR/reused/layers and delayed audio plus Chromium checks covered; negative or discontinuous PTS, long GOP cost, broader codecs remain unverified. Two tiny tracked media fixtures are fully synthetic with documented provenance."
+      ]
+    },
+    {
+      "id": "UI-009",
+      "phase": 2,
+      "title": "Make title export guidance discoverable across a project",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-008"
+      ],
+      "acceptance": "Keyboard-accessible actionable warning identifies an affected visible title even if another clip is selected; hidden tracks excluded; editing/save remain available; browser test and independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated implementation; no result claimed.",
+        "Agent e8a2ccc integrated b77f365, independent review approved. Agent and lead TypeScript and isolated browser tests passed: multiple titles, hidden track, keyboard review, selection and editing. Actual screen reader not tested."
+      ]
+    },
+    {
+      "id": "QA-006",
+      "phase": 2,
+      "title": "Verify browser behavior for delayed audio stream",
+      "owner": "editor_ui",
+      "dependencies": [
+        "AUD-001"
+      ],
+      "acceptance": "Measure browser playback of synthetic audio delayed relative to video and record expected timing and limitations for renderer comparison",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent browser timing investigation assigned; no results yet.",
+        "Actual Chromium playback of separate synthetic MP4: silence .1-.4s, first tone at currentTime .510s, sustained after .65s; source AAC start about .479s. Web Audio callbacks ~21ms resolution; not all browsers tested. Authorized local run used; script in /tmp/cutlist-title-project-guidance/browser-delayed-audio.mjs, no source changes.",
+        "Additional Chromium seeks: starting .25s first tone .504s; starting .6s tone in first callback at .620s. Approximate 21ms granularity."
+      ]
+    },
+    {
+      "id": "QA-007",
+      "phase": 2,
+      "title": "Identify next first-editor-milestone acceptance blocker",
+      "owner": "editor_ui",
+      "dependencies": [
+        "MED-010"
+      ],
+      "acceptance": "Cross-check existing browser/media evidence and identify earliest concrete remaining blocker with independent review; no broad repeat audit",
+      "status": "COMPLETED",
+      "validation": [
+        "Two actual native agents assigned separate read-only UI and parity reviews; no conclusions yet.",
+        "Actual native reviews found MP4 upload missing from first-milestone browser scenario and a source-level suspicion of overlapping video/title/caption layering divergence; real reproduction assigned. No universal parity asserted."
+      ]
+    },
+    {
+      "id": "UI-010",
+      "phase": 2,
+      "title": "Verify first milestone using a real editor MP4 upload",
+      "owner": "editor_ui",
+      "dependencies": [
+        "QA-007"
+      ],
+      "acceptance": "Normal editor browser workflow imports bundled sample MP4 and captions, edits, saves/reopens and exports; later sample-button path remains covered; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated editor-browser test; no results claimed.",
+        "Agent full isolated browser runner passed exit0 on 7b2bacd; integrated e47480f after independent review. Real MP4 and SRT upload, exact bytes, playback, two-range edit/reorder/blocks/music/canvas/history/save/reopen/export, isolation and later Load sample scenarios passed. Export metadata/behavior only; no universal visual parity claim. Lead syntax passed."
+      ]
+    },
+    {
+      "id": "MED-011",
+      "phase": 2,
+      "title": "Investigate overlapping video and subtitle layer parity",
+      "owner": "specialists",
+      "dependencies": [
+        "QA-007"
+      ],
+      "acceptance": "Reproduce or refute suspected layering mismatch with same-frame actual browser and export, define supported layer semantics and implement tested correction if confirmed",
+      "status": "COMPLETED",
+      "validation": [
+        "Source-level suspicion only: browser interleaves captions/text with video but export applies ASS after media. Real pixel reproduction required.",
+        "Specialist notes CSS explicitly assigns captions z-index 200, titles 300 above regular video, potentially matching export; real browser/export check pending.",
+        "Actual same-frame browser/export comparison refuted initial source-only suspicion: in three synthetic cases caption over later video, upper caption over lower, and title above captions matched. Existing CSS z-index intentionally puts captions over video and titles over captions independent of track order. Reusable regression being prepared; no general raster parity claim.",
+        "Suspected stacking divergence refuted by real same-frame comparison. Agent c57f9a1 integrated 57e0826, independently reviewed; agent and lead isolated real-browser/export regression passed 3 cases with distinct synthetic upper video as witness. Captions over video, later captions over earlier, titles above captions agree; no general raster parity claim."
+      ]
+    },
+    {
+      "id": "QA-008",
+      "phase": 2,
+      "title": "Assess uploaded editor milestone preview/export evidence",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-010"
+      ],
+      "acceptance": "Inspect actual corresponding preview/export artifacts for source order, zoom and title placement, or document specific missing evidence and narrow next test",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent read-only review assigned; no results claimed.",
+        "Qualitative preview/export frame0 shows similar zoomed sample, moved title and caption; export 4s changes to unzoomed sample. Sample is visually static so cut/source order unproven; agent assigned synthetic distinguishable-source browser/export boundary regression.",
+        "Unverified WIP test 8035a36 committed in /tmp/cutlist-milestone-frame-parity and preserved in verified bundle. Diagnostic color max difference25/255; final 32 threshold and <=2px text geometry require successful rerun. Review requested stronger decoded-frame readiness and real music contribution; no final pass yet.",
+        "Agent and independent reviewer isolated browser/export runs passed 8035a36, integrated 82a6aea. Distinct synthetic sources at frame29/30, zoom color witness, title/caption boxes <=2px at 320x180, RGB <=32/255 (observed max25), actual music clip and non-silent export RMS .0182. Scope is sampled fixture, not exact glyphs, whole-frame color or sample-accurate A/V; decoded readiness uses seek/currentTime+paint waits."
+      ]
+    },
+    {
+      "id": "UI-011",
+      "phase": 2,
+      "title": "Verify project reopening in a fresh editor page",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-010"
+      ],
+      "acceptance": "Full real editor browser flow closes original page, reopens saved project from new page in same context, verifies graph and exports; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated browser test; no result claimed.",
+        "Agent commit b6821a9 independently source-reviewed; full isolated browser run underway. Commit preserved in verified bundle; no pass claimed yet.",
+        "Agent full isolated browser acceptance passed exit0, source-reviewed and integrated 2d0b7fc: close original page, open fresh page in same cookie context, saved graph equality, visible clips/playback and export. Not browser/worker restart. Lead syntax check passed."
+      ]
+    },
+    {
+      "id": "MED-012",
+      "phase": 2,
+      "title": "Compare caption animation onset in browser and export",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-011",
+        "QA-008"
+      ],
+      "acceptance": "Real same-frame browser/export comparisons around caption animation onset with documented tolerances and trim/section behavior; fix or document confirmed issue",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated investigation; no result claimed.",
+        "Diagnostic normal, trimmed and section-boundary onset preview geometry closely matched sequential OpenCV decoded frames; Chromium paused-seek output repeats stale frames in the diagnostic. WIP automated sequential decoder/browser tests committed 4515f4a in /tmp/cutlist-caption-onset and included in verified bundle; test run pending.",
+        "Agent and independent reviewer isolated Chromium/export/sequential OpenCV tests passed normal+section frames17\u201322 and trimmed frames0\u20134; onset absence/presence, 30fps and blue witness checked; all yellow-caption bounding edges <=8px at1280 (2px at320). Integrated 1cccec7/5ff7919. Requires optional cv2 in .venv; one centered ASCII cue, sampled frames, not universal animation parity."
+      ]
+    },
+    {
+      "id": "QA-009",
+      "phase": 2,
+      "title": "Verify first-editor milestone phase gate",
+      "owner": "lead",
+      "dependencies": [
+        "UI-011",
+        "MED-012"
+      ],
+      "acceptance": "Independent UI and quality review against all eleven steps, relevant comprehensive checks and explicit limitations; update gate only when justified",
+      "status": "COMPLETED",
+      "validation": [
+        "Full Python regression started; independent UI and quality reviews assigned. No acceptance or test result claimed yet.",
+        "Full Python153 tests passed 145 with8 optional skips in48.507s; timeline23, gestures13, viewport12, playback14, recovery8, checkpoint8, TypeScript and production build passed; two independent reviews accepted only scoped first local-editor milestone."
+      ]
+    },
+    {
+      "id": "BLOCK-003",
+      "phase": 3,
+      "title": "Implement black-and-white block in editor preview",
+      "owner": "editor_ui",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Declarative grayscale v1 block with no parameters on visual tracks, preview/apply/drag/history/persistence and meaningful tests, independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated frontend implementation; no results yet.",
+        "Frontend 96ee18c independently reviewed, integrated f7e239d. Root 3/3 grayscale model and TypeScript passed; agent existing model23, gestures13, playback14 passed. Actual browser/export QA pending.",
+        "Integrated browser/export grayscale test passed in agent and independent reviewer runs: drag, undo/redo, reopen, colored captions. Scoped generated blue video, one frame; image alpha covered by renderer unit tests."
+      ]
+    },
+    {
+      "id": "BLOCK-004",
+      "phase": 3,
+      "title": "Implement black-and-white block in media export",
+      "owner": "specialists",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Server validates grayscale v1 visual targets and exports correct clip-only effect with real media tests, explicit preview comparison and independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated media implementation; no results yet.",
+        "Agent 8db72ce in /tmp/cutlist-grayscale-render; focused4/4, existing media/caption/frame29/29 passed. Synthetic RGB and alpha, zoom/caption/audio, immutable source, malformed block checks. Independent review and integrated browser parity pending; commit preserved in bundle.",
+        "Independent clipboard_review approved renderer; integrated browser parity remains pending.",
+        "Backend 8db72ce independently reviewed, integrated d61eab2; root 4/4 actual-media/validation tests passed, agent existing media/caption/frame29/29 passed. Actual browser/export QA pending.",
+        "Combined browser/export grayscale test passed independently twice: preview RGB18/18/18, export17/17/17 on generated blue frame, colored captions retained; RGBA/image and other media tested separately."
+      ]
+    },
+    {
+      "id": "QA-010",
+      "phase": 3,
+      "title": "Verify grayscale block end to end",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Actual browser drag/apply/undo/redo/reopen and export comparisons on synthetic media demonstrate scoped grayscale preview/export with colored captions unaffected; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Isolated browser test draft in /tmp/cutlist-grayscale-browser-qa on agent/grayscale-browser-qa; syntax passed. Waiting for integrated frontend and backend; no run claimed.",
+        "Agent test e2cb134 integrated 6e345f5; agent and independent specialist isolated real browser/export runs passed, including drag/apply/undo/redo/fresh-page reopen and colored caption. Single synthetic blue frame; no broad visual parity claim."
+      ]
+    },
+    {
+      "id": "BLOCK-005",
+      "phase": 3,
+      "title": "Design visual clip fade with matched preview and export",
+      "owner": "editor_ui",
+      "dependencies": [
+        "BLOCK-003",
+        "BLOCK-004"
+      ],
+      "acceptance": "Agree frame-based visual alpha fade contract and implement/test reversible preview and export without altering captions/audio or source; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Frontend unit4, grayscale3, model23, TypeScript and real renderer3 independently passed. Both cross-reviews passed. Controls browser passed; layered 12-frame browser/export test passed independently twice with stored PTS validation and section boundaries. Synthetic fixture only; long/high-res performance unmeasured."
+      ]
+    },
+    {
+      "id": "QA-011",
+      "phase": 3,
+      "title": "Investigate next concrete visual block reliability issue",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "QA-010"
+      ],
+      "acceptance": "Identify and reproduce or rule out a concrete consequential reliability/security issue; document scoped evidence and next task",
+      "status": "COMPLETED",
+      "validation": [
+        "Real Chromium and rendered export reproduced incorrect geometry for synthetic EXIF-orientation-6 JPEG, including grayscale. Fix tracked as MED-013."
+      ]
+    },
+    {
+      "id": "MED-013",
+      "phase": 3,
+      "title": "Correct EXIF-oriented image preview/export geometry",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "QA-011"
+      ],
+      "acceptance": "Verify supported JPEG orientation and mirroring in browser preview and real render with synthetic fixtures; safely reject unsupported orientations; independently review and test",
+      "status": "COMPLETED",
+      "validation": [
+        "Agent and lead passed 4 synthetic orientation/error/cancellation tests, agent passed 18 existing tests; independent review approved. Agent and lead independently passed full-editor browser/export for EXIF 5 and 6 with stale asset/project dimensions, source bytes and database/project immutability. Non-JPEG variants and long-run costs unmeasured."
+      ]
+    },
+    {
+      "id": "BLOCK-006",
+      "phase": 3,
+      "title": "Investigate cross-dissolve transition semantics",
+      "owner": "specialists",
+      "dependencies": [
+        "BLOCK-005"
+      ],
+      "acceptance": "Propose a bounded, versioned and non-destructive transition contract consistent across preview and export; verify feasibility before implementation",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed."
+      ]
+    },
+    {
+      "id": "MED-014",
+      "phase": 3,
+      "title": "Investigate quantized-timestamp source frame selection in exports",
+      "owner": "specialists",
+      "dependencies": [],
+      "acceptance": "Compare preview and export for quantized timestamps, establish expected source-frame selection, and safely fix or document behavior without regressing CFR/VFR trims; independently review",
+      "status": "COMPLETED",
+      "validation": [
+        "Lead Chromium H.264 MKV/MP4 at millisecond PTS matched current source-PTS floor selection at 2/30. Independent reviewer approved and lead/agent passed standalone 90-frame source-PTS regression; existing 10/24/29.97/60fps tests passed. FFV1 unsupported in Chromium. No renderer behavior changed."
+      ]
+    },
+    {
+      "id": "AI-003",
+      "phase": 4,
+      "title": "Import a discovery recording into an editor project",
+      "owner": "lead",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Completed video analyses can copy the source to an owned editor project and open it; scope and copy limitations are disclosed",
+      "status": "COMPLETED",
+      "validation": [
+        "Agent and lead independently passed 20 source-import API/media tests; integrated 34 existing and new tests passed. Independent QA verified FIFO and repeated-cancellation fixes. TypeScript passed; actual bundled-sample analysis\u2192import\u2192playable editor passed both agent-worktree and integrated browser runs. Mock picker browser covered selection, duplicate names, stale requests, authorization errors and in-flight notice. No clips, edited ranges or captions are transferred."
+      ]
     }
   ],
   "agents": [
@@ -545,6 +1071,69 @@
         "tests/editor-caption-fixture.mjs",
         "docs/agent-reports/CAPTION_PARITY.md"
       ]
+    },
+    {
+      "id": "rtk_editor_audit",
+      "taskIds": [
+        "RTK-001"
+      ],
+      "worktree": "/home/jover/CutList",
+      "branch": "main",
+      "active": false,
+      "files": []
+    },
+    {
+      "id": "rtk_media_audit",
+      "taskIds": [
+        "RTK-001"
+      ],
+      "worktree": "/home/jover/CutList",
+      "branch": "main",
+      "active": false,
+      "files": []
+    },
+    {
+      "id": "editor_next",
+      "taskIds": [
+        "ENG-005"
+      ],
+      "worktree": "/tmp/cutlist-engine-next",
+      "branch": "agent/editor-copy-paste",
+      "active": false,
+      "files": [
+        "app/editor/model.ts",
+        "tests/editor-model.mjs"
+      ]
+    },
+    {
+      "id": "editor_ui",
+      "taskIds": [
+        "BLOCK-006"
+      ],
+      "worktree": "/tmp/cutlist-active-media-integration",
+      "branch": "agent/active-media-integration",
+      "active": true,
+      "files": []
+    },
+    {
+      "id": "specialists",
+      "taskIds": [
+        "AI-002"
+      ],
+      "worktree": "/tmp/cutlist-discovery-editor-snapshot",
+      "branch": "development/discovery-editor-snapshot",
+      "active": true,
+      "files": []
+    },
+    {
+      "id": "clipboard_review",
+      "taskIds": [
+        "BLOCK-006"
+      ],
+      "worktree": "/tmp/cutlist-discovery-source-control",
+      "branch": "agent/discovery-source-control",
+      "active": true,
+      "files": []
     }
   ]
 }

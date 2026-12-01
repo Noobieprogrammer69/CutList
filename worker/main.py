@@ -1188,3 +1188,6 @@ install_setup(app, setup_manager)
 # Creative editing is additive: original analysis jobs and exports stay intact.
 from worker.editor_api import install as install_editor
 editor_service = install_editor(app, store, DATA, ROOT, MAX_BYTES, executor=export_pool)
+
+from worker.discovery_editor import install as install_discovery_editor
+install_discovery_editor(app, editor_service, store, jobs, guard, DATA, ROOT)

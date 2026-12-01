@@ -93,3 +93,133 @@ Lead MED-004 browser follow-up: tests/editor-browser.mjs now imports an actual o
 All three actual children handed off/inactive. ENG-004/QA-003 completed from preview work; MED-004 completed after caption_parity5393e037 integrated9cc8e24. Media owns only renderer,new10test module,actualJSfixture,CAPTION_PARITY report. Lead independently reviewed sweep/cache/animation/guard/timestamp math and all10tests, then ran full133test regression (125pass8optional skips37.786s). Final source matches committed media bytes. No conflicts with prior UI ownership: Lead added only the overlapping-SRT ordinary-browser test after preview_ui handed off.
 
 UI-005 remains TESTING; earlier UI/REV/INT browser gates remain open. Current next owner is Lead for actual browser acceptance or justified explicit phase-two work; do not reinitialize finished agents or re-merge stale worktrees. Full assignment branches/files and task acceptance are in tasks.json; actual Git state is generated in CHECKPOINT.md.
+
+## RTK verification — December 1, 2026
+
+User-requested RTK-001 is active; editor work is not being expanded. Root is now clean committedmain/cc3097a before this documentation change (user commit preserved). Prior /tmp worktrees disappeared; independent integration was recreated from current localroot at /tmp/cutlist-development, branch development/rtk-verification. Actual read-only native agents rtk_editor_audit and rtk_media_audit finished with no file changes; both used functions.exec → tools.exec_command and observed automatic condensed output. GlobalRTK counters stayed1command/13saved; history.db write-open fails EROFS30, so no new savings are credited. Lead owns AGENTS/permanent instructions and report/checkpoints. Global hook/config files are read-only inspected, not changed; no duplicate hook installation. Original editor UI/browser gate remains unchanged.
+
+RTK-001 COMPLETED: both real native read-only auditors handed off/inactive with no owned/modified source files, shared current main checkout intentionally. rtk_editor_audit also independently reviewed additive AGENTS/report changes and byte-for-byte original instruction preservation; approved. Lead owns9documentation/backlog/checkpoint files and local Git/bundle. No app/media/model tests needed for documentation-only work. Existing editor acceptance is unchanged.
+
+
+## Active development — resumed session
+
+- editor_next: ENG-005 model/tests complete and integrated 66b293b; inactive after handoff.
+- editor_ui: ENG-005 workspace and browser-test integration in separate worktree; active.
+- specialists: DEV-002 nine configurations reviewed/integrated eeebde3; now QA-004 discovery browser investigation, separate worktree; active.
+- Lead: shared instructions, integration, checkpoints, real local browser testing, independent review. Ownership is disjoint.
+
+ENG-005: editor_ui handed off 888b384 and is inactive; clipboard_review independently reviewing integrated changes with no owned files. Discovery investigation remains assigned to specialists.
+
+clipboard_review now owns MED-005 isolated API reproduction/fix/tests; no shared docs.
+
+MED-005: clipboard_review delivered aa34cbe in /tmp/cutlist-caption-integrity; lead reviewed and integrated cb355eb. Agent inactive.
+
+Specialists handed off discovery fix c2d8858; lead reviewed/integrated e42b18f. Independent caption API review passed. Agent inactive.
+
+Specialists reassigned MED-006: isolate and fix same-frame caption preview/export size mismatch in renderer and new focused tests; own no workspace UI or shared docs.
+
+MED-006 specialist worktree /tmp/cutlist-caption-size, branch development/caption-size-investigation; owns worker/editor_render.py and worker/tests/test_editor_caption_size.py. Fresh matching-frame reproduction confirms preview 40 project-pixel CSS and export ASS fontsize40 nevertheless render differently; investigating metrics/wrapping.
+
+editor_ui handed off; full normal-browser editor acceptance passed and log saved. Lead verified isolated production build. Specialist continues MED-006.
+
+Specialists completed MED-006 as 768298f, lead integrated 8ab7e2e; independent UI review approved. Agent inactive. editor_ui continues UI-006 recovery test.
+
+MED-007 specialist in /tmp/cutlist-text-wrap, development/text-wrap-parity; investigates off-center/scaled text via real browser/export, owns renderer and new test_editor_text_wrap.py only.
+
+UI-006 editor_ui handed off92db0df, independent review approved; lead integrated e0606cf and added npm test command. Agent and root browser runs passed; inactive. MED-007 specialist continues.
+
+UI-007 editor_ui owns new tests/editor-resumable-upload-browser.mjs in /tmp/cutlist-resumable-upload-browser. clipboard_review read-only investigates intermittent editor browser autoscroll assertion.
+
+Current: clipboard_review owns QA-005 timeline test in /tmp/cutlist-drag-preview-test; editor_ui independently reviewed it without edits. specialists investigates MED-008 parity in an isolated worktree; lead owns shared checkpoints and integration.
+
+UI-008 editor_ui assigned an isolated proactive scaled-title export warning; exact guard parity and independent review required.
+
+QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.
+
+MED-008 completed: real preview/export text substitution fixed by safe ASS encoding, integrated c398a44. Root and independent reviewer each passed 5 actual-render tests; agent passed caption parity10 and editor media/API14. Literal punctuation and attack-shaped text checked; no universal glyph/Unicode/wrap parity claimed. UI-008 remains in progress.
+
+MED-009 assigned to clipboard_review: persist adversarial actual-render punctuation/injection regression in an isolated worktree; independent reviewer already probed representative cases.
+
+MED-010 assigned to specialists for a separate real-media investigation of the next common preview/export mismatch.
+
+UI-008 completed: selected-title advisory mirrors render guard, with persistent polite live region; independent review approved. Lead and agent cross-language checks, TypeScript and isolated browser test passed; no actual screen-reader test claimed. Integrated 6eb0a01/1ba342e.
+
+UI-009 assigned editor_ui: project-wide actionable title warning independent of current selection, in an isolated worktree; MED-010 source-frame fix investigation continues separately.
+
+UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.
+
+MED-010 unverified WIP eab3f0b is preserved in verified recovery bundle on development/preview-export-investigation; do not integrate before delayed-audio test and independent review. Agent continues in /tmp/cutlist-preview-export-investigation.
+
+MED-010 completed scoped fix: frame selection around source in-points and leading audio-stream delay corrected. Integrated 4bccc14/637b205; independent review, root 5 focused real-media, 14 media/API, 10 caption timing tests all passed. Synthetic VFR and delayed-audio fixtures documented. No guarantee for discontinuous/negative PTS, all codecs or long GOP decode costs.
+
+QA-007: editor_ui and clipboard_review independently examine concrete remaining first-editor acceptance blockers after MED-010, with no source ownership; lead owns integration and checkpoints.
+
+QA-007 completed: UI-010 tests real MP4 upload through first milestone; MED-011 investigates suspected video/text/caption stacking divergence, currently source-level only. Agents use separate worktrees. MED-010 pushed to development/editor-reliability at ab9f019.
+
+UI-010 completed: full actual Chromium editor workflow passed with bundled MP4 upload and matching SRT (plus exact bytes, preview, edit, reopen, export and later sample-button cases); independently reviewed and integrated e47480f. Browser log and generated sample export saved as ignored recovery evidence. No universal visual parity claim.
+
+QA-008 assigned editor_ui for targeted first-milestone preview/export evidence assessment; MED-011 separately builds overlap regression.
+
+MED-011 completed: suspected stacking issue refuted; three actual Chromium/export comparisons with distinct upper footage passed in both agent and lead isolated runs, independently reviewed; regression integrated 57e0826. Caption-over-video, caption ordering and title-over-caption only; no universal pixel parity claim. QA-008 boundary comparison in progress.
+
+QA-008 WIP 8035a36 is in verified bundle under agent/milestone-frame-parity; test not yet passing and must not be integrated as verified. Actual cut-boundary/media measurements and final rerun pending.
+
+QA-008 completed: agent and independent reviewer real browser/export test passed synthetic frames29/30, source reorder, zoom witness, title/caption box edges <=2px at320x180, observed max RGB25/255 under fixture tolerance32, and audible inserted music RMS .0182. Integrated 82a6aea; evidence is scoped, not whole-frame/sample-accurate or universal.
+
+Strict milestone review found narrow evidence gaps: UI-011 verifies close/fresh-page project reopening; MED-012 compares actual caption animation onset. QA-008 passed scoped cut-boundary browser/export tests; no universal parity claim.
+
+UI-011 source-reviewed test b6821a9 is in verified bundle; full browser run is in progress and has not yet passed.
+
+UI-011 completed: full isolated Chromium workflow passed closing original editor page and reopening saved project in a fresh page in the same browser context, graph equality/visible clips/playback/export. Independently reviewed, integrated 2d0b7fc; this is not a browser or worker restart test.
+
+MED-012 WIP 4515f4a preserved in verified bundle on development/caption-onset-investigation; automated test has not yet passed. Chromium paused-seek may return stale frames; use sequential decoded export as oracle.
+
+MED-012 completed: agent and independent reviewer passed normal/trim/section caption-onset browser vs sequential export test; bounds <=8px at1280, sampled centered ASCII cue. Integrated 1cccec7/5ff7919. npm run test:editor:caption-onset requires optional OpenCV (cv2) in .venv; no universal rendering guarantee.
+
+QA-009 phase gate: lead running full Python regression; editor_ui and clipboard_review independently assess first milestone against actual tests/limitations. UI-001/INT-001/REV-001 remain unchanged until evidence is reviewed.
+
+QA-009, UI-001, INT-001 and REV-001 COMPLETED for the scoped first local-editor milestone; 153 Python tests (145 pass/8 optional skip), focused editor suites, TypeScript, build and two independent reviews passed. Phase3 BLOCK-002 now active in a narrow block increment; broad phase2/SaaS not complete.
+
+Phase3 shared contract: grayscale v1, no parameters, free visual block on video tracks (video/image), clip duration; applies to media only, captions/audio unchanged. editor_ui owns frontend registry/model/preview and tests; specialists owns Python validation/render and media tests, separate worktrees. Both raise compatible distinct block cap 3→4. Independent preview/export comparison required before exposure acceptance.
+
+BLOCK-004 backend grayscale agent commit 8db72ce preserved in bundle, 4 focused/29 existing tests passed; review and integrated browser/preview parity pending. Do not expose partially integrated feature.
+
+Grayscale frontend/backend reviewed and integrated f7e239d/d61eab2. Root targeted model3, actual media4 and TypeScript passed; each agent reviewed the other side. Browser/export QA e2cb134 is running separately; BLOCK-003/004 remain TESTING until it passes.
+
+BLOCK-003/BLOCK-004/QA-010 completed: Black & white block applies to video/image media only with declarative v1 empty parameters, undo/redo and serialization. Frontend and backend independently reviewed; root unit3/media4/TypeScript passed, agent and independent reviewer browser/export regression passed (synthetic blue preview RGB18/18/18 vs export17/17/17; yellow caption preserved). Separate RGBA rendering tests pass; single browser fixture is not universal parity. Integrated d61eab2/f7e239d/6e345f5. BLOCK-002 remains active for later block categories.
+
+Grayscale milestone pushed non-force to GitHub development/editor-reliability at f04a7d4; verified bundle includes it. BLOCK-005 visual clip fade is in contract investigation by UI/media agents (no implementation yet); QA-011 separately investigates a concrete reliability issue.
+
+BLOCK-005 contract agreed: visual-fade v1 uses an editable 1–300 frame duration (default 9) and midpoint-sampled symmetric visual alpha, bounded by half the clip duration; captions and audio are unaffected. UI agent owns frontend in /tmp/cutlist-visual-fade-design (agent/visual-fade-design); media agent owns fade-specific renderer sections in /tmp/cutlist-visual-fade (development/visual-fade-investigation). Prototype section continuity passed, production integration and independent parity tests pending.
+
+QA-011 completed: clipboard_review reproduced real Chromium/export geometry disagreement with a synthetic EXIF-orientation-6 JPEG, also with grayscale. MED-013 assigned to the same agent for orientation/probe-specific repair and tests in a separate worktree, coordinated with the media agent editing separate renderer sections. No fix verified yet.
+
+BLOCK-005 partial implementation integrated at fe9a42c and verified bundle refreshed; each agent independently reviewed the other's work without a blocking finding. Lead independently passed frontend4, grayscale3, model23, renderer3 and TypeScript checks. specialists owns a new browser/export parity test; editor_ui owns a separate browser settings test. Both remain pending.
+
+BLOCK-005 COMPLETED: lead and media agent independently passed actual Chromium/export comparisons of 12 sampled fade frames, including section boundaries, with encoded PTS verified; controls browser and independent code reviews also passed. Scope is synthetic and long/high-resolution performance remains unmeasured. BLOCK-006 assigned to specialists for read-only cross-dissolve contract/feasibility investigation in /tmp/cutlist-cross-dissolve, branch development/cross-dissolve-investigation, base 9ffeef9. MED-013 browser test passed once; strengthened persistence assertion rerun pending.
+
+MED-013 COMPLETED: independent lead and agent full-editor EXIF 5/6 regression passed including stale dimensions and saved asset row/project/source immutability; worker tests cover all eight synthetic orientations. UI agent independently assesses cross-dissolve design in /tmp/cutlist-cross-dissolve-ui on agent/cross-dissolve-ui-assessment; specialist assesses rendering and limitations. Both are read-only until a safe contract is agreed.
+
+BLOCK-006 moved to hidden foundation: editor_ui owns model-only contract/tests in its isolated worktree; specialists owns server validation and mandatory unsupported-export guard in its own. Contract coordination required before edits; do not expose controls or accept a silent render. Phase-three milestone full Python suite 164/8 optional skips and production build passed.
+
+Verified fade/image milestone pushed to development/editor-reliability at e91903e and bundled; BLOCK-006 remains active in two isolated worktrees.
+
+BLOCK-006 QA reviewer identified a silent-hard-cut risk for persisted/imported/recovered transition graphs before preview exists. Foundation remains isolated; export-only guard is insufficient. UI and media agents must resolve the full admission/preview/removal safety gate before integration; clipboard_review independently examines graph integrity and resource bounds in /tmp/cutlist-cross-dissolve-review.
+
+Guarded foundation and Project JSON unloaded-state fix passed independent review and focused model6/server7/browser tests, and were integrated into the local clone through 961cbdd and safely copied to root. Nonempty transitions still cannot be saved, previewed or exported; no feature is claimed. editor_ui builds preview in /tmp/cutlist-dissolve-preview; specialists builds internal renderer in /tmp/cutlist-dissolve-renderer. Both remain separate until parity is proven.
+
+Correction: experimental renderer was accidentally cherry-picked to shared integration during harness setup and briefly pushed as 6688bf6; public export remained gated. Lead pushed non-force revert 24bc7ba and verified its tree equals the reviewed foundation a52fcd1. Preserve original WIP branch, use only dedicated agent worktrees, and push reviewed commit hashes rather than moving HEAD.
+
+MED-014 completed: lead/agent passed and QA reviewed standalone 90-frame millisecond-PTS regression b186711, integrated as 7bd6cff; separate Chromium H.264 sample confirms tested source-PTS behavior. No renderer change. UI and media agents continue isolated transition work; public gates remain in place.
+
+BLOCK-006: editor_ui owns readiness preview and test harness (912b3df/7e06711); clipboard_review owns a new isolated seam-drag adapter in /tmp/cutlist-dissolve-seam-drag, branch agent/dissolve-seam-drag, with no shared editor-core ownership. specialists independently reviewed readiness and is inactive. Lead owns integration/checkpoints; public feature gates stay closed.
+
+specialists assigned AI-002 in a new isolated worktree based on verified fd86448; inspect source ownership, durable media and safe handoff, and implement/test a small backend increment if safe. No transition-renderer/UI ownership. clipboard_review continues seam drag; editor_ui investigates synchronization and a failing stall-resume case.
+
+AI-002 specialist worktree /tmp/cutlist-discovery-editor, branch development/discovery-editor-foundation; owns a new transfer primitive and tests, with editor/worker shared interfaces only after review. Source expiry and cleanup race are explicit design constraints. BLOCK-006 WIP c99889e/e423f9b remain unmounted and gated.
+
+clipboard_review handed off isolated drag 7f2a66f and starts a separate ordinary-playback buffering browser regression in a new worktree; owns only new test files, not editor core. editor_ui owns coordinator/preview work; specialists owns discovery-transfer API work.
+
+AI-002 durable media backend increment d18242c integrated/pushed; specialists owns next unexposed caption/range contract in /tmp/cutlist-discovery-editor-ranges, branch development/discovery-editor-ranges. editor_ui owns standalone clock /tmp/cutlist-media-clock; clipboard_review owns actual-byte QA.
+
+AI-003 source-only handoff UI completed and pushed aaa3f14 after independent source review and browser acceptance; lead owns integration. QA continues review of editor playback. AI-002 remains assigned to specialists for snapshot/range groundwork.

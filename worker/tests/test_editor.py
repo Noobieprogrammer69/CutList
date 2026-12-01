@@ -84,7 +84,7 @@ class RenderTest(unittest.TestCase):
         self.assertGreater(np.count_nonzero(np.all(picture[25:65, 15:145] > 190, axis=2)), 100)
         ass = editor_render.subtitles(graph, [(graph["tracks"][0], scene)], {"a": asset}, 0, 30)
         self.assertIn("\\t(0,120,\\fscx106\\fscy106)", ass)
-        self.assertIn("｛caption｝", ass)
+        self.assertIn(r"\{{}caption}", ass)
         self.assertNotIn("\\pos(1,1)", ass)
 
     def test_music_mix_fade_and_muting(self):

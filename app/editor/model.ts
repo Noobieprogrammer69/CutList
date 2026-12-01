@@ -9,9 +9,13 @@ export type Asset = { id: string; name: string; kind: "video" | "audio" | "image
 export type Transform = { x: number; y: number; scale: number };
 export type BlockInstance = { id: string; blockId: string; version: 1; parameters: Record<string, number | string | boolean> };
 export type Clip = { id: string; assetId?: string; startFrame: number; sourceInFrame: number; durationFrames: number; volume: number; transform: Transform; text?: string; textColor?: string; textSize?: number; blocks: BlockInstance[] };
-export type Track = { id: string; name: string; kind: "video" | "audio" | "text"; locked: boolean; hidden: boolean; muted: boolean; clips: Clip[] };
+/** A visual-only transition over the outgoing clip's final frames. */
+export type Transition = { id: string; kind: "cross-dissolve"; version: 1; fromClipId: string; toClipId: string; durationFrames: number };
+export type Track = { id: string; name: string; kind: "video" | "audio" | "text"; locked: boolean; hidden: boolean; muted: boolean; clips: Clip[]; transitions?: Transition[] };
 export type Project = { schemaVersion: 1; id: string; name: string; revision: number; fps: 30; width: number; height: number; background: string; assets: Asset[]; tracks: Track[] };
 export type History = { past: Project[]; present: Project; future: Project[] };
+/** An independent snapshot; it is transient and never persisted in the project. */
+export type Clipboard = { projectId: string; trackKind: Track["kind"]; clip: Clip };
 export type ClipPatch = Partial<Pick<Clip, "text" | "textColor" | "textSize" | "volume">>;
 export type Command =
   | { type: "add-asset"; asset: Asset }
@@ -24,12 +28,16 @@ export type Command =
   | { type: "trim"; clipId: string; sourceInFrame: number; durationFrames: number; startFrame?: number }
   | { type: "split"; clipId: string; atFrame: number; newId?: string }
   | { type: "duplicate"; clipId: string; id?: string }
+  | { type: "paste"; clipboard: Clipboard; startFrame: number; trackId?: string; id?: string }
   | { type: "delete"; clipId: string; ripple?: boolean }
   | { type: "set-transform"; clipId: string; transform: Partial<Transform> }
   | { type: "set-clip"; clipId: string; patch: ClipPatch }
   | { type: "set-track"; trackId: string; patch: Partial<Pick<Track, "name" | "locked" | "hidden" | "muted">> }
   | { type: "apply-block"; clipId: string; blockId: string; parameters?: Record<string, number | string | boolean> }
   | { type: "remove-block"; clipId: string; blockId: string }
+  | { type: "add-transition"; trackId: string; fromClipId: string; toClipId: string; durationFrames: number; id?: string }
+  | { type: "set-transition"; trackId: string; transitionId: string; durationFrames: number }
+  | { type: "remove-transition"; trackId: string; transitionId: string }
   | { type: "set-project"; patch: Partial<Pick<Project, "name" | "width" | "height" | "background">> };
 
 export function newId(prefix = ""): string { return `${prefix ? `${prefix}-` : ""}${crypto.randomUUID()}`; }
@@ -59,6 +67,11 @@ export function projectDuration(project: Project): number { return Math.max(0, .
 export function findClip(project: Project, clipId: string): { track: Track; clip: Clip } {
   for (const track of project.tracks) { const clip = track.clips.find(value => value.id === clipId); if (clip) return { track, clip }; }
   throw new Error("That timeline clip no longer exists.");
+}
+/** Copying does not edit the graph and remains valid if the original clip is deleted. */
+export function copyClip(project: Project, clipId: string): Clipboard {
+  const { track, clip } = findClip(project, clipId);
+  return { projectId: project.id, trackKind: track.kind, clip: copy(clip) };
 }
 export function activeClips(project: Project, frame: number): { track: Track; clip: Clip; asset?: Asset }[] {
   return project.tracks.filter(track => !track.hidden).flatMap(track => track.clips.filter(clip => clip.startFrame <= frame && frame < clip.startFrame + clip.durationFrames).map(clip => ({ track, clip, asset: project.assets.find(asset => asset.id === clip.assetId) })));
@@ -164,6 +177,18 @@ export function applyCommand(project: Project, command: Command): Project {
       track.clips.push({ ...copy(clip), id: command.id ?? newId("clip"), startFrame: end, blocks: clip.blocks.map(block => ({ ...copy(block), id: newId("block") })) });
       break;
     }
+    case "paste": {
+      const { clipboard } = command;
+      if (!clipboard || clipboard.projectId !== next.id) throw new Error("Copy a clip from this project before pasting.");
+      if (!["video", "audio", "text"].includes(clipboard.trackKind) || !clipboard.clip || typeof clipboard.clip !== "object" || !Array.isArray(clipboard.clip.blocks)) throw new Error("This copied clip is invalid. Copy it again.");
+      const track = targetTrack(next, clipboard.trackKind, command.trackId);
+      const clip = copy(clipboard.clip);
+      clip.id = command.id ?? newId("clip");
+      clip.startFrame = command.startFrame;
+      clip.blocks = clip.blocks.map(block => ({ ...block, id: newId("block") }));
+      track.clips.push(clip);
+      break;
+    }
     case "delete": {
       const { track, clip } = findClip(next, command.clipId); unlocked(track);
       track.clips = track.clips.filter(value => value.id !== clip.id);
@@ -195,6 +220,24 @@ export function applyCommand(project: Project, command: Command): Project {
     case "remove-block": {
       const { track, clip } = findClip(next, command.clipId); unlocked(track);
       clip.blocks = clip.blocks.filter(value => value.blockId !== command.blockId);
+      break;
+    }
+    case "add-transition": {
+      const track = requireTrack(next, command.trackId); unlocked(track);
+      track.transitions = [...(track.transitions ?? []), { id: command.id ?? newId("transition"), kind: "cross-dissolve", version: 1, fromClipId: command.fromClipId, toClipId: command.toClipId, durationFrames: command.durationFrames }];
+      break;
+    }
+    case "set-transition": {
+      const track = requireTrack(next, command.trackId); unlocked(track);
+      const transition = track.transitions?.find(item => item.id === command.transitionId);
+      if (!transition) throw new Error("That dissolve no longer exists.");
+      transition.durationFrames = command.durationFrames;
+      break;
+    }
+    case "remove-transition": {
+      const track = requireTrack(next, command.trackId); unlocked(track);
+      if (!track.transitions?.some(item => item.id === command.transitionId)) throw new Error("That dissolve no longer exists.");
+      track.transitions = track.transitions.filter(item => item.id !== command.transitionId);
       break;
     }
     case "set-project": Object.assign(next, command.patch); break;
@@ -270,7 +313,7 @@ export function validateProject(value: unknown): asserts value is Project {
   let totalClips = 0;
   for (const track of project.tracks) {
     if (!track || typeof track !== "object") fail("Invalid timeline track.");
-    fields(track, ["id", "name", "kind", "locked", "hidden", "muted", "clips"], "track");
+    fields(track, ["id", "name", "kind", "locked", "hidden", "muted", "clips", "transitions"], "track");
     unique(track.id, "track"); text(track.name, "track name", 100);
     if (!track.name.trim()) fail("Track names must be between 1 and 100 characters.");
     if (!["video", "audio", "text"].includes(track.kind) || [track.locked, track.hidden, track.muted].some(flag => typeof flag !== "boolean") || !Array.isArray(track.clips)) fail("Invalid track settings.");
@@ -300,7 +343,7 @@ export function validateProject(value: unknown): asserts value is Project {
       }
       if (clip.textColor !== undefined) color(clip.textColor);
       if (clip.textSize !== undefined) finite(clip.textSize, 12, 200, "Text size");
-      if (!Array.isArray(clip.blocks) || clip.blocks.length > 3) fail("Invalid edit blocks.");
+      if (!Array.isArray(clip.blocks) || clip.blocks.length > 5) fail("Invalid edit blocks.");
       const blockKinds = new Set<string>();
       for (const block of clip.blocks) {
         if (!block || typeof block !== "object") fail("Invalid edit block.");
@@ -310,6 +353,52 @@ export function validateProject(value: unknown): asserts value is Project {
         if (track.kind === "text" || !getBlock(block.blockId).compatibleTargets.includes(track.kind)) fail("An edit block is incompatible with its track.");
         if (block.blockId === "caption-pop" && (asset?.kind !== "video" || !asset.captions.length)) fail("A caption block needs video with timed source captions.");
         if (block.blockId === "audio-fade" && !asset?.hasAudio) fail("An audio fade needs source audio.");
+      }
+    }
+  }
+  // Validate references only after every track and clip has been checked. Each
+  // transition is confined to a hard-cut seam; no source or timeline ranges
+  // are changed. Preview/export support is deliberately not exposed yet.
+  if (!project.tracks.some(track => track.transitions !== undefined)) return;
+  const orderedTracks = project.tracks.map(track => [...track.clips].sort((a, b) => a.startFrame - b.startFrame));
+  let totalTransitions = 0;
+  for (const [trackIndex, track] of project.tracks.entries()) {
+    if (track.transitions === undefined) continue;
+    if (!Array.isArray(track.transitions) || track.transitions.length > 1000) fail("Invalid timeline transitions.");
+    totalTransitions += track.transitions.length;
+    if (totalTransitions > 10000) fail("This project exceeds the supported transition limit.");
+    if (track.transitions.length && track.kind !== "video") fail("Dissolves require a video track.");
+    const ordered = orderedTracks[trackIndex];
+    const clipIndices = new Map(ordered.map((clip, index) => [clip.id, index]));
+    const seams = new Set<string>();
+    for (const transition of track.transitions) {
+      if (!transition || typeof transition !== "object" || Array.isArray(transition)) fail("Invalid dissolve.");
+      fields(transition, ["id", "kind", "version", "fromClipId", "toClipId", "durationFrames"], "transition");
+      if (typeof transition.id !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(transition.id)) fail("Invalid transition identifier.");
+      unique(transition.id, "transition");
+      if (transition.kind !== "cross-dissolve" || transition.version !== 1) fail("Unsupported transition type or version.");
+      identifier(transition.fromClipId, "outgoing clip"); identifier(transition.toClipId, "incoming clip");
+      frame(transition.durationFrames, "Dissolve duration", true, 300);
+      const index = clipIndices.get(transition.fromClipId);
+      const outgoing = index === undefined ? undefined : ordered[index], incoming = index === undefined ? undefined : ordered[index + 1];
+      if (!outgoing || !incoming || incoming.id !== transition.toClipId || outgoing.startFrame + outgoing.durationFrames !== incoming.startFrame) fail("Remove or adjust the dissolve before changing its adjacent clips.");
+      if (seams.has(outgoing.id)) fail("Only one dissolve can be placed at a clip boundary.");
+      seams.add(outgoing.id);
+      const duration = transition.durationFrames;
+      if (duration > outgoing.durationFrames) fail("Shorten or remove the dissolve before shortening its outgoing clip.");
+      const incomingAsset = project.assets.find(asset => asset.id === incoming.assetId)!;
+      if (incomingAsset.kind === "video" && incoming.sourceInFrame < duration) fail("The incoming video needs enough source frames before its selected in-point for the dissolve.");
+      if (incoming.blocks.some(block => block.blockId === "visual-fade")) fail("Remove the incoming visual fade before applying a dissolve.");
+      const seam = incoming.startFrame;
+      if (!track.hidden) for (let lowerIndex = 0; lowerIndex < trackIndex; lowerIndex++) {
+        const lower = project.tracks[lowerIndex];
+        if (lower.kind !== "video" || lower.hidden) continue;
+        const clips = orderedTracks[lowerIndex];
+        // The validated clips do not overlap: locate the first whose end is
+        // after the dissolve starts, then check its start against the seam.
+        let lo = 0, hi = clips.length;
+        while (lo < hi) { const mid = (lo + hi) >>> 1; if (clips[mid].startFrame + clips[mid].durationFrames <= seam - duration) lo = mid + 1; else hi = mid; }
+        if (lo < clips.length && clips[lo].startFrame < seam) fail("Remove or hide lower video footage during this dissolve before editing the timeline.");
       }
     }
   }

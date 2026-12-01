@@ -251,7 +251,8 @@ footer > span:last-child { font: 12px monospace; letter-spacing: .5px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 9px; margin-top: 24px; }
   .brand-mark svg { width: 20px; }
   main { margin-left: 55px; padding: 0 22px; }
-  .topbar { min-height: 80px; gap: 12px; }
+  .topbar { min-height: 80px; gap: 12px; flex-wrap: wrap; padding: 12px 0; }
+  .topbar-meta { min-width: 0; flex-wrap: wrap; gap: 8px 12px; }
   .wordmark { font-size: 30px; }
   .topbar-meta > .local-tag { display: none; }
   .theme-toggle button { font-size: 12px; padding: 7px; gap: 4px; }
@@ -413,3 +414,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent-ink); min-height: 
 .workspace-nav { display:flex; gap:18px; font-size:14px; letter-spacing:0; }
 .workspace-nav a { text-decoration:none; }
 .workspace-nav a:hover { text-decoration:underline; }
+
+.discovery-source-import { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; }
+.discovery-source-import h3 { margin: 0 0 8px; font-size: 16px; }
+.discovery-source-import p { margin: 8px 0 12px; line-height: 1.5; color: var(--muted); }
+.discovery-source-import select, .discovery-source-import button { min-height: 40px; margin: 4px 8px 4px 0; }
+.discovery-source-import select { font: inherit; max-width: 100%; padding: 6px 10px; color: var(--ink); background: var(--input); border: 1px solid var(--line); border-radius: 5px; }
+.discovery-source-import [role="alert"] { color: var(--error); }
+.discovery-source-import a { text-decoration: underline; font-weight: 600; }

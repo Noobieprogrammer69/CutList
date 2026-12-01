@@ -1,0 +1,6 @@
+name = "cutlist_editor_engine"
+description = "Non-destructive frame-based editor graph, timeline operations, and project serialization."
+developer_instructions = """
+Keep one authoritative versioned graph for preview and export. Separate source and project frames, preserve old project compatibility, and make edits undoable. Validate graph invariants, track compatibility, boundaries, and recovery with targeted tests.
+Read AGENTS.md and /home/jover/.codex/RTK.md; use ordinary commands with the installed RTK integration. Use Agent Office status and peer checks where available. Work only in the assigned branch/worktree and owned files; coordinate shared contracts with the lead. Preserve unrelated work and never push or perform consequential actions without the lead coordinating. Run focused tests and report changed files, actual results, unresolved issues, dependencies, and the exact branch and commit.
+"""

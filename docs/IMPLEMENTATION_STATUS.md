@@ -1,6 +1,20 @@
-# Implementation status — 2026-11-29
+# Implementation status
 
-Current target: first working editor milestone (phases1–2 plus the three essential registry blocks fromphase3). The implementation is integrated and unit/API/media/build verified. **The complete first milestone is not accepted yet: ordinary browser interaction and visual parity verification remain blocked by this sandbox.** Full SaaS and later phases are not complete.
+## Current status — December 1, 2026
+
+The ordinary editor and clip-discovery browser workflows have passed, including actual editor MP4/SRT upload, editing, fresh-page reopen and export. Focused browser/export comparisons cover synthetic clip boundaries, overlay ordering and caption onset with documented tolerances. The scoped first local-editor milestone is accepted after two independent reviews, a full Python run (153 tests, 145 passed and eight optional skips), focused editor checks, TypeScript and production build. Tested synthetic comparison tolerances are recorded below; no general codec, whole-frame or sample-accurate parity is claimed. Advanced editor capabilities, accounts and production SaaS are still incomplete. See the latest entries below and HANDOFF.md for actual tests and ongoing work.
+
+Phase 3 now includes a working Black & white block and a configurable Visual fade block. Visual fade fades video or image alpha over lower layers, leaves captions and audio intact, supports frame duration editing and undo/redo, and survives reopening. Independent frontend/backend reviews, focused model and actual FFmpeg tests passed; real Chromium/export comparison passed twice at 12 sampled frames across section boundaries, with encoded timestamps checked. This is one synthetic scene, not a universal fidelity or long-recording performance claim. A separate EXIF image geometry repair passed independently in full-editor Chromium/export tests for synthetic orientations 5 and 6 and all eight orientations in worker media tests, including old saved dimensions.
+
+After these changes the production build passed, and the full Python suite ran 164 tests successfully with eight optional model skips. Work on cross-dissolve begins with a hidden, guarded project contract; no transition UI or matched preview/export exists yet.
+
+The guarded cross-dissolve project foundation now validates adjacency, source handles, bounded IDs and lower-layer restrictions. Normal save, preview and export reject nonempty transition graphs until rendering and controls are ready; local recovery drafts remain downloadable. Focused model/server tests and real Chromium admission/recovery tests passed independently. This does not yet provide an editable transition.
+
+An apparent quantized-timestamp frame discrepancy was investigated: Chromium and existing export agree at the tested H.264 millisecond-PTS boundary. A new independently reviewed 90-frame high-contrast source-PTS regression protects ordinary exports; no renderer rounding change was made.
+
+## Historical baseline — November 29
+
+The following section records the initial sandbox and test state; later dated updates supersede its then-current blockers.
 
 ## Shipped source in this increment
 
@@ -129,3 +143,119 @@ Actual agents handed off/inactive: preview_engine75168cba→7b7b08a; preview_ui 
 ## Final recovery verification
 
 Complete local bundle restored into fresh /tmp/cutlist-caption-recovery-cknzxcn2 at65ac0a5. Restored recovery validation,14preview tests and10actualJS/FFmpeg caption tests all passed using existing Python dependencies. Root source matched every tracked integration file before final metadata updates. Evidence: data/development-recovery/test-evidence/preview-caption-bundle-restored.log. Final metadata-only checkpoint follows; implementation unchanged.
+
+## RTK verification — December 1, 2026
+
+User-requested RTK-001 is active; editor work is not being expanded. Root is now clean committedmain/cc3097a before this documentation change (user commit preserved). Prior /tmp worktrees disappeared; independent integration was recreated from current localroot at /tmp/cutlist-development, branch development/rtk-verification. Actual read-only native agents rtk_editor_audit and rtk_media_audit finished with no file changes; both used functions.exec → tools.exec_command and observed automatic condensed output. GlobalRTK counters stayed1command/13saved; history.db write-open fails EROFS30, so no new savings are credited. Lead owns AGENTS/permanent instructions and report/checkpoints. Global hook/config files are read-only inspected, not changed; no duplicate hook installation. Original editor UI/browser gate remains unchanged.
+
+RTK-001 verification completed: automatic condensed ordinary git status/file-search output is observed in the main agent and both actual native subagents, compared with raw subprocess controls. Before/after global RTK statistics:1command,25input,12output,13saved,52percent,6ms; zero recorded delta. All three contexts report EROFS30 opening existing history.db for writing. Exact internal hook-event delivery is not independently traced. No new savings claimed. AGENTS import/permanent usage added; independent native review approved; original Agent Office/recovery/product sections preserved verbatim and4globalconfig hashes unchanged,1existing RTK handler. No hook installs/config edits or application-code change. Recovery validates29tasks; editor UI-005 remains TESTING. Details: RTK_VERIFICATION.md.
+
+
+RTK recovery verification passed: full bundle restored into a fresh local clone at verified commit6972179, 29 task records valid and exactly9 documentation files changed relative to user main/cc3097a. See HANDOFF.md and ignored RTK evidence for actual commands/results. Final metadata does not change Cutlist application code.
+
+
+## Resumed development — copy/paste and browser checks
+
+ENG-005 IN_PROGRESS: project-bound, detached clip clipboard and atomic undoable paste model integrated 66b293b; root model tests 23/23 passed. UI integration and real browser verification pending. DEV-002 TESTING: nine specialist TOML files reviewed, parsed and integrated eeebde3; no live custom-role invocation claimed. Real localhost browser testing is now possible with authorized local permissions. Editor acceptance reached line218 then hit an ambiguous alert locator; discovery runner hit multiple benchmark sections. QA-004 is investigating. No milestone accepted yet.
+
+ENG-005 TESTING: editor buttons and Ctrl/Cmd shortcuts integrated 2c1d9eb; both model and UI independently reviewed. Model23, gesture13, playback14 and TypeScript passed. Actual browser suite pending.
+
+Real browser run exercised clipboard then failed auto-scroll cancellation assertion. Stale-selection-after-undo fix integrated 5ac06ab and independently reviewed; browser rerun pending. Discovery duplicate React keys confirmed. Both fixes/verification ongoing.
+
+Timeline autoscroll diagnostic isolated remaining motion to native Chromium drag scrolling (no additional JS writes); reviewed test d279875 checks app cleanup and full browser rerun is active.
+
+MED-005 COMPLETED: caption upload integrity fix cb355eb independently reviewed, root focused API tests2/2 passed, agent API7/7 passed; rejected replacements preserve revision/cues.
+
+Discovery key/mobile fix e42b18f reviewed; full isolated browser workflow passed incl exports and mobile themes. Lead inspected mobile screenshot and FFmpeg skill contact sheet of 17.4s sample export. No parity claim. MED-005 independently reviewed and retested 2/2.
+
+Full Python suite passed 135 total, 127 passed/8 optional skips (64.060s). Browser editor workflow produced valid8s export and passed clipboard checks; full acceptance rerun pending later locator fixes. Possible caption size/wrapping difference is under matching-frame investigation.
+
+ENG-005 clipboard functionality completed and exercised in real browser; DEV-002 configurations/instructions completed (no live custom-role selector). General editor suite reruns after Window event target guard; MED-006 matching-frame caption size mismatch remains in progress. Phase2 remains incomplete.
+
+Verified clipboard, discovery and caption-integrity milestone pushed to existing GitHub development/editor-reliability at2384971 after path/credential checks; no force push. MED-006 and general editor browser acceptance remain open.
+
+UI-003/004/005 and QA-004 COMPLETED: full editor/discovery browser suites passed and current isolated production build passed. Full first editor milestone remains open due to confirmed MED-006 preview/export caption size/wrap mismatch.
+
+MED-006 scoped caption/title font-size and sample wrap fix 8ab7e2e completed and independently reviewed. Root 2 real-render/font tests and10 caption timing/overlap tests pass; matching-frame sample inspected. Unusual fonts, off-center/scaled text, spacing/shadow, escaping and long tokens remain parity limitations.
+
+UI-006 scoped real crash-recovery browser test completed, independently reviewed and passed twice. Interrupted streaming route and normal UI recovery/download/keep/discard/reimport verified; resumable UI upload interruption remains separate. MED-007 scaled text wrapping mismatch is under investigation.
+
+MED-007 scoped guard 03a2869 completed after independent review, root5/5, agent browser and media/caption tests. Conservative scaled-title export rejection can affect fitting narrow ASCII or non-ASCII; graphs remain editable. UI-007 resumes real interrupted chunk upload but network error guidance needs improvement.
+
+UI-007 completed: real browser resumed 8MiB-offset upload after network failure/reload and verified bytes; guidance, cancellation and server errors verified in agent and root runs; TypeScript and independent review passed.
+
+QA-005 IN_PROGRESS: an independent review requested stronger proof of ghost alignment through continued scrolling. MED-008 IN_PROGRESS: next preview/export mismatch under investigation. UI-007 is complete with independent browser test and review.
+
+UI-007 verified milestone pushed non-force to existing GitHub development/editor-reliability at ba911ae after reviewing changed paths and common credential patterns; bundle verified through ba911ae. MED-008 is investigating literal ASS punctuation changes; QA-005 stronger test in progress.
+
+QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.
+
+MED-008 completed: real preview/export text substitution fixed by safe ASS encoding, integrated c398a44. Root and independent reviewer each passed 5 actual-render tests; agent passed caption parity10 and editor media/API14. Literal punctuation and attack-shaped text checked; no universal glyph/Unicode/wrap parity claimed. UI-008 remains in progress.
+
+MED-008 and QA-005 milestone pushed non-force to GitHub development/editor-reliability at 60d892d after path and credential-pattern checks; durable bundle verified at same commit. UI-008 and MED-009 continue independently.
+
+MED-009 completed: adversarial real-render regression independently reviewed and integrated f152d51; agent and root passed one test/six subcases. UI-008 agent commit 2643ed0 awaits independent review. MED-010 in-point frame issue investigation ongoing.
+
+UI-008 completed: selected-title advisory mirrors render guard, with persistent polite live region; independent review approved. Lead and agent cross-language checks, TypeScript and isolated browser test passed; no actual screen-reader test claimed. Integrated 6eb0a01/1ba342e.
+
+UI-008 and MED-009 pushed non-force to GitHub development/editor-reliability at d242dfe after changed-path and common credential-pattern checks; durable bundle verified through d242dfe. MED-010 source-frame seek investigation continues.
+
+UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.
+
+UI-009 pushed non-force to GitHub development/editor-reliability at 0347123 after path and common credential-pattern checks; durable bundle verified through 0347123. MED-010 implementation and media regression review ongoing.
+
+QA-006 independent real Chromium measurement: delayed-audio synthetic MP4 silent .1–.4s, first tone .510s (AAC stream start ~.479s; ~21ms measurement granularity). Confirms expected preview behavior; not all browsers tested.
+
+MED-010 completed scoped fix: frame selection around source in-points and leading audio-stream delay corrected. Integrated 4bccc14/637b205; independent review, root 5 focused real-media, 14 media/API, 10 caption timing tests all passed. Synthetic VFR and delayed-audio fixtures documented. No guarantee for discontinuous/negative PTS, all codecs or long GOP decode costs.
+
+QA-007 completed: UI-010 tests real MP4 upload through first milestone; MED-011 investigates suspected video/text/caption stacking divergence, currently source-level only. Agents use separate worktrees. MED-010 pushed to development/editor-reliability at ab9f019.
+
+UI-010 completed: full actual Chromium editor workflow passed with bundled MP4 upload and matching SRT (plus exact bytes, preview, edit, reopen, export and later sample-button cases); independently reviewed and integrated e47480f. Browser log and generated sample export saved as ignored recovery evidence. No universal visual parity claim.
+
+UI-010 acceptance test pushed non-force to GitHub development/editor-reliability at 8b7e7ea after changed-path and common credential-pattern checks; durable bundle verified through 8b7e7ea. MED-011 and QA-008 continue.
+
+MED-011 completed: suspected stacking issue refuted; three actual Chromium/export comparisons with distinct upper footage passed in both agent and lead isolated runs, independently reviewed; regression integrated 57e0826. Caption-over-video, caption ordering and title-over-caption only; no universal pixel parity claim. QA-008 boundary comparison in progress.
+
+Added npm commands for focused frame-seek, title-warning and layer-order regressions (95164fd); title-warning command independently passed.
+
+MED-011 layer regression and focused test commands pushed non-force to GitHub development/editor-reliability at 934dd96 after changed-path and common credential-pattern checks; bundle verified. QA-008 boundary comparison remains active.
+
+QA-008 completed: agent and independent reviewer real browser/export test passed synthetic frames29/30, source reorder, zoom witness, title/caption box edges <=2px at320x180, observed max RGB25/255 under fixture tolerance32, and audible inserted music RMS .0182. Integrated 82a6aea; evidence is scoped, not whole-frame/sample-accurate or universal.
+
+QA-008 synthetic cut-boundary regression pushed non-force to GitHub development/editor-reliability at 686ed5e after path and common credential-pattern checks; durable bundle verified. UI-011/MED-012 continue.
+
+UI-011 completed: full isolated Chromium workflow passed closing original editor page and reopening saved project in a fresh page in the same browser context, graph equality/visible clips/playback/export. Independently reviewed, integrated 2d0b7fc; this is not a browser or worker restart test.
+
+UI-011 fresh-page recovery acceptance pushed non-force to GitHub development/editor-reliability at 3aa6ddd after path and common credential-pattern checks; durable bundle verified. MED-012 caption onset comparison active.
+
+MED-012 completed: agent and independent reviewer passed normal/trim/section caption-onset browser vs sequential export test; bounds <=8px at1280, sampled centered ASCII cue. Integrated 1cccec7/5ff7919. npm run test:editor:caption-onset requires optional OpenCV (cv2) in .venv; no universal rendering guarantee.
+
+## First local-editor milestone accepted
+
+The eleven requested interactions passed in a real browser, including real MP4/SRT upload and closing/reopening the saved project in a fresh page within the same context. Independent preview/export tests cover sampled cut, layering and caption-onset cases with stated tolerances. Full regression: 153 Python tests, 145 passed and eight optional model skips; timeline23, gestures13, viewport12, playback14, recovery8 and checkpoint8 passed; TypeScript and production build passed. This does not complete the entire phase-2 feature inventory, prove sample-accurate A/V or every codec/font, benchmark 7–15 hour footage, or provide production accounts/security. Scaled-title guard remains conservative. Phase 3 begins in small tested blocks.
+
+Scoped first-editor milestone and MED-012 pushed non-force to GitHub development/editor-reliability at ba52e10 after path/credential checks; bundle verified. BLOCK-003 frontend /tmp/cutlist-grayscale-frontend and BLOCK-004 renderer /tmp/cutlist-grayscale-render in progress.
+
+Grayscale frontend/backend reviewed and integrated f7e239d/d61eab2. Root targeted model3, actual media4 and TypeScript passed; each agent reviewed the other side. Browser/export QA e2cb134 is running separately; BLOCK-003/004 remain TESTING until it passes.
+
+BLOCK-003/BLOCK-004/QA-010 completed: Black & white block applies to video/image media only with declarative v1 empty parameters, undo/redo and serialization. Frontend and backend independently reviewed; root unit3/media4/TypeScript passed, agent and independent reviewer browser/export regression passed (synthetic blue preview RGB18/18/18 vs export17/17/17; yellow caption preserved). Separate RGBA rendering tests pass; single browser fixture is not universal parity. Integrated d61eab2/f7e239d/6e345f5. BLOCK-002 remains active for later block categories.
+
+Phase3 grayscale increment production build passed on integrated source.
+
+BLOCK-006 remains IN_PROGRESS and gated. The scoped readiness implementation and public-path acceptance scaffold are isolated; simulated decoder-stall and moving-frame coverage must pass and be reviewed, and the normal-interface test has not yet run. Drag-to-seam is being implemented in a separate worktree.
+
+BLOCK-006 simulated mid-playback stall correctly held timeline/audio but failed to resume in the isolated test; the feature remains disabled. A broad active-media buffering contract is being assessed. The public-test synthetic moving fixture was generated/decoded independently, but the normal browser/export test remains unrun. AI-002 backend handoff investigation started separately.
+
+BLOCK-006: simulated incoming stall/resume now passes in the isolated harness, but ordinary active-media/post-seam synchronization is still unimplemented and feature remains gated. AI-002: isolated media-transfer primitive has passing security/race tests; independent media ownership and public API remain incomplete.
+
+An independent rerun of the isolated transition harness failed a pause-in-transition assertion after earlier checks passed; the failure is under diagnosis and no transition release is approved.
+
+AI-002 candidate passed targeted tests but failed independent repeated-cancellation admission review; it remains isolated until fixed and reverified.
+
+AI-002 backend media import increment integrated/pushed d18242c: independent editor-owned recording transfer with owner/expiry checks, bounded admission and recoverable cleanup. Agent/lead 20 targeted tests and integrated 34 API/media tests passed; independent QA verified fixes for FIFO and double-cancel races. No discovery-to-editor UI, captions or ranked segments yet; AI-002 remains IN_PROGRESS.
+
+A real delayed-byte browser regression now confirms current editor playback can advance during a native video stall; the standalone coordinator is not wired and remains under review.
+
+Normal-editor buffering WIP passed five of six real-byte cases, with audio/resume failing its frozen-frame assertion; remains isolated. The source-only import UI is being integrated and tested separately.
+
+AI-003 completed and pushed aaa3f14: completed video analysis can import its original into an owned editor project and open it. Real sample end-to-end and final picker browser tests passed, with scoped backend/API validation. The UI explicitly says suggestions and captions are not transferred; AI-002 remains in progress.
