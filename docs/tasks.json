@@ -172,10 +172,11 @@
         "ENG-002"
       ],
       "acceptance": "Gesture UI uses the same planned command for feedback/commit; duration ghost, compatibility, trim, cancel and autoscroll work in normal browser with undo/reopen/export; TS/build and browser checks pass",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "Workspace/CSS/browser-runner implementation5e65324 integrated asfc18b59. Independent engine+Lead source review approved after cancellation, zero-motion trim, repeated planning, narrow handles and current block-hit fixes. StrictTypeScript and productionbuild passed. Agent executed model19/planner13/recovery8 and browser-runner syntax; pointer/keyboard/drop/autoscroll browser scenarios are authored but unexecuted. Normal-browser gate remains required.",
-        "Final integrated npm test123 total:115 passed and8 optional skips in32.741s; root TypeScript and productionbuild passed. No real browser connection; no gesture/playback/screenshot or live parity pass claimed."
+        "Final integrated npm test123 total:115 passed and8 optional skips in32.741s; root TypeScript and productionbuild passed. No real browser connection; no gesture/playback/screenshot or live parity pass claimed.",
+        "Full real editor browser acceptance passed on integrated app, including drag/trim/lock/cancel, long-timeline culling/focus/zoom/navigation, source and overlapping-caption boundaries across edit/undo/reopen, and export. Current isolated Next production build and TypeScript passed. Full log and sample evidence preserved under ignored editor-2026-12-01. Separate MED-006 caption sizing parity remains open."
       ]
     },
     {
@@ -243,10 +244,11 @@
         "ENG-003"
       ],
       "acceptance": "Visible/overscan timeline DOM and adaptive ruler preserve gestures/focus, zoom anchor, navigation and full project/export; TS/build and real browser scrolling/long-project tests pass",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "UI2172077 integrated4606c3b; helper74fdb221 integratedc3a63f3. Independent engine+Lead source review approved after keyboardSpace/pending-zoom cleanup fixes. Root viewport12/model19, strictTypeScript, productionbuild and browser-runner syntax passed. FullPython123 tests:115 passed/8 optional model skips in42.084s.",
-        "Actual browser scenarios for windowing, centered zoom/reveal, focus/selected/native-drag pins and full-graph invariance are authored and syntaxchecked, not executed. UI-004 remains TESTING because browser connection unavailable/local socket EPERM. No browser performance or long-media speedup claimed."
+        "Actual browser scenarios for windowing, centered zoom/reveal, focus/selected/native-drag pins and full-graph invariance are authored and syntaxchecked, not executed. UI-004 remains TESTING because browser connection unavailable/local socket EPERM. No browser performance or long-media speedup claimed.",
+        "Full real editor browser acceptance passed on integrated app, including drag/trim/lock/cancel, long-timeline culling/focus/zoom/navigation, source and overlapping-caption boundaries across edit/undo/reopen, and export. Current isolated Next production build and TypeScript passed. Full log and sample evidence preserved under ignored editor-2026-12-01. Separate MED-006 caption sizing parity remains open."
       ]
     },
     {
@@ -291,10 +293,11 @@
         "ENG-004"
       ],
       "acceptance": "Workspace uses memoized authoritative-project preview index and indexed source captions, preserves media identity/source offsets/edits/reopen; TS/build and actual ordinary-browser timing/caption checks pass",
-      "status": "TESTING",
+      "status": "COMPLETED",
       "validation": [
         "UI d54b4c12 integrated27a9fe7; memoized track/asset references and indexed source captions preserve native SyncedMedia logic/stablekeys. Root14unit/31media/TypeScript/build and syntax pass; independent engine+Lead review approved. Agent model19/planner13/viewport12/recovery8 also passed.",
-        "NormalUI sample/reused portions/actualnative paused seek/cue boundaries/edit/undo/reopen scenarios authored, syntaxchecked, not executed. Actual browser runner attempt exits1 at localhost preflight; browser unavailable/socket EPERM. UI-005 remains TESTING."
+        "NormalUI sample/reused portions/actualnative paused seek/cue boundaries/edit/undo/reopen scenarios authored, syntaxchecked, not executed. Actual browser runner attempt exits1 at localhost preflight; browser unavailable/socket EPERM. UI-005 remains TESTING.",
+        "Full real editor browser acceptance passed on integrated app, including drag/trim/lock/cancel, long-timeline culling/focus/zoom/navigation, source and overlapping-caption boundaries across edit/undo/reopen, and export. Current isolated Next production build and TypeScript passed. Full log and sample evidence preserved under ignored editor-2026-12-01. Separate MED-006 caption sizing parity remains open."
       ]
     },
     {
@@ -469,7 +472,7 @@
         "MED-001"
       ],
       "acceptance": "Diagnose observed browser test failures and run genuine browser acceptance to completion when available",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
         "Actual local browser tests reached app via authorized localhost. Existing discovery runner failed on 10 quality-benchmark summary matches; editor runner reached line 218 then failed because route announcer is also role alert. Investigation and precise locator correction underway.",
         "Native browser run exposed genuine duplicate React keys across transcript, benchmark and batch panels, causing repeated DOM. Specialist is fixing/testing. Separate timeline autoscroll Escape assertion failed; UI agent investigating whether browser-native or app scrolling.",
@@ -478,7 +481,8 @@
         "Editor browser rerun passed clipboard, autoscroll, canvas and recovery then found existing Playwright browser.newPage owned-context issue in second-tab test. Explicit browser.newContext fix 90820b7 integrated 404ff62; full rerun active.",
         "Discovery React keys/mobile wrap fix c2d8858 integrated e42b18f after lead review. Specialist full browser workflow passed on isolated frontend/worker with fresh data: sample, replay, media/captions/audio, edited clip, batch, benchmark, reopen, invalid media and mobile light/dark 390/320. Lead inspected mobile screenshot and FFmpeg skill contact sheet/probe of 17.4s H.264/AAC 302x540 export; no preview/export pixel parity claim. Editor suite still running.",
         "FFmpeg skill inspected browser editor export: 8s, 1280x720, 30fps, 240 frames, H.264/AAC stereo. Lead and specialist reviewed screenshot/contact sheet. Content and approximate placement match; possible caption size/wrapping difference is being checked at matching frame; no parity claim.",
-        "Editor browser run reached final error assertion after all scenarios and reported target.closest is not a function from Escape dispatched on window. Guard dbde8d1 independently inspected, integrated 1b7f8e3; full rerun pending. Genuine matching-frame caption layout mismatch MED-006 remains open."
+        "Editor browser run reached final error assertion after all scenarios and reported target.closest is not a function from Escape dispatched on window. Guard dbde8d1 independently inspected, integrated 1b7f8e3; full rerun pending. Genuine matching-frame caption layout mismatch MED-006 remains open.",
+        "Both complete real browser suites passed after fixing duplicate keys, mobile header, brittle selectors, explicit context and non-element event guard. Editor sample MP4 8s/30fps H.264/AAC; final success log persisted. Separate MED-006 visual sizing discrepancy remains open."
       ]
     },
     {
@@ -690,7 +694,7 @@
       ],
       "worktree": "/tmp/cutlist-editor-copy-ui",
       "branch": "agent/editor-copy-ui",
-      "active": true,
+      "active": false,
       "files": [
         "app/editor/editor-workspace.tsx",
         "tests/editor-browser.mjs"

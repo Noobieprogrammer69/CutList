@@ -26,3 +26,5 @@ QA-004: real browser runners now reach the app with authorized localhost access.
 Active browser regressions: timeline Escape autoscroll assertion fails (896 to1040 after cancellation); duplicate React keys cause repeated discovery panels. Stale selection after undo fixed in source and independently reviewed; browser rerun pending.
 
 MED-006 confirmed: editor caption preview/export size and wrapping differ at matching frame0 (preview glyph ~41px vs export ~26px normalized). Fix and real same-frame validation in progress; do not claim visual parity.
+
+Update: ordinary browser access succeeded with authorized localhost execution; both browser suites passed. Prior test setup/selector and React duplicate-key issues are fixed. Confirmed MED-006 visual caption size/wrap mismatch still blocks parity.

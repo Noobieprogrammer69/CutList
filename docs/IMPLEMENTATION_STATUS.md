@@ -159,3 +159,5 @@ Full Python suite passed 135 total, 127 passed/8 optional skips (64.060s). Brows
 ENG-005 clipboard functionality completed and exercised in real browser; DEV-002 configurations/instructions completed (no live custom-role selector). General editor suite reruns after Window event target guard; MED-006 matching-frame caption size mismatch remains in progress. Phase2 remains incomplete.
 
 Verified clipboard, discovery and caption-integrity milestone pushed to existing GitHub development/editor-reliability at2384971 after path/credential checks; no force push. MED-006 and general editor browser acceptance remain open.
+
+UI-003/004/005 and QA-004 COMPLETED: full editor/discovery browser suites passed and current isolated production build passed. Full first editor milestone remains open due to confirmed MED-006 preview/export caption size/wrap mismatch.

@@ -119,3 +119,5 @@ Specialists handed off discovery fix c2d8858; lead reviewed/integrated e42b18f. 
 Specialists reassigned MED-006: isolate and fix same-frame caption preview/export size mismatch in renderer and new focused tests; own no workspace UI or shared docs.
 
 MED-006 specialist worktree /tmp/cutlist-caption-size, branch development/caption-size-investigation; owns worker/editor_render.py and worker/tests/test_editor_caption_size.py. Fresh matching-frame reproduction confirms preview 40 project-pixel CSS and export ASS fontsize40 nevertheless render differently; investigating metrics/wrapping.
+
+editor_ui handed off; full normal-browser editor acceptance passed and log saved. Lead verified isolated production build. Specialist continues MED-006.
