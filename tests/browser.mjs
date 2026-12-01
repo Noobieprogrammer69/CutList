@@ -18,6 +18,9 @@ const browser = await chromium.launch({ executablePath: executable, headless: tr
 const page = await browser.newPage({ viewport: { width: 1360, height: 1100 } });
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
+page.on("console", message => {
+  if (message.type() === "error" && /Encountered two children with the same key/.test(message.text())) errors.push(message.text());
+});
 mkdirSync("test-results", { recursive: true });
 
 async function analyze() {
@@ -73,6 +76,9 @@ try {
   const markers = page.getByRole("checkbox", { name: /Include illustrative sample replay markers/ });
   assert.equal(await markers.isChecked(), false);
   const sample = await analyze();
+  assert.equal(await page.locator(".quality-benchmark").count(), 1);
+  assert.equal(await page.locator(".transcript-workbench").count(), 1);
+  assert.equal(await page.locator(".batch-export").count(), 1);
   assert.ok(sample.clips.length >= 2);
   assert.deepEqual(sample.replays, []);
   assert.ok(sample.clips.some(c => c.transcript_used));
@@ -128,11 +134,14 @@ try {
   const editedDownloading = page.waitForEvent("download", { timeout: 180000 });
   await firstCard.getByRole("button", { name: "Download clip", exact: true }).click();
   await (await editedDownloading).saveAs("test-results/vertical-captioned-clip.mp4");
+  assert.equal(await page.locator(".quality-benchmark").count(), 1, "Editing and feedback must not duplicate panels");
+  assert.equal(await page.locator(".transcript-workbench").count(), 1);
+  assert.equal(await page.locator(".batch-export").count(), 1);
   await page.locator(".quality-benchmark > summary").click();
   await page.getByLabel("Label start seconds", { exact: true }).fill("4");
   await page.getByLabel("Label end seconds", { exact: true }).fill("9");
   await page.getByRole("button", { name: "Add reference label", exact: true }).click();
-  await page.locator(".reference-label").first().waitFor();
+  await page.locator(".quality-benchmark .reference-label").first().waitFor();
   const benchmarkDownloading = page.waitForEvent("download");
   await page.getByRole("link", { name: "Download benchmark JSON", exact: true }).click();
   await (await benchmarkDownloading).saveAs("test-results/real-footage-benchmark.json");
@@ -172,6 +181,8 @@ try {
   await page.getByRole("button", { name: /Studio notes · sample recording/ }).first().click();
   await page.locator(".analysis-summary").waitFor();
   assert.ok(await page.locator('.clip-feedback button[aria-pressed="true"]').count() > 0);
+  // The page reload resets optional model review; keep this baseline test model-independent.
+  await page.getByRole("checkbox", { name: /Propose clips, then run a final editorial check/ }).uncheck();
 
   await page.getByRole("button", { name: "Load sample", exact: true }).click();
   await page.locator(".replay-settings summary").click();
@@ -232,6 +243,10 @@ try {
   await page.getByRole("button", { name: "Dark", exact: true }).click();
   await page.screenshot({ path: "test-results/mobile-dark.png", fullPage: true });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "Dark mobile layout overflows horizontally");
+  await page.setViewportSize({ width: 320, height: 844 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "Narrow mobile layout overflows horizontally");
+  await page.getByRole("button", { name: "Light", exact: true }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "Light narrow mobile layout overflows horizontally");
   assert.deepEqual(errors, []);
   if (process.env.CUTLIST_BROWSER_ASR === "1") {
     await page.getByRole("checkbox", { name: /Transcribe English speech when captions are missing/ }).check();

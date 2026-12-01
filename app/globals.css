@@ -251,7 +251,8 @@ footer > span:last-child { font: 12px monospace; letter-spacing: .5px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 9px; margin-top: 24px; }
   .brand-mark svg { width: 20px; }
   main { margin-left: 55px; padding: 0 22px; }
-  .topbar { min-height: 80px; gap: 12px; }
+  .topbar { min-height: 80px; gap: 12px; flex-wrap: wrap; padding: 12px 0; }
+  .topbar-meta { min-width: 0; flex-wrap: wrap; gap: 8px 12px; }
   .wordmark { font-size: 30px; }
   .topbar-meta > .local-tag { display: none; }
   .theme-toggle button { font-size: 12px; padding: 7px; gap: 4px; }
