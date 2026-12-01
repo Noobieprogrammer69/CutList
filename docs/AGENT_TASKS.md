@@ -113,3 +113,5 @@ ENG-005: editor_ui handed off 888b384 and is inactive; clipboard_review independ
 clipboard_review now owns MED-005 isolated API reproduction/fix/tests; no shared docs.
 
 MED-005: clipboard_review delivered aa34cbe in /tmp/cutlist-caption-integrity; lead reviewed and integrated cb355eb. Agent inactive.
+
+Specialists handed off discovery fix c2d8858; lead reviewed/integrated e42b18f. Independent caption API review passed. Agent inactive.

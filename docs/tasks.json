@@ -472,7 +472,8 @@
         "Native browser run exposed genuine duplicate React keys across transcript, benchmark and batch panels, causing repeated DOM. Specialist is fixing/testing. Separate timeline autoscroll Escape assertion failed; UI agent investigating whether browser-native or app scrolling.",
         "Autoscroll diagnostic showed scrollLeft 672 to800 after Escape/mouseup with no additional JS writes (17 before and after), consistent with Chromium native drag scroll. Test followup 1f5854a independently reviewed and integrated d279875 counts app writes, ghost removal and unchanged graph; full browser rerun ongoing.",
         "Discovery key fix allowed workflow to proceed through benchmark export, batch ZIP, media/captions/audio, replay, save/reopen and invalid-media checks; mobile overflow assertion failed and specialist investigating. Full suite not passed.",
-        "Editor browser rerun passed clipboard, autoscroll, canvas and recovery then found existing Playwright browser.newPage owned-context issue in second-tab test. Explicit browser.newContext fix 90820b7 integrated 404ff62; full rerun active."
+        "Editor browser rerun passed clipboard, autoscroll, canvas and recovery then found existing Playwright browser.newPage owned-context issue in second-tab test. Explicit browser.newContext fix 90820b7 integrated 404ff62; full rerun active.",
+        "Discovery React keys/mobile wrap fix c2d8858 integrated e42b18f after lead review. Specialist full browser workflow passed on isolated frontend/worker with fresh data: sample, replay, media/captions/audio, edited clip, batch, benchmark, reopen, invalid media and mobile light/dark 390/320. Lead inspected mobile screenshot and FFmpeg skill contact sheet/probe of 17.4s H.264/AAC 302x540 export; no preview/export pixel parity claim. Editor suite still running."
       ]
     },
     {
@@ -487,7 +488,8 @@
       "status": "COMPLETED",
       "validation": [
         "Reviewer identified that all-out-of-range SRT may filter to no cues after initial parsing, potentially invalidating existing caption-pop blocks. Reproduction and focused fix assigned; no result claimed.",
-        "Reproduced 200/data loss with real API before fix. Agent aa34cbe integrated cb355eb after lead independent review; root focused API regression 2/2 passed, agent existing API7/7 passed. 422 rejects no frame-valid cues before database mutation; mixed cues retain valid entries and saved revision/captions survive rejected upload. FFmpeg skill probe sample 115.15s."
+        "Reproduced 200/data loss with real API before fix. Agent aa34cbe integrated cb355eb after lead independent review; root focused API regression 2/2 passed, agent existing API7/7 passed. 422 rejects no frame-valid cues before database mutation; mixed cues retain valid entries and saved revision/captions survive rejected upload. FFmpeg skill probe sample 115.15s.",
+        "Independent specialist review approved asset deserialization/locking/transaction path, 2 focused API tests passed independently. Evidence limited to public project state and code review; no internal DB assertion."
       ]
     }
   ],
@@ -682,7 +684,7 @@
       ],
       "worktree": "/tmp/cutlist-specialists",
       "branch": "development/specialist-configs",
-      "active": true,
+      "active": false,
       "files": []
     },
     {
