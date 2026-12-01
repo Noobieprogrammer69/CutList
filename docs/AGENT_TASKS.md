@@ -161,3 +161,9 @@ UI-010 completed: full actual Chromium editor workflow passed with bundled MP4 u
 QA-008 assigned editor_ui for targeted first-milestone preview/export evidence assessment; MED-011 separately builds overlap regression.
 
 MED-011 completed: suspected stacking issue refuted; three actual Chromium/export comparisons with distinct upper footage passed in both agent and lead isolated runs, independently reviewed; regression integrated 57e0826. Caption-over-video, caption ordering and title-over-caption only; no universal pixel parity claim. QA-008 boundary comparison in progress.
+
+QA-008 WIP 8035a36 is in verified bundle under agent/milestone-frame-parity; test not yet passing and must not be integrated as verified. Actual cut-boundary/media measurements and final rerun pending.
+
+QA-008 completed: agent and independent reviewer real browser/export test passed synthetic frames29/30, source reorder, zoom witness, title/caption box edges <=2px at320x180, observed max RGB25/255 under fixture tolerance32, and audible inserted music RMS .0182. Integrated 82a6aea; evidence is scoped, not whole-frame/sample-accurate or universal.
+
+Strict milestone review found narrow evidence gaps: UI-011 verifies close/fresh-page project reopening; MED-012 compares actual caption animation onset. QA-008 passed scoped cut-boundary browser/export tests; no universal parity claim.

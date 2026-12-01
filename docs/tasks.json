@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "QA-008",
+  "currentTask": "UI-011",
   "tasks": [
     {
       "id": "REC-001",
@@ -741,10 +741,41 @@
         "UI-010"
       ],
       "acceptance": "Inspect actual corresponding preview/export artifacts for source order, zoom and title placement, or document specific missing evidence and narrow next test",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
         "Independent read-only review assigned; no results claimed.",
-        "Qualitative preview/export frame0 shows similar zoomed sample, moved title and caption; export 4s changes to unzoomed sample. Sample is visually static so cut/source order unproven; agent assigned synthetic distinguishable-source browser/export boundary regression."
+        "Qualitative preview/export frame0 shows similar zoomed sample, moved title and caption; export 4s changes to unzoomed sample. Sample is visually static so cut/source order unproven; agent assigned synthetic distinguishable-source browser/export boundary regression.",
+        "Unverified WIP test 8035a36 committed in /tmp/cutlist-milestone-frame-parity and preserved in verified bundle. Diagnostic color max difference25/255; final 32 threshold and <=2px text geometry require successful rerun. Review requested stronger decoded-frame readiness and real music contribution; no final pass yet.",
+        "Agent and independent reviewer isolated browser/export runs passed 8035a36, integrated 82a6aea. Distinct synthetic sources at frame29/30, zoom color witness, title/caption boxes <=2px at 320x180, RGB <=32/255 (observed max25), actual music clip and non-silent export RMS .0182. Scope is sampled fixture, not exact glyphs, whole-frame color or sample-accurate A/V; decoded readiness uses seek/currentTime+paint waits."
+      ]
+    },
+    {
+      "id": "UI-011",
+      "phase": 2,
+      "title": "Verify project reopening in a fresh editor page",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-010"
+      ],
+      "acceptance": "Full real editor browser flow closes original page, reopens saved project from new page in same context, verifies graph and exports; independent review",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Assigned isolated browser test; no result claimed."
+      ]
+    },
+    {
+      "id": "MED-012",
+      "phase": 2,
+      "title": "Compare caption animation onset in browser and export",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-011",
+        "QA-008"
+      ],
+      "acceptance": "Real same-frame browser/export comparisons around caption animation onset with documented tolerances and trim/section behavior; fix or document confirmed issue",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Assigned isolated investigation; no result claimed."
       ]
     }
   ],
@@ -920,23 +951,23 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "QA-008"
+        "UI-011"
       ],
-      "worktree": "/tmp/cutlist-milestone-frame-parity",
-      "branch": "agent/milestone-frame-parity",
+      "worktree": "/tmp/cutlist-editor-close-reopen",
+      "branch": "agent/editor-close-reopen",
       "active": true,
       "files": [
-        "tests/editor-milestone-parity-browser.mjs"
+        "tests/editor-browser.mjs"
       ]
     },
     {
       "id": "specialists",
       "taskIds": [
-        "MED-011"
+        "MED-012"
       ],
-      "worktree": "/tmp/cutlist-layer-order",
-      "branch": "development/layer-order-investigation",
-      "active": false,
+      "worktree": "/tmp/cutlist-caption-onset",
+      "branch": "development/caption-onset-investigation",
+      "active": true,
       "files": []
     },
     {
