@@ -12,7 +12,7 @@ catch { console.error(`Cannot reach ${base}/editor. Start npm run dev in another
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
 const browser = await chromium.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const context = await browser.newContext({ viewport: { width: 1600, height: 1100 } });
-const page = await context.newPage();
+let page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 mkdirSync("test-results", { recursive: true });
@@ -424,6 +424,13 @@ try {
   await page.getByRole("button", { name: "Dark", exact: true }).click();
   await page.screenshot({ path: "test-results/editor-dark.png", fullPage: true });
   await page.reload(); await saved(); assert.deepEqual(await graph(), beforeReload);
+  // A fresh page in the same browser context must recover the durable project,
+  // not rely on React state from a reload of the original editor page.
+  const closedPage = page;
+  await closedPage.close(); assert.equal(closedPage.isClosed(), true);
+  page = await context.newPage(); page.on("pageerror", error => errors.push(error.message));
+  await page.goto(`${base}/editor?project=${encodeURIComponent(beforeReload.id)}`);
+  await saved(); assert.deepEqual(await graph(), beforeReload, "a newly opened editor page restores the saved project graph");
   assert.equal(await clips().count(), 4);
   const sourcePreview = await page.locator(".edit-source video").elementHandle();
   assert.ok(sourcePreview);
