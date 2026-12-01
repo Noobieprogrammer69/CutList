@@ -301,9 +301,16 @@ try {
     });
   });
   await hoverDrag(page.locator(".edit-range-drag"), overlayLane, scrollBox.x + scrollBox.width - laneBox.x - 5);
-  await ghost.waitFor(); const beforeScrollGhost = await ghost.evaluate(node => parseFloat(node.style.left));
-  await page.waitForFunction(() => document.querySelector(".edit-timeline-scroll").scrollLeft > 80);
-  assert.ok(await ghost.evaluate(node => parseFloat(node.style.left)) > beforeScrollGhost, "autoscroll keeps the drop frame attached to its stationary cursor");
+  await ghost.waitFor();
+  // Scroll may already exceed 80px before the ghost appears, and React can
+  // commit the refreshed preview after the scroll event. Wait for the actual
+  // visual relationship: the asset's start follows the stationary pointer.
+  // Snapping can move it by up to 8px, plus a few pixels of frame rounding.
+  await page.waitForFunction(pointerX => {
+    const scroller = document.querySelector(".edit-timeline-scroll");
+    const preview = document.querySelector('[data-testid="timeline-drop-ghost"]');
+    return scroller && preview && scroller.scrollLeft > 80 && Math.abs(preview.getBoundingClientRect().left - pointerX) <= 12;
+  }, scrollBox.x + scrollBox.width - 5, { polling: 50 });
   await page.keyboard.press("Escape"); await page.mouse.up();
   assert.equal(await ghost.count(), 0);
   const stoppedWrites = await page.evaluate(() => window.__timelineAutoScrollWrites);
