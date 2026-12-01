@@ -348,10 +348,36 @@ def run(command, progress=None, duration=0, check=lambda: None, cwd=None, lease=
             watcher.join(timeout=1)
 
 
+def validate_scaled_title_exports(project):
+    """Reject scaled titles whose browser wrapping cannot be preserved by ASS.
+
+    CSS wraps within 85% of the canvas, then scales the laid-out element. ASS
+    wraps after scaling. For printable ASCII in bundled Noto Sans Bold, each
+    glyph advances less than one em; 1.05 em per character is a conservative
+    bound including shaping/rounding headroom. Thus passing lines cannot wrap
+    in either layout. Other scripts need font shaping before they can be
+    bounded safely. This check is export-only: project edits remain savable.
+    """
+    for track in project["tracks"]:
+        if track["hidden"] or track["kind"] != "text":
+            continue
+        for clip in track["clips"]:
+            scale = clip["transform"]["scale"]
+            if math.isclose(scale, 1, rel_tol=0, abs_tol=1e-9):
+                continue
+            text = clip["text"]
+            if any(char != "\n" and not " " <= char <= "~" for char in text):
+                raise ValueError("This scaled title may wrap differently in the exported video. Set its scale to 100% or use printable ASCII text, then export again.")
+            bound = max(map(len, text.split("\n")), default=0) * clip.get("textSize", 40) * max(1, scale) * 1.05
+            if bound > project["width"] * .85:
+                raise ValueError("This scaled title may wrap differently in the exported video. Set its scale to 100%, shorten the title, or reduce its text size, then export again.")
+
+
 def render(project, assets, output, progress=lambda value, message: None, check=lambda: None):
     """Render originals in bounded active-clip intervals, then losslessly join."""
     check()
     validate(project, assets)
+    validate_scaled_title_exports(project)
     visible = [(t, c) for t in project["tracks"] if not t["hidden"] for c in t["clips"]]
     if not visible:
         raise ValueError("Add visible footage, audio, or text to the timeline before exporting.")
