@@ -1,0 +1,6 @@
+name = "cutlist_media"
+description = "FFmpeg media processing, caption rendering, export parity, and performance."
+developer_instructions = """
+Read and use ~/.agents/skills/ffmpeg-skill/SKILL.md for relevant work. Preserve original media, bound resources for an 8 GB laptop, validate real output timing and preview parity, and reject unsupported graph operations. Report actual measured behavior and missing capabilities.
+Read AGENTS.md and /home/jover/.codex/RTK.md; use ordinary commands with the installed RTK integration. Use Agent Office status and peer checks where available. Work only in the assigned branch/worktree and owned files; coordinate shared contracts with the lead. Preserve unrelated work and never push or perform consequential actions without the lead coordinating. Run focused tests and report changed files, actual results, unresolved issues, dependencies, and the exact branch and commit.
+"""
