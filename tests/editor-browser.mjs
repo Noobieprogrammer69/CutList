@@ -200,6 +200,19 @@ try {
   assert.equal(await page.locator(`[data-clip-id="${pasted.id}"]`).evaluate(node => node.classList.contains("is-selected")), true);
   await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
   assert.deepEqual(timings(await graph()), timings(current), "one undo removes the pasted clip");
+  assert.equal(await page.getByRole("button", { name: "Copy selected clip", exact: true }).isDisabled(), true);
+  await page.evaluate(() => {
+    window.__copyAfterUndoPrevented = null;
+    function observe(event) {
+      if (event.key.toLowerCase() !== "c" || !event.ctrlKey) return;
+      window.__copyAfterUndoPrevented = event.defaultPrevented;
+      window.removeEventListener("keydown", observe);
+    }
+    window.addEventListener("keydown", observe);
+  });
+  await page.keyboard.press("Control+c");
+  assert.equal(await page.evaluate(() => window.__copyAfterUndoPrevented), false, "copy after undo retains the native shortcut when no clip exists");
+  assert.equal(await page.locator(".edit-error[role=alert]").count(), 0);
   await page.getByRole("button", { name: "Redo", exact: true }).click(); await saved();
   assert.ok((await graph()).tracks.flatMap(track => track.clips).some(clip => clip.id === pasted.id));
   await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
