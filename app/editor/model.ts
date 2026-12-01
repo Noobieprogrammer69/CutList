@@ -374,6 +374,7 @@ export function validateProject(value: unknown): asserts value is Project {
     for (const transition of track.transitions) {
       if (!transition || typeof transition !== "object" || Array.isArray(transition)) fail("Invalid dissolve.");
       fields(transition, ["id", "kind", "version", "fromClipId", "toClipId", "durationFrames"], "transition");
+      if (typeof transition.id !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(transition.id)) fail("Invalid transition identifier.");
       unique(transition.id, "transition");
       if (transition.kind !== "cross-dissolve" || transition.version !== 1) fail("Unsupported transition type or version.");
       identifier(transition.fromClipId, "outgoing clip"); identifier(transition.toClipId, "incoming clip");

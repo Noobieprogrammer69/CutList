@@ -45,7 +45,7 @@ test('valid handles include one frame and still images hold without preroll', ()
 
 test('invalid references, lengths, settings and duplicate seams are rejected', () => {
   const p = fixture(); const before = serializeProject(p);
-  for (const patch of [{fromClipId:'missing'}, {toClipId:'missing'}, {fromClipId:'second',toClipId:'first'}, {durationFrames:0}, {durationFrames:301}, {durationFrames:1.5}, {durationFrames:21}, {durationFrames:Infinity}, {id:'first'}, {id:'a'}]) {
+  for (const patch of [{fromClipId:'missing'}, {toClipId:'missing'}, {fromClipId:'second',toClipId:'first'}, {durationFrames:0}, {durationFrames:301}, {durationFrames:1.5}, {durationFrames:true}, {durationFrames:21}, {durationFrames:Infinity}, {id:'first'}, {id:'a'}, {id:'😀'}, {id:'x'.repeat(101)}, {id:'has space'}]) {
     assert.throws(() => applyCommand(p, command(p, patch))); assert.equal(serializeProject(p), before);
   }
   const withTransition = applyCommand(p, command(p));

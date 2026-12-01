@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import ThemeToggle from "../theme-toggle";
 import { uploadMedia } from "../upload";
-import { applyCommand, commit, copyClip, createHistory, createProject, MAX_PROJECT_FRAMES, newId, projectDuration, redo, undo, validateProject, type Asset, type Clip, type Clipboard, type Command, type History, type Project, type Track } from "./model";
+import { applyCommand, commit, copyClip, createHistory, createProject, MAX_PROJECT_FRAMES, newId, projectDuration, redo, undo, type Asset, type Clip, type Clipboard, type Command, type History, type Project, type Track } from "./model";
 import { BLOCK_REGISTRY, getBlock } from "./blocks";
 import { reloadSavedProject, WorkspaceOperationGate } from "./recovery";
 import ImportRecovery from "./import-recovery";
@@ -12,6 +12,7 @@ import { getTrackClipIndex, revealFrameScrollLeft, rulerTicks, timelineViewport,
 import { captionAtFrame, createPreviewIndex, previewItemsAt } from "./playback";
 import { titleExportWarning } from "./title-export-warning";
 import { visualFadeOpacity } from "./visual-fade";
+import { assertPreviewableProject } from "./preview-support";
 
 const MIME = "application/x-cutlist-edit";
 const DRAFT = "cutlist.editor.draft.";
@@ -89,7 +90,7 @@ export default function EditorWorkspace() {
   const playbackError = useCallback((message: string) => { setError(message); setPlaying(false); }, []);
   const markDirty = useCallback(() => { dirtyRef.current = true; setDirty(true); setSaved("Unsaved changes"); }, []);
   const command = useCallback((operation: Command) => {
-    try { if (!initialized.current || recoveryPending.current || switchingProject.current) { setError("Resolve the recovery draft or finish opening the project before editing."); return false; } timelineCancel.current(); setError(""); const next = commit(historyRef.current, operation); if (next === historyRef.current) return false; historyRef.current = next; setHistory(next); markDirty(); return true; }
+    try { if (!initialized.current || recoveryPending.current || switchingProject.current) { setError("Resolve the recovery draft or finish opening the project before editing."); return false; } timelineCancel.current(); setError(""); const next = commit(historyRef.current, operation); if (next === historyRef.current) return false; assertPreviewableProject(next.present); historyRef.current = next; setHistory(next); markDirty(); return true; }
     catch (reason) { setError(reason instanceof Error ? reason.message : "The edit could not be applied."); return false; }
   }, [markDirty]);
   const copySelection = useCallback(() => {
@@ -166,7 +167,7 @@ export default function EditorWorkspace() {
   const save = useCallback((manual = false) => workspaceOperation.current.run(() => saveWhileOwned(manual)), [saveWhileOwned]);
 
   async function openProject(value: Project, replaceDirty = false) {
-    validateProject(value);
+    assertPreviewableProject(value);
     if (dirtyRef.current && !replaceDirty) throw new Error("Save or download your current draft before opening another project.");
     sourcePlayer.current?.pause();
     setPlaying(false); setFrame(0); setSelection(""); setClipboard(current => current?.projectId === value.id ? current : null); setFocusedClip(""); setGestureClip(""); pendingZoomScroll.current = null; if (timelineScroll.current) timelineScroll.current.scrollLeft = 0; recoveryPending.current = false; setRecovery(null); setRender(null); setError("");
@@ -255,7 +256,7 @@ export default function EditorWorkspace() {
   }
   function acceptServer(value: Project) {
     if (value.id !== historyRef.current.present.id) throw new Error("The media response belongs to another project. Your current draft is unchanged.");
-    validateProject(value);
+    assertPreviewableProject(value);
     revision.current = value.revision;
     if (dirtyRef.current && historyRef.current.present.id === value.id) {
       const merged = { ...historyRef.current.present, assets: value.assets, revision: value.revision };
@@ -300,7 +301,7 @@ export default function EditorWorkspace() {
     } catch (reason) { setError(`${reason instanceof Error ? reason.message : "Reload failed"}. Your unsaved draft is still open. Retry when the connection is available.`); }
     finally { release(); switchingProject.current = false; setSwitching(false); }
   }
-  function recoverDraft() { if (!recovery) return; try { validateProject(recovery.project); } catch { setError("The recovery draft is invalid. Download it for inspection; the saved project is unchanged."); return; } if (recovery.baseRevision !== revision.current) { setError("The server has a newer project revision. Download this recovered draft before reloading; it has not overwritten your saved project."); return; } const next = createHistory(recovery.project); historyRef.current = next; setHistory(next); recoveryPending.current = false; setRecovery(null); markDirty(); }
+  function recoverDraft() { if (!recovery) return; try { assertPreviewableProject(recovery.project); } catch (reason) { setError(`${reason instanceof Error ? reason.message : "The recovery draft is invalid."} Download the draft for inspection; the saved project is unchanged.`); return; } if (recovery.baseRevision !== revision.current) { setError("The server has a newer project revision. Download this recovered draft before reloading; it has not overwritten your saved project."); return; } const next = createHistory(recovery.project); historyRef.current = next; setHistory(next); recoveryPending.current = false; setRecovery(null); markDirty(); }
   function beginDrag(event: DragEvent, payload: Payload) {
     if (!initialized.current || recoveryPending.current || switchingProject.current || trimCancel.current) { event.preventDefault(); return; }
     cancelTimelineGesture(); nativeDragCancelled.current = false;
