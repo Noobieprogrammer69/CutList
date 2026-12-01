@@ -28,3 +28,5 @@ Active browser regressions: timeline Escape autoscroll assertion fails (896 to10
 MED-006 confirmed: editor caption preview/export size and wrapping differ at matching frame0 (preview glyph ~41px vs export ~26px normalized). Fix and real same-frame validation in progress; do not claim visual parity.
 
 Update: ordinary browser access succeeded with authorized localhost execution; both browser suites passed. Prior test setup/selector and React duplicate-key issues are fixed. Confirmed MED-006 visual caption size/wrap mismatch still blocks parity.
+
+Update MED-006: known sample caption-size/wrap mismatch corrected and verified at matching frame for bundled Noto font. General parity for off-center/scaled titles, fallback Unicode fonts, escaping, shadows/line spacing and long tokens remains unverified.

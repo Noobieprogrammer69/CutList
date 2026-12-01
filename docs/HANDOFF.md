@@ -93,3 +93,9 @@ ENG-005 COMPLETED for scoped copy/paste acceptance: real browser cases for butto
 Verified substantial milestone pushed without force to existing GitHub origin branch development/editor-reliability at 2384971. Inspected 27 changed paths and diff: no media/database files or common credential patterns; remote main remained cc3097a before push. Continue MED-006 parity work and editor browser rerun; phase2 not complete.
 
 Full ordinary editor browser acceptance now PASSED exit0, including clip operations, canvas, export, recovery/conflict, isolation, caption boundaries and long timeline. UI-003/004/005 and QA-004 scoped criteria completed; isolated current production build passed. Evidence saved under ignored editor-2026-12-01. MED-006 same-frame caption size/wrap mismatch remains active; UI-001/REV-001 and complete milestone remain blocked on export parity and outstanding recovery review.
+
+Passing editor browser acceptance and scoped status updates pushed as fast-forward to GitHub development/editor-reliability at6017f11. MED-006 visual parity remains active; do not mark first full milestone complete.
+
+UI-006 IN_PROGRESS: editor_ui investigating genuine interrupted media import recovery via normal browser UI in isolated project; no result claimed. MED-006 specialist implementation/tests remain in progress; exact general caption/text parity is not assumed.
+
+MED-006 scoped font-size/wrapping fix integrated 8ab7e2e, independent UI+lead review approved. Real-render and TTF metric tests2/2 pass (OpenCV/Pillow present), existing caption timing/overlap tests10/10 pass; agent API/media14/14 passed. Matching-frame preview/fixed export screenshots in ignored editor-2026-12-01 show improved sample size and wrapping. Do not claim universal parity: off-center/scaled titles, unusual Unicode/fallback fonts, escaping, shadow/line spacing and long-token behavior remain unverified. UI-006 interrupted-import browser investigation continues.

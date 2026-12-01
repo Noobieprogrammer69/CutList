@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "MED-006",
+  "currentTask": "UI-006",
   "tasks": [
     {
       "id": "REC-001",
@@ -511,9 +511,24 @@
         "ENG-004"
       ],
       "acceptance": "Same-frame caption size and wrapping agree within documented rendering tolerance across supported sample cases; preserve cue priority/timing and validate with real browser/FFmpeg output plus independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent same-frame comparison: editor-light.png transport frame0 vs FFmpeg skill extracted export frame0 from the same saved graph. Preview caption glyph band about41px high normalized to1280x720, export about26px; first line wraps after had in preview vs just in export. Real mismatch; investigation assigned, no fix claimed.",
+        "Agent 768298f integrated 8ab7e2e after independent UI+lead review. Bundled Noto Sans Bold Win metrics 1519/1000 correct libass font scale and greedy wrapping. Root real-render size/width/2-line and font-metric tests 2/2 pass (optional dependencies present); root existing caption timing/overlap suite10/10 pass; agent editor API/media14/14 pass. Same-frame screenshots show improved sample. Limitations: off-center/scaled titles, unusual Unicode/fallback fonts, escaping, line spacing/shadow and very long tokens not generally proven."
+      ]
+    },
+    {
+      "id": "UI-006",
+      "phase": 2,
+      "title": "Exercise interrupted media import recovery through normal browser UI",
+      "owner": "editor_ui",
+      "dependencies": [
+        "MED-002"
+      ],
+      "acceptance": "Actual interrupted import appears in recovery UI, download/discard work and user can reimport original; isolated test data and independent review",
       "status": "IN_PROGRESS",
       "validation": [
-        "Independent same-frame comparison: editor-light.png transport frame0 vs FFmpeg skill extracted export frame0 from the same saved graph. Preview caption glyph band about41px high normalized to1280x720, export about26px; first line wraps after had in preview vs just in export. Real mismatch; investigation assigned, no fix claimed."
+        "Assigned focused browser investigation; no results yet."
       ]
     }
   ],
@@ -689,15 +704,13 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "ENG-005",
-        "QA-004"
+        "UI-006"
       ],
       "worktree": "/tmp/cutlist-editor-copy-ui",
       "branch": "agent/editor-copy-ui",
-      "active": false,
+      "active": true,
       "files": [
-        "app/editor/editor-workspace.tsx",
-        "tests/editor-browser.mjs"
+        "tests/editor-import-recovery-browser.mjs"
       ]
     },
     {
@@ -707,7 +720,7 @@
       ],
       "worktree": "/tmp/cutlist-caption-size",
       "branch": "development/caption-size-investigation",
-      "active": true,
+      "active": false,
       "files": [
         "worker/editor_render.py",
         "worker/tests/test_editor_caption_size.py"
