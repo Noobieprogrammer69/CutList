@@ -107,3 +107,5 @@ RTK-001 COMPLETED: both real native read-only auditors handed off/inactive with 
 - editor_ui: ENG-005 workspace and browser-test integration in separate worktree; active.
 - specialists: DEV-002 nine configurations reviewed/integrated eeebde3; now QA-004 discovery browser investigation, separate worktree; active.
 - Lead: shared instructions, integration, checkpoints, real local browser testing, independent review. Ownership is disjoint.
+
+ENG-005: editor_ui handed off 888b384 and is inactive; clipboard_review independently reviewing integrated changes with no owned files. Discovery investigation remains assigned to specialists.

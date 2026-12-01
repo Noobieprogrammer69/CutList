@@ -448,9 +448,10 @@
         "ENG-001"
       ],
       "acceptance": "Validated undoable project-bound clip copying/pasting, accessible editor controls, serialization and meaningful browser checks",
-      "status": "IN_PROGRESS",
+      "status": "TESTING",
       "validation": [
-        "Engine agent commit 5f20229 independently reviewed and integrated as 66b293b. Root model tests 23/23 pass; agent reports gesture13, playback14 and typecheck passed. UI and actual browser checks pending."
+        "Engine agent commit 5f20229 independently reviewed and integrated as 66b293b. Root model tests 23/23 pass; agent reports gesture13, playback14 and typecheck passed. UI and actual browser checks pending.",
+        "UI agent commit 888b384 independently reviewed by engine agent and integrated as 2c1d9eb. Buttons, keyboard shortcuts, project scoping and selection added. Root model23/gesture13/playback14 and strict TypeScript pass; actual browser acceptance running. UI agent independently reviewed model, no blocking findings."
       ]
     },
     {
@@ -643,9 +644,9 @@
         "ENG-005",
         "QA-004"
       ],
-      "worktree": "/tmp/cutlist-editor-ui",
+      "worktree": "/tmp/cutlist-editor-copy-ui",
       "branch": "agent/editor-copy-ui",
-      "active": true,
+      "active": false,
       "files": [
         "app/editor/editor-workspace.tsx",
         "tests/editor-browser.mjs"
@@ -659,6 +660,16 @@
       ],
       "worktree": "/tmp/cutlist-specialists",
       "branch": "development/specialist-configs",
+      "active": true,
+      "files": []
+    },
+    {
+      "id": "clipboard_review",
+      "taskIds": [
+        "ENG-005"
+      ],
+      "worktree": "/tmp/cutlist-development",
+      "branch": "development/rtk-verification",
       "active": true,
       "files": []
     }

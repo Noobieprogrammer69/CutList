@@ -143,3 +143,5 @@ RTK recovery verification passed: full bundle restored into a fresh local clone 
 ## Resumed development — copy/paste and browser checks
 
 ENG-005 IN_PROGRESS: project-bound, detached clip clipboard and atomic undoable paste model integrated 66b293b; root model tests 23/23 passed. UI integration and real browser verification pending. DEV-002 TESTING: nine specialist TOML files reviewed, parsed and integrated eeebde3; no live custom-role invocation claimed. Real localhost browser testing is now possible with authorized local permissions. Editor acceptance reached line218 then hit an ambiguous alert locator; discovery runner hit multiple benchmark sections. QA-004 is investigating. No milestone accepted yet.
+
+ENG-005 TESTING: editor buttons and Ctrl/Cmd shortcuts integrated 2c1d9eb; both model and UI independently reviewed. Model23, gesture13, playback14 and TypeScript passed. Actual browser suite pending.
