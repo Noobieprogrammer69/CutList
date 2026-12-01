@@ -139,3 +139,9 @@ MED-010 active: a real 10fps source with in-point 0.033s previews its first fram
 MED-009 completed: adversarial real-render regression independently reviewed and integrated f152d51; agent and root passed one test/six subcases. UI-008 agent commit 2643ed0 awaits independent review. MED-010 in-point frame issue investigation ongoing.
 
 UI-008 completed: selected-title advisory mirrors render guard, with persistent polite live region; independent review approved. Lead and agent cross-language checks, TypeScript and isolated browser test passed; no actual screen-reader test claimed. Integrated 6eb0a01/1ba342e.
+
+UI-008 and MED-009 pushed non-force to GitHub development/editor-reliability at d242dfe after changed-path and common credential-pattern checks; durable bundle verified through d242dfe. MED-010 source-frame seek investigation continues.
+
+UI-009 assigned editor_ui: project-wide actionable title warning independent of current selection, in an isolated worktree; MED-010 source-frame fix investigation continues separately.
+
+UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.

@@ -143,3 +143,7 @@ MED-009 assigned to clipboard_review: persist adversarial actual-render punctuat
 MED-010 assigned to specialists for a separate real-media investigation of the next common preview/export mismatch.
 
 UI-008 completed: selected-title advisory mirrors render guard, with persistent polite live region; independent review approved. Lead and agent cross-language checks, TypeScript and isolated browser test passed; no actual screen-reader test claimed. Integrated 6eb0a01/1ba342e.
+
+UI-009 assigned editor_ui: project-wide actionable title warning independent of current selection, in an isolated worktree; MED-010 source-frame fix investigation continues separately.
+
+UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.
