@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "MED-010",
+  "currentTask": "QA-007",
   "tasks": [
     {
       "id": "REC-001",
@@ -642,12 +642,16 @@
         "MED-008"
       ],
       "acceptance": "Identify and reproduce a concrete supported mismatch; implement scoped fix or document explicit limitation with real media tests and review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
         "Assigned isolated read-only investigation; no result claimed.",
         "Real synthetic 10fps source: project in-point frame1 (0.033s) previews first red frame but exported first frame is next green frame at0.1s; input seek appears to discard covering frame. Long-source bounded-seek fix under investigation; no solution claimed.",
         "Real Chromium sampling confirms first source frame at .033333s is red while exported frame0 is green; bounded seek/phase fix being investigated.",
-        "Initial prototype rejected due fractional rate regression; revised prototype matched synthetic integer/fractional FPS, reused-source sections and Chromium MediaRecorder VFR including 3.5s still; AAC nonzero-inpoint pulse alignment inspected at 10ms. Not yet committed; durable regression and independent review required."
+        "Initial prototype rejected due fractional rate regression; revised prototype matched synthetic integer/fractional FPS, reused-source sections and Chromium MediaRecorder VFR including 3.5s still; AAC nonzero-inpoint pulse alignment inspected at 10ms. Not yet committed; durable regression and independent review required.",
+        "Independent review: 3 original real-media tests passed and synthetic VFR fixture probed. Found likely pre-existing loss of positive audio-stream start delay due atrim/asetpts; reproduction and fix/rejection requested. Long GOP can decode earlier than 2s, no strict decode bound.",
+        "Unverified WIP eab3f0b committed in /tmp/cutlist-preview-export-investigation (development/preview-export-investigation), included in verified durable bundle. Do not integrate until delayed-audio issue and review resolved. Synthetic delayed-audio probe reports audio start 0.497333s.",
+        "Confirmed synthetic Ogg source audio starts 0.497333s while current export starts at 0; candidate async resampling preserves observed initial gap, broader trimmed/fade/sample-rate tests pending.",
+        "Agent eab3f0b/1f9d680 integrated 4bccc14/637b205 after independent review. Lead and reviewer each passed 5 focused real-media tests; lead editor media/API14 and caption parity10 passed final integrated source. CFR/VFR/reused/layers and delayed audio plus Chromium checks covered; negative or discontinuous PTS, long GOP cost, broader codecs remain unverified. Two tiny tracked media fixtures are fully synthetic with documented provenance."
       ]
     },
     {
@@ -663,6 +667,36 @@
       "validation": [
         "Assigned isolated implementation; no result claimed.",
         "Agent e8a2ccc integrated b77f365, independent review approved. Agent and lead TypeScript and isolated browser tests passed: multiple titles, hidden track, keyboard review, selection and editing. Actual screen reader not tested."
+      ]
+    },
+    {
+      "id": "QA-006",
+      "phase": 2,
+      "title": "Verify browser behavior for delayed audio stream",
+      "owner": "editor_ui",
+      "dependencies": [
+        "AUD-001"
+      ],
+      "acceptance": "Measure browser playback of synthetic audio delayed relative to video and record expected timing and limitations for renderer comparison",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent browser timing investigation assigned; no results yet.",
+        "Actual Chromium playback of separate synthetic MP4: silence .1-.4s, first tone at currentTime .510s, sustained after .65s; source AAC start about .479s. Web Audio callbacks ~21ms resolution; not all browsers tested. Authorized local run used; script in /tmp/cutlist-title-project-guidance/browser-delayed-audio.mjs, no source changes.",
+        "Additional Chromium seeks: starting .25s first tone .504s; starting .6s tone in first callback at .620s. Approximate 21ms granularity."
+      ]
+    },
+    {
+      "id": "QA-007",
+      "phase": 2,
+      "title": "Identify next first-editor-milestone acceptance blocker",
+      "owner": "editor_ui",
+      "dependencies": [
+        "MED-010"
+      ],
+      "acceptance": "Cross-check existing browser/media evidence and identify earliest concrete remaining blocker with independent review; no broad repeat audit",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Two actual native agents assigned separate read-only UI and parity reviews; no conclusions yet."
       ]
     }
   ],
@@ -838,15 +872,12 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "UI-009"
+        "QA-007"
       ],
       "worktree": "/tmp/cutlist-title-project-guidance",
       "branch": "agent/title-project-guidance",
-      "active": false,
-      "files": [
-        "app/editor/editor-workspace.tsx",
-        "tests/editor-title-export-warning-browser.mjs"
-      ]
+      "active": true,
+      "files": []
     },
     {
       "id": "specialists",
@@ -855,20 +886,18 @@
       ],
       "worktree": "/tmp/cutlist-preview-export-investigation",
       "branch": "development/preview-export-investigation",
-      "active": true,
+      "active": false,
       "files": []
     },
     {
       "id": "clipboard_review",
       "taskIds": [
-        "MED-009"
+        "QA-007"
       ],
       "worktree": "/tmp/cutlist-ass-adversarial",
       "branch": "development/ass-adversarial-render",
-      "active": false,
-      "files": [
-        "worker/tests/test_editor_ass_adversarial.py"
-      ]
+      "active": true,
+      "files": []
     }
   ]
 }

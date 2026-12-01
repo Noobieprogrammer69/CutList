@@ -145,3 +145,15 @@ UI-008 and MED-009 pushed non-force to GitHub development/editor-reliability at 
 UI-009 assigned editor_ui: project-wide actionable title warning independent of current selection, in an isolated worktree; MED-010 source-frame fix investigation continues separately.
 
 UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.
+
+UI-009 pushed non-force to GitHub development/editor-reliability at 0347123 after path and common credential-pattern checks; durable bundle verified through 0347123. MED-010 implementation and media regression review ongoing.
+
+MED-010 review: pre-existing audio delay may be collapsed when source audio stream begins later than video; reproduction and fix/rejection requested. Long-GOP decode pre-roll may exceed the requested seek margin. No general A/V parity claim.
+
+MED-010 unverified WIP eab3f0b is preserved in verified recovery bundle on development/preview-export-investigation; do not integrate before delayed-audio test and independent review. Agent continues in /tmp/cutlist-preview-export-investigation.
+
+QA-006 independent real Chromium measurement: delayed-audio synthetic MP4 silent .1–.4s, first tone .510s (AAC stream start ~.479s; ~21ms measurement granularity). Confirms expected preview behavior; not all browsers tested.
+
+MED-010 completed scoped fix: frame selection around source in-points and leading audio-stream delay corrected. Integrated 4bccc14/637b205; independent review, root 5 focused real-media, 14 media/API, 10 caption timing tests all passed. Synthetic VFR and delayed-audio fixtures documented. No guarantee for discontinuous/negative PTS, all codecs or long GOP decode costs.
+
+QA-007: editor_ui and clipboard_review independently examine concrete remaining first-editor acceptance blockers after MED-010, with no source ownership; lead owns integration and checkpoints.

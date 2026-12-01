@@ -40,3 +40,7 @@ UI-007 update: normal resumable chunk interruption/reload/reselect tested succes
 MED-008: exports now preserve tested literal braces and backslashes while neutralizing ASS overrides; visual tests use dimensions/position, not OCR. Complex scripts, inserted word-joiner effects on wrapping, bare carriage returns and broader Unicode/layout parity remain unverified.
 
 MED-010 active: a real 10fps source with in-point 0.033s previews its first frame but exports the next 0.1s frame. Bounded long-recording seek solution and real-media tests under investigation; do not claim frame parity for arbitrary source frame rates.
+
+MED-010 review: pre-existing audio delay may be collapsed when source audio stream begins later than video; reproduction and fix/rejection requested. Long-GOP decode pre-roll may exceed the requested seek margin. No general A/V parity claim.
+
+MED-010 update: representative CFR/VFR seek and leading delayed AAC audio now pass real-render and Chromium comparisons. Negative or discontinuous source timestamps, later gaps, other codecs/browser implementations and exact audio timing remain unverified; decoding can start at an earlier GOP keyframe, with no strict seek-cost bound.

@@ -187,3 +187,9 @@ UI-008 completed: selected-title advisory mirrors render guard, with persistent 
 UI-008 and MED-009 pushed non-force to GitHub development/editor-reliability at d242dfe after changed-path and common credential-pattern checks; durable bundle verified through d242dfe. MED-010 source-frame seek investigation continues.
 
 UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.
+
+UI-009 pushed non-force to GitHub development/editor-reliability at 0347123 after path and common credential-pattern checks; durable bundle verified through 0347123. MED-010 implementation and media regression review ongoing.
+
+QA-006 independent real Chromium measurement: delayed-audio synthetic MP4 silent .1–.4s, first tone .510s (AAC stream start ~.479s; ~21ms measurement granularity). Confirms expected preview behavior; not all browsers tested.
+
+MED-010 completed scoped fix: frame selection around source in-points and leading audio-stream delay corrected. Integrated 4bccc14/637b205; independent review, root 5 focused real-media, 14 media/API, 10 caption timing tests all passed. Synthetic VFR and delayed-audio fixtures documented. No guarantee for discontinuous/negative PTS, all codecs or long GOP decode costs.

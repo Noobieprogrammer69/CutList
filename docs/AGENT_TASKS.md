@@ -147,3 +147,9 @@ UI-008 completed: selected-title advisory mirrors render guard, with persistent 
 UI-009 assigned editor_ui: project-wide actionable title warning independent of current selection, in an isolated worktree; MED-010 source-frame fix investigation continues separately.
 
 UI-009 completed: project-level actionable title warning identifies visible affected titles from any selection. Integrated b77f365; independent review and agent/lead TypeScript and isolated Chromium tests passed; no screen-reader test claimed.
+
+MED-010 unverified WIP eab3f0b is preserved in verified recovery bundle on development/preview-export-investigation; do not integrate before delayed-audio test and independent review. Agent continues in /tmp/cutlist-preview-export-investigation.
+
+MED-010 completed scoped fix: frame selection around source in-points and leading audio-stream delay corrected. Integrated 4bccc14/637b205; independent review, root 5 focused real-media, 14 media/API, 10 caption timing tests all passed. Synthetic VFR and delayed-audio fixtures documented. No guarantee for discontinuous/negative PTS, all codecs or long GOP decode costs.
+
+QA-007: editor_ui and clipboard_review independently examine concrete remaining first-editor acceptance blockers after MED-010, with no source ownership; lead owns integration and checkpoints.
