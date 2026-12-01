@@ -75,3 +75,7 @@ ENG-005 UI integrated 2c1d9eb (agent888b384), independently reviewed by editor_n
 Real editor browser run passed clipboard scenarios and earlier alert selector, then failed auto-scroll cancellation at line285 (896 -> 1040 after Escape). UI agent investigating source. Independent reviewer found stale selection after undo; fix c104d89 integrated 5ac06ab and independently approved, real browser regression still pending. Specialist confirmed duplicate React sibling keys causing multiple discovery panels; fix/testing active. Do not mark browser milestone complete.
 
 Autoscroll diagnostic: Chromium continued scrolling 672 to800 after Escape/mouseup, while monitored JS writes remained17. Test d279875 now asserts app animation writes stop, ghost removal and graph stability; independently reviewed. Full browser rerun active.
+
+MED-005 IN_PROGRESS: reviewer identified possible caption replacement integrity issue (all cues out of source duration could invalidate existing caption block). Reproduction and isolated API fix/tests assigned to clipboard_review; do not assume confirmed until tested.
+
+Browser rerun passed clipboard/stale selection/autoscroll checks but timed out at a later title because new test left playhead at 8s. Test restores playhead (31a9946); full rerun active. Discovery test progressed through exports/reopen/media/error checks after key fix but reports mobile horizontal overflow; specialist investigating.

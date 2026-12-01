@@ -109,3 +109,5 @@ RTK-001 COMPLETED: both real native read-only auditors handed off/inactive with 
 - Lead: shared instructions, integration, checkpoints, real local browser testing, independent review. Ownership is disjoint.
 
 ENG-005: editor_ui handed off 888b384 and is inactive; clipboard_review independently reviewing integrated changes with no owned files. Discovery investigation remains assigned to specialists.
+
+clipboard_review now owns MED-005 isolated API reproduction/fix/tests; no shared docs.
