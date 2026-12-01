@@ -2,7 +2,8 @@
 // npm run dev, then node tests/editor-browser.mjs. No route mocks or injected projects.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { existsSync, mkdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
 import { execFileSync } from "node:child_process";
 
 const base = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3000";
@@ -108,8 +109,24 @@ try {
   await page.getByLabel("Project name", { exact: true }).fill("Browser editor acceptance");
   await saved();
   await page.getByRole("tab", { name: "Media", exact: true }).click();
-  await page.getByRole("button", { name: "Load sample", exact: true }).click();
-  await page.locator(".edit-source video").waitFor();
+  const uploadedFile = path.resolve("public/sample/studio-notes.mp4");
+  await page.getByLabel("Import media file", { exact: true }).setInputFiles(uploadedFile);
+  await page.locator(".edit-asset.is-selected").filter({ hasText: "studio-notes.mp4" }).waitFor({ timeout: 30000 });
+  await saved();
+  const imported = await graph(), uploadedAsset = imported.assets.find(asset => asset.name === "studio-notes.mp4");
+  assert.ok(uploadedAsset && uploadedAsset.kind === "video");
+  const originalResponse = await page.request.get(`${base}${uploadedAsset.url}`);
+  assert.equal(originalResponse.status(), 200);
+  assert.deepEqual(await originalResponse.body(), readFileSync(uploadedFile), "editor import preserves original video bytes");
+  const sourceVideo = page.locator(".edit-source video"); await sourceVideo.waitFor();
+  await sourceVideo.evaluate(async video => { video.muted = true; await video.play(); });
+  await page.waitForFunction(() => document.querySelector(".edit-source video")?.currentTime > .2);
+  await sourceVideo.evaluate(video => video.pause());
+  await page.getByLabel("Caption file", { exact: true }).setInputFiles(path.resolve("public/sample/studio-notes.srt"));
+  await page.getByRole("status").filter({ hasText: "Captions imported." }).waitFor();
+  await saved();
+  const captionedAsset = (await graph()).assets.find(asset => asset.id === uploadedAsset.id);
+  assert.ok(captionedAsset.captions.some(cue => cue.text.includes("Welcome to Studio Notes")), "matching SRT is attached to the uploaded video");
   await page.getByLabel("Source out seconds", { exact: true }).waitFor();
   await range(5, 9);
   await page.locator(".edit-range-drag").dragTo(page.getByTestId("timeline-empty-drop"));
