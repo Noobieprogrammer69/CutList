@@ -131,7 +131,7 @@ test("blocks are validated declarative instances and apply once per type", () =>
   const blocks = findClip(project, "first").clip.blocks;
   assert.equal(blocks.length, 2); assert.equal(blocks[1].id, blockId);
   assert.equal(blocks[1].parameters.scale, 1.4);
-  assert.deepEqual(BLOCK_REGISTRY.map(block => block.id), ["caption-pop", "punch-in", "audio-fade", "grayscale"]);
+  assert.deepEqual(BLOCK_REGISTRY.map(block => block.id), ["caption-pop", "punch-in", "audio-fade", "grayscale", "visual-fade"]);
   assert.throws(() => createBlock("run-code", {}), /Unsupported/);
   assert.throws(() => createBlock("punch-in", { code: "alert(1)" }), /Unknown/);
   assert.throws(() => createBlock("caption-pop", { color: "url(remote)" }), /valid color/);

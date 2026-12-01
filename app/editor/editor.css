@@ -47,3 +47,4 @@
 .edit-timeline-scroll{overflow-anchor:none}
 .edit-timeline-toolbar{gap:14px;overflow-x:auto;flex-shrink:0}
 .edit-timeline-toolbar>*{flex-shrink:0}
+.edit-fade-swatch{display:flex;gap:3px;align-items:center}.edit-fade-swatch i{display:block;width:15px;height:32px;background:var(--accent-ink);opacity:.2}.edit-fade-swatch i:nth-child(2),.edit-fade-swatch i:nth-child(4){opacity:.6}.edit-fade-swatch i:nth-child(3){opacity:1}.edit-fade-settings{margin:0 0 14px;font-size:12px}.edit-fade-settings p{margin:5px 0;color:var(--subtle)}.edit-fade-settings p[role=alert]{color:var(--error)}

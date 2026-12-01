@@ -37,7 +37,7 @@ test("four distinct video blocks serialize and grayscale undo/redo is atomic", (
   assert.deepEqual(parseProject(serializeProject(history.present)), history.present);
   const before = undo(history); assert.equal(findClip(before.present, "video-clip").clip.blocks.length, 3);
   assert.deepEqual(findClip(redo(before).present, "video-clip").clip.blocks, applied.blocks);
-  const invalid = structuredClone(history.present); findClip(invalid, "video-clip").clip.blocks.push(createBlock("grayscale", {}, "fifth"));
+  const invalid = structuredClone(history.present); findClip(invalid, "video-clip").clip.blocks.push(createBlock("visual-fade", {}, "fifth"), createBlock("grayscale", {}, "sixth"));
   assert.throws(() => validateProject(invalid), /Invalid edit blocks/);
 });
 
