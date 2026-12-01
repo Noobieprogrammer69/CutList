@@ -908,6 +908,18 @@
       "validation": [
         "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed."
       ]
+    },
+    {
+      "id": "MED-014",
+      "phase": 3,
+      "title": "Investigate quantized-timestamp source frame selection in exports",
+      "owner": "specialists",
+      "dependencies": [],
+      "acceptance": "Compare preview and export for quantized timestamps, establish expected source-frame selection, and safely fix or document behavior without regressing CFR/VFR trims; independently review",
+      "status": "COMPLETED",
+      "validation": [
+        "Lead Chromium H.264 MKV/MP4 at millisecond PTS matched current source-PTS floor selection at 2/30. Independent reviewer approved and lead/agent passed standalone 90-frame source-PTS regression; existing 10/24/29.97/60fps tests passed. FFV1 unsupported in Chromium. No renderer behavior changed."
+      ]
     }
   ],
   "agents": [
@@ -1094,8 +1106,8 @@
       "taskIds": [
         "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-dissolve-renderer",
-      "branch": "development/dissolve-renderer",
+      "worktree": "/tmp/cutlist-dissolve-api",
+      "branch": "development/dissolve-api-rollout",
       "active": true,
       "files": []
     },
@@ -1104,8 +1116,8 @@
       "taskIds": [
         "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-transition-integration-review",
-      "branch": "agent/integrated-transition-review",
+      "worktree": "/tmp/cutlist-dissolve-drop-planner",
+      "branch": "agent/dissolve-drop-planner",
       "active": true,
       "files": []
     }

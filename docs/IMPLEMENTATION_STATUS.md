@@ -10,6 +10,8 @@ After these changes the production build passed, and the full Python suite ran 1
 
 The guarded cross-dissolve project foundation now validates adjacency, source handles, bounded IDs and lower-layer restrictions. Normal save, preview and export reject nonempty transition graphs until rendering and controls are ready; local recovery drafts remain downloadable. Focused model/server tests and real Chromium admission/recovery tests passed independently. This does not yet provide an editable transition.
 
+An apparent quantized-timestamp frame discrepancy was investigated: Chromium and existing export agree at the tested H.264 millisecond-PTS boundary. A new independently reviewed 90-frame high-contrast source-PTS regression protects ordinary exports; no renderer rounding change was made.
+
 ## Historical baseline — November 29
 
 The following section records the initial sandbox and test state; later dated updates supersede its then-current blockers.
