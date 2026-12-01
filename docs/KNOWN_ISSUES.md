@@ -44,3 +44,5 @@ MED-010 active: a real 10fps source with in-point 0.033s previews its first fram
 MED-010 review: pre-existing audio delay may be collapsed when source audio stream begins later than video; reproduction and fix/rejection requested. Long-GOP decode pre-roll may exceed the requested seek margin. No general A/V parity claim.
 
 MED-010 update: representative CFR/VFR seek and leading delayed AAC audio now pass real-render and Chromium comparisons. Negative or discontinuous source timestamps, later gaps, other codecs/browser implementations and exact audio timing remain unverified; decoding can start at an earlier GOP keyframe, with no strict seek-cost bound.
+
+MED-011 real browser/export checks refuted the suspected stacking mismatch for three tested overlap cases: captions over video and titles over captions match in preview/export. This establishes these cases only; reusable regression in progress.

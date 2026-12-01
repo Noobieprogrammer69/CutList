@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "QA-007",
+  "currentTask": "MED-011",
   "tasks": [
     {
       "id": "REC-001",
@@ -694,9 +694,55 @@
         "MED-010"
       ],
       "acceptance": "Cross-check existing browser/media evidence and identify earliest concrete remaining blocker with independent review; no broad repeat audit",
+      "status": "COMPLETED",
+      "validation": [
+        "Two actual native agents assigned separate read-only UI and parity reviews; no conclusions yet.",
+        "Actual native reviews found MP4 upload missing from first-milestone browser scenario and a source-level suspicion of overlapping video/title/caption layering divergence; real reproduction assigned. No universal parity asserted."
+      ]
+    },
+    {
+      "id": "UI-010",
+      "phase": 2,
+      "title": "Verify first milestone using a real editor MP4 upload",
+      "owner": "editor_ui",
+      "dependencies": [
+        "QA-007"
+      ],
+      "acceptance": "Normal editor browser workflow imports bundled sample MP4 and captions, edits, saves/reopens and exports; later sample-button path remains covered; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated editor-browser test; no results claimed.",
+        "Agent full isolated browser runner passed exit0 on 7b2bacd; integrated e47480f after independent review. Real MP4 and SRT upload, exact bytes, playback, two-range edit/reorder/blocks/music/canvas/history/save/reopen/export, isolation and later Load sample scenarios passed. Export metadata/behavior only; no universal visual parity claim. Lead syntax passed."
+      ]
+    },
+    {
+      "id": "MED-011",
+      "phase": 2,
+      "title": "Investigate overlapping video and subtitle layer parity",
+      "owner": "specialists",
+      "dependencies": [
+        "QA-007"
+      ],
+      "acceptance": "Reproduce or refute suspected layering mismatch with same-frame actual browser and export, define supported layer semantics and implement tested correction if confirmed",
       "status": "IN_PROGRESS",
       "validation": [
-        "Two actual native agents assigned separate read-only UI and parity reviews; no conclusions yet."
+        "Source-level suspicion only: browser interleaves captions/text with video but export applies ASS after media. Real pixel reproduction required.",
+        "Specialist notes CSS explicitly assigns captions z-index 200, titles 300 above regular video, potentially matching export; real browser/export check pending.",
+        "Actual same-frame browser/export comparison refuted initial source-only suspicion: in three synthetic cases caption over later video, upper caption over lower, and title above captions matched. Existing CSS z-index intentionally puts captions over video and titles over captions independent of track order. Reusable regression being prepared; no general raster parity claim."
+      ]
+    },
+    {
+      "id": "QA-008",
+      "phase": 2,
+      "title": "Assess uploaded editor milestone preview/export evidence",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-010"
+      ],
+      "acceptance": "Inspect actual corresponding preview/export artifacts for source order, zoom and title placement, or document specific missing evidence and narrow next test",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Independent read-only review assigned; no results claimed."
       ]
     }
   ],
@@ -872,21 +918,21 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "QA-007"
+        "QA-008"
       ],
-      "worktree": "/tmp/cutlist-title-project-guidance",
-      "branch": "agent/title-project-guidance",
+      "worktree": "/tmp/cutlist-editor-video-upload-acceptance",
+      "branch": "agent/editor-video-upload-acceptance",
       "active": true,
       "files": []
     },
     {
       "id": "specialists",
       "taskIds": [
-        "MED-010"
+        "MED-011"
       ],
-      "worktree": "/tmp/cutlist-preview-export-investigation",
-      "branch": "development/preview-export-investigation",
-      "active": false,
+      "worktree": "/tmp/cutlist-layer-order",
+      "branch": "development/layer-order-investigation",
+      "active": true,
       "files": []
     },
     {
@@ -896,7 +942,7 @@
       ],
       "worktree": "/tmp/cutlist-ass-adversarial",
       "branch": "development/ass-adversarial-render",
-      "active": true,
+      "active": false,
       "files": []
     }
   ]
