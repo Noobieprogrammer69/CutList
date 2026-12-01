@@ -206,7 +206,25 @@ def ass_frame_stamp(frames):
 
 
 def ass_escape(text):
-    return text.replace("\\", "＼").replace("{", "｛").replace("}", "｝").replace("\r", "").replace("\n", "\\N")
+    """Encode untrusted plain text using the libass convention used by FFmpeg.
+
+    Escaping opening braces prevents ASS override injection. A word joiner after
+    each literal backslash prevents it from becoming an ASS newline or command.
+    The empty override following an escaped brace avoids libass parsing ambiguity.
+    """
+    result = []
+    for index, char in enumerate(text):
+        if char == "\\":
+            result.append("\\")
+            if index + 1 == len(text) or text[index + 1] != "\u2060":
+                result.append("\u2060")
+        elif char == "{":
+            result.append("\\{{}")
+        elif char == "\n":
+            result.append("\\N")
+        elif char != "\r":
+            result.append(char)
+    return "".join(result)
 
 
 def ass_color(value):

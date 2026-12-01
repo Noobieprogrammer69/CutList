@@ -190,7 +190,7 @@ class CaptionSelectionTest(unittest.TestCase):
         ass = editor_render.subtitles(project([]), active, assets, 0, 120)
         values = events(ass)
         self.assertEqual([v["layer"] for v in values], [0, 1, 2])
-        self.assertEqual([v["text"] for v in values], ["safe ｛caption｝ ＼pos(1,1)\\Nnextline", "TOP", "TITLE"])
+        self.assertEqual([v["text"] for v in values], ["safe \\{{}caption} \\\u2060pos(1,1)\\Nnextline", "TOP", "TITLE"])
         self.assertNotIn(r"\pos(1,1)", ass)
         self.assertNotIn("HIDDEN-LOWER-PRIORITY", ass)
 
