@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "UI-011",
+  "currentTask": "MED-012",
   "tasks": [
     {
       "id": "REC-001",
@@ -758,9 +758,11 @@
         "UI-010"
       ],
       "acceptance": "Full real editor browser flow closes original page, reopens saved project from new page in same context, verifies graph and exports; independent review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Assigned isolated browser test; no result claimed."
+        "Assigned isolated browser test; no result claimed.",
+        "Agent commit b6821a9 independently source-reviewed; full isolated browser run underway. Commit preserved in verified bundle; no pass claimed yet.",
+        "Agent full isolated browser acceptance passed exit0, source-reviewed and integrated 2d0b7fc: close original page, open fresh page in same cookie context, saved graph equality, visible clips/playback and export. Not browser/worker restart. Lead syntax check passed."
       ]
     },
     {
@@ -955,7 +957,7 @@
       ],
       "worktree": "/tmp/cutlist-editor-close-reopen",
       "branch": "agent/editor-close-reopen",
-      "active": true,
+      "active": false,
       "files": [
         "tests/editor-browser.mjs"
       ]

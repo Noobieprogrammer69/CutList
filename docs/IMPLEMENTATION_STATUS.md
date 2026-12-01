@@ -207,3 +207,7 @@ Added npm commands for focused frame-seek, title-warning and layer-order regress
 MED-011 layer regression and focused test commands pushed non-force to GitHub development/editor-reliability at 934dd96 after changed-path and common credential-pattern checks; bundle verified. QA-008 boundary comparison remains active.
 
 QA-008 completed: agent and independent reviewer real browser/export test passed synthetic frames29/30, source reorder, zoom witness, title/caption box edges <=2px at320x180, observed max RGB25/255 under fixture tolerance32, and audible inserted music RMS .0182. Integrated 82a6aea; evidence is scoped, not whole-frame/sample-accurate or universal.
+
+QA-008 synthetic cut-boundary regression pushed non-force to GitHub development/editor-reliability at 686ed5e after path and common credential-pattern checks; durable bundle verified. UI-011/MED-012 continue.
+
+UI-011 completed: full isolated Chromium workflow passed closing original editor page and reopening saved project in a fresh page in the same browser context, graph equality/visible clips/playback/export. Independently reviewed, integrated 2d0b7fc; this is not a browser or worker restart test.

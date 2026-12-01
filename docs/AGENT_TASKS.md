@@ -167,3 +167,7 @@ QA-008 WIP 8035a36 is in verified bundle under agent/milestone-frame-parity; tes
 QA-008 completed: agent and independent reviewer real browser/export test passed synthetic frames29/30, source reorder, zoom witness, title/caption box edges <=2px at320x180, observed max RGB25/255 under fixture tolerance32, and audible inserted music RMS .0182. Integrated 82a6aea; evidence is scoped, not whole-frame/sample-accurate or universal.
 
 Strict milestone review found narrow evidence gaps: UI-011 verifies close/fresh-page project reopening; MED-012 compares actual caption animation onset. QA-008 passed scoped cut-boundary browser/export tests; no universal parity claim.
+
+UI-011 source-reviewed test b6821a9 is in verified bundle; full browser run is in progress and has not yet passed.
+
+UI-011 completed: full isolated Chromium workflow passed closing original editor page and reopening saved project in a fresh page in the same browser context, graph equality/visible clips/playback/export. Independently reviewed, integrated 2d0b7fc; this is not a browser or worker restart test.
