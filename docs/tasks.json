@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "MED-007",
+  "currentTask": "UI-007",
   "tasks": [
     {
       "id": "REC-001",
@@ -482,7 +482,8 @@
         "Discovery React keys/mobile wrap fix c2d8858 integrated e42b18f after lead review. Specialist full browser workflow passed on isolated frontend/worker with fresh data: sample, replay, media/captions/audio, edited clip, batch, benchmark, reopen, invalid media and mobile light/dark 390/320. Lead inspected mobile screenshot and FFmpeg skill contact sheet/probe of 17.4s H.264/AAC 302x540 export; no preview/export pixel parity claim. Editor suite still running.",
         "FFmpeg skill inspected browser editor export: 8s, 1280x720, 30fps, 240 frames, H.264/AAC stereo. Lead and specialist reviewed screenshot/contact sheet. Content and approximate placement match; possible caption size/wrapping difference is being checked at matching frame; no parity claim.",
         "Editor browser run reached final error assertion after all scenarios and reported target.closest is not a function from Escape dispatched on window. Guard dbde8d1 independently inspected, integrated 1b7f8e3; full rerun pending. Genuine matching-frame caption layout mismatch MED-006 remains open.",
-        "Both complete real browser suites passed after fixing duplicate keys, mobile header, brittle selectors, explicit context and non-element event guard. Editor sample MP4 8s/30fps H.264/AAC; final success log persisted. Separate MED-006 visual sizing discrepancy remains open."
+        "Both complete real browser suites passed after fixing duplicate keys, mobile header, brittle selectors, explicit context and non-element event guard. Editor sample MP4 8s/30fps H.264/AAC; final success log persisted. Separate MED-006 visual sizing discrepancy remains open.",
+        "A separate editor browser run under concurrent media-test load failed ghost movement assertion at line306; isolated full rerun passed. Reviewer identified likely async React test timing race; separate test stabilization in progress. Cause not proven."
       ]
     },
     {
@@ -541,9 +542,26 @@
         "MED-006"
       ],
       "acceptance": "Actual same-frame browser/export evidence for off-center/scaled supported text; fix confirmed differences with focused regression or document limitations",
+      "status": "COMPLETED",
+      "validation": [
+        "Assigned isolated investigation after MED-006; no result yet.",
+        "Real same-frame reproduction: scale 200% title wraps 2 lines in browser vs4 in export; ASS fscx/fscy experiment still wraps after scaling. Specialist implementing conservative explicit render-time rejection for potentially wrapping scaled titles, retaining editable saved graphs and short safe titles. No fix accepted yet.",
+        "Agent e19fb5c integrated 03a2869 after independent UI+lead review. Root five guard/API/real-render tests pass; agent caption10/editor media14 plus full browser rerun pass. Real UI export error gives remediation. Guard is intentionally conservative: some fitting narrow ASCII and all scaled non-ASCII titles rejected; projects still save, short scaled ASCII and unscaled titles remain eligible. It avoids silently mismatched export rather than implementing universal wrap parity."
+      ]
+    },
+    {
+      "id": "UI-007",
+      "phase": 2,
+      "title": "Verify resumable browser upload after network interruption",
+      "owner": "editor_ui",
+      "dependencies": [
+        "UI-006"
+      ],
+      "acceptance": "Real browser upload interrupted at chunk boundary then resumed/reloaded with original bytes verified, or a reproduced defect documented and fixed",
       "status": "IN_PROGRESS",
       "validation": [
-        "Assigned isolated investigation after MED-006; no result yet."
+        "Isolated worktree created; no result claimed.",
+        "Isolated real browser test passed: interrupted second chunk after8388608/9437228 bytes, reload/reselect same file resumed same upload ID and offset, final imported bytes matched. Error was unhelpful TypeError: Failed to fetch; agent implementing network-only guidance preserving server errors and cancellation."
       ]
     }
   ],
@@ -719,13 +737,14 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "UI-006"
+        "UI-007"
       ],
-      "worktree": "/tmp/cutlist-import-recovery-browser",
-      "branch": "agent/import-recovery-browser",
-      "active": false,
+      "worktree": "/tmp/cutlist-resumable-upload-browser",
+      "branch": "agent/resumable-upload-browser",
+      "active": true,
       "files": [
-        "tests/editor-import-recovery-browser.mjs"
+        "app/upload.ts",
+        "tests/editor-resumable-upload-browser.mjs"
       ]
     },
     {
@@ -735,23 +754,22 @@
       ],
       "worktree": "/tmp/cutlist-text-wrap",
       "branch": "development/text-wrap-parity",
-      "active": true,
+      "active": false,
       "files": [
         "worker/editor_render.py",
-        "worker/tests/test_editor_text_wrap.py"
+        "worker/tests/test_editor_scaled_title.py"
       ]
     },
     {
       "id": "clipboard_review",
       "taskIds": [
-        "MED-005"
+        "QA-004"
       ],
-      "worktree": "/tmp/cutlist-caption-integrity",
-      "branch": "development/caption-replacement-integrity",
-      "active": false,
+      "worktree": "/tmp/cutlist-drag-preview-test",
+      "branch": "development/drag-preview-test-stability",
+      "active": true,
       "files": [
-        "worker/editor_api.py",
-        "worker/tests/test_editor_caption_upload.py"
+        "tests/editor-browser.mjs"
       ]
     }
   ]

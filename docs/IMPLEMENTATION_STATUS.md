@@ -165,3 +165,5 @@ UI-003/004/005 and QA-004 COMPLETED: full editor/discovery browser suites passed
 MED-006 scoped caption/title font-size and sample wrap fix 8ab7e2e completed and independently reviewed. Root 2 real-render/font tests and10 caption timing/overlap tests pass; matching-frame sample inspected. Unusual fonts, off-center/scaled text, spacing/shadow, escaping and long tokens remain parity limitations.
 
 UI-006 scoped real crash-recovery browser test completed, independently reviewed and passed twice. Interrupted streaming route and normal UI recovery/download/keep/discard/reimport verified; resumable UI upload interruption remains separate. MED-007 scaled text wrapping mismatch is under investigation.
+
+MED-007 scoped guard 03a2869 completed after independent review, root5/5, agent browser and media/caption tests. Conservative scaled-title export rejection can affect fitting narrow ASCII or non-ASCII; graphs remain editable. UI-007 resumes real interrupted chunk upload but network error guidance needs improvement.

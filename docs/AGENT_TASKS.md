@@ -127,3 +127,5 @@ Specialists completed MED-006 as 768298f, lead integrated 8ab7e2e; independent U
 MED-007 specialist in /tmp/cutlist-text-wrap, development/text-wrap-parity; investigates off-center/scaled text via real browser/export, owns renderer and new test_editor_text_wrap.py only.
 
 UI-006 editor_ui handed off92db0df, independent review approved; lead integrated e0606cf and added npm test command. Agent and root browser runs passed; inactive. MED-007 specialist continues.
+
+UI-007 editor_ui owns new tests/editor-resumable-upload-browser.mjs in /tmp/cutlist-resumable-upload-browser. clipboard_review read-only investigates intermittent editor browser autoscroll assertion.
