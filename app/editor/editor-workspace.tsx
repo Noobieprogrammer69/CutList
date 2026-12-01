@@ -81,6 +81,7 @@ export default function EditorWorkspace() {
   const selectedClip = selectedTrack?.clips.find(c => c.id === selection);
   const selectedTitleWarning = selectedClip && selectedTrack ? titleExportWarning(project.width, selectedTrack, selectedClip) : null;
   const titleWarningMessage = selectedTitleWarning ? `This title cannot currently be exported. ${selectedTitleWarning} You can still edit and save this project.` : "";
+  const titlesNeedingAttention = useMemo(() => project.tracks.flatMap(track => track.clips.filter(clip => titleExportWarning(project.width, track, clip))).sort((a, b) => a.startFrame - b.startFrame), [project.tracks, project.width]);
   const selectedClipAsset = project.assets.find(a => a.id === selectedClip?.assetId);
   const selectedLocked = !!selectedTrack?.locked;
   const base = `/api/editor/projects/${project.id}`;
@@ -436,6 +437,7 @@ export default function EditorWorkspace() {
       <span className="edit-separator"/><button aria-label="Copy selected clip" aria-keyshortcuts="Control+C Meta+C" title="Copy selected clip (Ctrl/Cmd+C)" disabled={!selectedClip} onClick={copySelection}>Copy</button><button aria-label="Paste clip at playhead" aria-keyshortcuts="Control+V Meta+V" title="Paste at playhead (Ctrl/Cmd+V)" disabled={!clipboard || clipboard.projectId !== project.id} onClick={pasteAtPlayhead}>Paste</button>
       <span className="edit-toolbar-hint">Drag footage into the timeline. Every edit stays reversible.</span><a href="/">Find clips</a>
     </nav>
+    {loaded && titlesNeedingAttention.length > 0 && <div className="edit-message edit-recovery" data-testid="project-title-export-guidance"><span>{titlesNeedingAttention.length} {titlesNeedingAttention.length === 1 ? "title needs" : "titles need"} attention before export. You can still edit and save.</span><button disabled={switching || !!recovery} onClick={() => { cancelTimelineGesture(); setSelection(titlesNeedingAttention[0].id); setRightOpen(true); seekTimeline(titlesNeedingAttention[0].startFrame); }}>Review first title</button></div>}
     {error && <div className="edit-message edit-error" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError("")}>×</button>{lockedConflict.current && <button onClick={() => void reloadConflictedProject()} disabled={switching}>Download draft & reload saved project</button>}</div>}
     {notice && <div className="edit-message" role="status">{notice}<button aria-label="Dismiss message" onClick={() => setNotice("")}>×</button></div>}
     {recovery && <div className="edit-message edit-recovery" role="alert">A browser draft is available for this project.<button onClick={recoverDraft}>Recover draft</button><button onClick={() => downloadJSON(recovery.project, "cutlist-recovered-project.json")}>Download draft</button><button onClick={() => { removeDraft(project.id); recoveryPending.current = false; setRecovery(null); }}>Keep saved version</button></div>}
