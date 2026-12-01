@@ -426,7 +426,7 @@ try {
   // Reuse the real sample in distinct and repeated source regions. All graph
   // changes go through editor controls; API requests only inspect saved results.
   await page.getByRole("tab", { name: "Projects", exact: true }).click();
-  await page.getByRole("button", { name: "New project", exact: true }).click(); await saved();
+  await page.getByRole("button", { name: "New project" }).click(); await saved();
   await page.getByLabel("Project name", { exact: true }).fill("Indexed preview acceptance");
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByRole("button", { name: "Load sample", exact: true }).click();
