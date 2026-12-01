@@ -29,6 +29,7 @@ BLOCKS = {
     "punch-in": {"scale": 1.15},
     "audio-fade": {"seconds": .3},
     "grayscale": {},
+    "visual-fade": {"frames": 9},
 }
 HEX = re.compile(r"#[a-fA-F0-9]{6}\Z")
 
@@ -112,7 +113,7 @@ def validate(project, assets):
             if "textSize" in clip and not number(clip["textSize"], 12, 200):
                 raise ValueError("Text size must be between 12 and 200 pixels.")
             blocks = clip.get("blocks")
-            if not isinstance(blocks, list) or len(blocks) > 4:
+            if not isinstance(blocks, list) or len(blocks) > 5:
                 raise ValueError("Use at most one of each supported block per clip.")
             seen = set()
             for block in blocks:
@@ -140,6 +141,8 @@ def validate(project, assets):
                     raise ValueError("Punch-in blocks require visual media and scale 1–3.")
                 if kind == "grayscale" and track["kind"] != "video":
                     raise ValueError("Grayscale blocks require visual media on a video track.")
+                if kind == "visual-fade" and (track["kind"] != "video" or type(p["frames"]) is not int or not 1 <= p["frames"] <= 300):
+                    raise ValueError("Visual fade requires visual media and 1–300 integer frames.")
                 if kind == "audio-fade" and (track["kind"] == "text" or not number(p["seconds"], .01, 10)):
                     raise ValueError("Audio fade blocks require media and a duration of 0.01–10 seconds.")
     if len(clip_ids) - len(assets) > 10000:
@@ -468,7 +471,27 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                         # it per visual layer, preserving alpha before overlay;
                         # captions and unrelated tracks stay in their own colors.
                         gray = ",format=rgba,colorchannelmixer=rr=.2126:rg=.7152:rb=.0722:gr=.2126:gg=.7152:gb=.0722:br=.2126:bg=.7152:bb=.0722" if params(clip, "grayscale") is not None else ""
-                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1{gray}[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
+                        visual_fade = params(clip, "visual-fade")
+                        if visual_fade is not None:
+                            # The preview samples opacity halfway through each
+                            # project frame. Preserve that half-frame in a 90kHz
+                            # timebase; the native 30fps base would round it off.
+                            # Offset by clip-relative section start so a cut in
+                            # another track cannot restart this clip's animation.
+                            fade_frames = min(visual_fade["frames"], clip["durationFrames"] / 2)
+                            fade_seconds = fade_frames / FPS
+                            fade_out_start = 1 + (clip["durationFrames"] - fade_frames) / FPS
+                            section_offset = start - clip["startFrame"]
+                            # Alpha-only fades multiply existing source alpha.
+                            # The base picture, subtitles and audio are untouched.
+                            visual_filter = (",format=rgba,settb=1/90000,"
+                                             f"setpts=PTS+{90000 + section_offset * 3000 + 1500},"
+                                             f"fade=t=in:st=1:d={fade_seconds:.9f}:alpha=1,"
+                                             f"fade=t=out:st={fade_out_start:.9f}:d={fade_seconds:.9f}:alpha=1,"
+                                             "setpts=PTS-STARTPTS")
+                        else:
+                            visual_filter = ""
+                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1{gray}{visual_filter}[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
                         picture = f"p{index}"
                     if asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
                         gain = str(clip.get("volume", 1))
