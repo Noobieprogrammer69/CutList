@@ -123,3 +123,5 @@ MED-006 specialist worktree /tmp/cutlist-caption-size, branch development/captio
 editor_ui handed off; full normal-browser editor acceptance passed and log saved. Lead verified isolated production build. Specialist continues MED-006.
 
 Specialists completed MED-006 as 768298f, lead integrated 8ab7e2e; independent UI review approved. Agent inactive. editor_ui continues UI-006 recovery test.
+
+MED-007 specialist in /tmp/cutlist-text-wrap, development/text-wrap-parity; investigates off-center/scaled text via real browser/export, owns renderer and new test_editor_text_wrap.py only.

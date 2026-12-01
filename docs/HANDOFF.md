@@ -99,3 +99,7 @@ Passing editor browser acceptance and scoped status updates pushed as fast-forwa
 UI-006 IN_PROGRESS: editor_ui investigating genuine interrupted media import recovery via normal browser UI in isolated project; no result claimed. MED-006 specialist implementation/tests remain in progress; exact general caption/text parity is not assumed.
 
 MED-006 scoped font-size/wrapping fix integrated 8ab7e2e, independent UI+lead review approved. Real-render and TTF metric tests2/2 pass (OpenCV/Pillow present), existing caption timing/overlap tests10/10 pass; agent API/media14/14 passed. Matching-frame preview/fixed export screenshots in ignored editor-2026-12-01 show improved sample size and wrapping. Do not claim universal parity: off-center/scaled titles, unusual Unicode/fallback fonts, escaping, shadow/line spacing and long-token behavior remain unverified. UI-006 interrupted-import browser investigation continues.
+
+Caption sizing correction and scoped tests fast-forward pushed to GitHub development/editor-reliability at753fd66. UI-006 genuine interrupted-import recovery browser investigation continues; further off-center/scaled text parity is being investigated independently.
+
+MED-007 IN_PROGRESS in /tmp/cutlist-text-wrap (development/text-wrap-parity), off-center/scaled text preview/export evidence and targeted fix if reproduced. UI-006 recovery investigation continues.

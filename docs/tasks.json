@@ -530,6 +530,20 @@
       "validation": [
         "Assigned focused browser investigation; no results yet."
       ]
+    },
+    {
+      "id": "MED-007",
+      "phase": 2,
+      "title": "Investigate off-center and scaled text preview/export parity",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-006"
+      ],
+      "acceptance": "Actual same-frame browser/export evidence for off-center/scaled supported text; fix confirmed differences with focused regression or document limitations",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Assigned isolated investigation after MED-006; no result yet."
+      ]
     }
   ],
   "agents": [
@@ -706,8 +720,8 @@
       "taskIds": [
         "UI-006"
       ],
-      "worktree": "/tmp/cutlist-editor-copy-ui",
-      "branch": "agent/editor-copy-ui",
+      "worktree": "/tmp/cutlist-import-recovery-browser",
+      "branch": "agent/import-recovery-browser",
       "active": true,
       "files": [
         "tests/editor-import-recovery-browser.mjs"
@@ -716,14 +730,14 @@
     {
       "id": "specialists",
       "taskIds": [
-        "MED-006"
+        "MED-007"
       ],
-      "worktree": "/tmp/cutlist-caption-size",
-      "branch": "development/caption-size-investigation",
-      "active": false,
+      "worktree": "/tmp/cutlist-text-wrap",
+      "branch": "development/text-wrap-parity",
+      "active": true,
       "files": [
         "worker/editor_render.py",
-        "worker/tests/test_editor_caption_size.py"
+        "worker/tests/test_editor_text_wrap.py"
       ]
     },
     {
