@@ -8,6 +8,8 @@ Phase 3 now includes a working Black & white block and a configurable Visual fad
 
 After these changes the production build passed, and the full Python suite ran 164 tests successfully with eight optional model skips. Work on cross-dissolve begins with a hidden, guarded project contract; no transition UI or matched preview/export exists yet.
 
+The guarded cross-dissolve project foundation now validates adjacency, source handles, bounded IDs and lower-layer restrictions. Normal save, preview and export reject nonempty transition graphs until rendering and controls are ready; local recovery drafts remain downloadable. Focused model/server tests and real Chromium admission/recovery tests passed independently. This does not yet provide an editable transition.
+
 ## Historical baseline — November 29
 
 The following section records the initial sandbox and test state; later dated updates supersede its then-current blockers.

@@ -52,7 +52,10 @@
     "test:editor:visual-fade:controls": "node tests/editor-visual-fade-controls-browser.mjs",
     "test:editor:visual-fade:browser": "node tests/editor-visual-fade-browser.mjs",
     "test:editor:image-orientation": ".venv/bin/python -m unittest worker.tests.test_editor_image_orientation -v",
-    "test:editor:image-orientation:browser": "node tests/editor-image-exif-browser.mjs"
+    "test:editor:image-orientation:browser": "node tests/editor-image-exif-browser.mjs",
+    "test:editor:transition-model": "node tests/editor-cross-dissolve-model.mjs",
+    "test:editor:transition-guard": ".venv/bin/python -m unittest worker.tests.test_editor_transition_validation -v",
+    "test:editor:transition-admission": "node tests/editor-transition-admission-browser.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

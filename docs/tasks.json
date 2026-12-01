@@ -1084,8 +1084,8 @@
       "taskIds": [
         "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-cross-dissolve-ui",
-      "branch": "agent/cross-dissolve-ui-assessment",
+      "worktree": "/tmp/cutlist-dissolve-preview",
+      "branch": "agent/cross-dissolve-preview",
       "active": true,
       "files": []
     },
@@ -1094,17 +1094,19 @@
       "taskIds": [
         "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-cross-dissolve",
-      "branch": "development/cross-dissolve-investigation",
+      "worktree": "/tmp/cutlist-dissolve-renderer",
+      "branch": "development/dissolve-renderer",
       "active": true,
       "files": []
     },
     {
       "id": "clipboard_review",
-      "taskIds": [],
-      "worktree": "/tmp/cutlist-image-exif-browser",
-      "branch": "agent/image-exif-browser",
-      "active": false,
+      "taskIds": [
+        "BLOCK-006"
+      ],
+      "worktree": "/tmp/cutlist-transition-integration-review",
+      "branch": "agent/integrated-transition-review",
+      "active": true,
       "files": []
     }
   ]

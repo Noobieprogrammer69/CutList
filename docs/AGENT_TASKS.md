@@ -201,3 +201,9 @@ BLOCK-005 COMPLETED: lead and media agent independently passed actual Chromium/e
 MED-013 COMPLETED: independent lead and agent full-editor EXIF 5/6 regression passed including stale dimensions and saved asset row/project/source immutability; worker tests cover all eight synthetic orientations. UI agent independently assesses cross-dissolve design in /tmp/cutlist-cross-dissolve-ui on agent/cross-dissolve-ui-assessment; specialist assesses rendering and limitations. Both are read-only until a safe contract is agreed.
 
 BLOCK-006 moved to hidden foundation: editor_ui owns model-only contract/tests in its isolated worktree; specialists owns server validation and mandatory unsupported-export guard in its own. Contract coordination required before edits; do not expose controls or accept a silent render. Phase-three milestone full Python suite 164/8 optional skips and production build passed.
+
+Verified fade/image milestone pushed to development/editor-reliability at e91903e and bundled; BLOCK-006 remains active in two isolated worktrees.
+
+BLOCK-006 QA reviewer identified a silent-hard-cut risk for persisted/imported/recovered transition graphs before preview exists. Foundation remains isolated; export-only guard is insufficient. UI and media agents must resolve the full admission/preview/removal safety gate before integration; clipboard_review independently examines graph integrity and resource bounds in /tmp/cutlist-cross-dissolve-review.
+
+Guarded foundation and Project JSON unloaded-state fix passed independent review and focused model6/server7/browser tests, and were integrated into the local clone through 961cbdd and safely copied to root. Nonempty transitions still cannot be saved, previewed or exported; no feature is claimed. editor_ui builds preview in /tmp/cutlist-dissolve-preview; specialists builds internal renderer in /tmp/cutlist-dissolve-renderer. Both remain separate until parity is proven.
