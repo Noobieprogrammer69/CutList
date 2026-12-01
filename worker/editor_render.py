@@ -17,7 +17,7 @@ import threading
 import time
 from pathlib import Path
 from fractions import Fraction
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 FPS = 30
 # libass sizes fonts against Noto Sans Bold's Win ascent + descent (1519
@@ -63,7 +63,7 @@ def validate(project, assets):
     for track in tracks:
         if not isinstance(track, dict) or track.get("kind") not in {"video", "audio", "text"}:
             raise ValueError("Tracks must be video, audio, or text.")
-        if set(track) - {"id", "name", "kind", "locked", "hidden", "muted", "clips"}:
+        if set(track) - {"id", "name", "kind", "locked", "hidden", "muted", "clips", "transitions"}:
             raise ValueError("This editor cannot render the supplied track properties.")
         identifier = track.get("id")
         if not isinstance(identifier, str) or not 1 <= len(identifier) <= 100 or identifier in all_ids:
@@ -145,6 +145,66 @@ def validate(project, assets):
                     raise ValueError("Visual fade requires visual media and 1–300 integer frames.")
                 if kind == "audio-fade" and (track["kind"] == "text" or not number(p["seconds"], .01, 10)):
                     raise ValueError("Audio fade blocks require media and a duration of 0.01–10 seconds.")
+    # Validate transitions only after all clip and block IDs are known. Tracks
+    # are non-overlapping, so interval searches avoid a clips × transitions scan.
+    total_transitions = 0
+    for track in tracks:
+        transitions = track.get("transitions", [])
+        if not isinstance(transitions, list) or len(transitions) > 1000:
+            raise ValueError("Use at most 1,000 transitions per track.")
+        total_transitions += len(transitions)
+    if total_transitions > 10000:
+        raise ValueError("Use at most 10,000 transitions per project.")
+    lower_indexes = []
+    for track in tracks:
+        if track["kind"] == "video" and not track["hidden"]:
+            ordered = sorted(track["clips"], key=lambda clip: clip["startFrame"])
+            lower_indexes.append(([clip["startFrame"] for clip in ordered],
+                                  [clip["startFrame"] + clip["durationFrames"] for clip in ordered]))
+        else:
+            lower_indexes.append(None)
+    for index, track in enumerate(tracks):
+        transitions = track.get("transitions", [])
+        if transitions and track["kind"] != "video":
+            raise ValueError("Visual dissolves require a video track.")
+        clips = {clip["id"]: clip for clip in track["clips"]}
+        seams = set()
+        for transition in transitions:
+            if not isinstance(transition, dict) or set(transition) != {"id", "kind", "version", "fromClipId", "toClipId", "durationFrames"}:
+                raise ValueError("Unsupported transition properties.")
+            identifier = transition["id"]
+            if not isinstance(identifier, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", identifier) or identifier in all_ids:
+                raise ValueError("Transition IDs must be unique and use ASCII letters, digits, underscores, or hyphens.")
+            all_ids.add(identifier)
+            if transition["kind"] != "cross-dissolve" or not number(transition["version"], 1, 1):
+                raise ValueError("Unknown transition or unsupported transition version.")
+            duration = transition["durationFrames"]
+            if not number(duration, 1, 300) or not float(duration).is_integer():
+                raise ValueError("A visual dissolve must last 1–300 whole frames.")
+            a_id, b_id = transition["fromClipId"], transition["toClipId"]
+            if not isinstance(a_id, str) or not isinstance(b_id, str) or a_id == b_id or a_id not in clips or b_id not in clips:
+                raise ValueError("A visual dissolve must reference two clips on the same track.")
+            a, b = clips[a_id], clips[b_id]
+            seam = a["startFrame"] + a["durationFrames"]
+            if seam != b["startFrame"] or duration > a["durationFrames"]:
+                raise ValueError("A visual dissolve requires adjacent clips and enough outgoing frames.")
+            if (a_id, b_id) in seams:
+                raise ValueError("Use at most one visual dissolve at a clip boundary.")
+            seams.add((a_id, b_id))
+            incoming = assets[b["assetId"]]
+            if incoming["kind"] != "image" and b["sourceInFrame"] < duration:
+                raise ValueError("The incoming clip needs earlier source frames for this visual dissolve.")
+            if any(block["blockId"] == "visual-fade" for block in b["blocks"]):
+                raise ValueError("Remove the incoming visual fade before adding a visual dissolve.")
+            # Flattening against the project background is safe only with no
+            # lower visible video intersecting this transition interval.
+            if not track["hidden"]:
+                for lower in lower_indexes[:index]:
+                    if lower is not None:
+                        starts, ends = lower
+                        candidate = bisect_left(starts, seam) - 1
+                        if candidate >= 0 and ends[candidate] > seam - duration:
+                            raise ValueError("A visual dissolve cannot cover another visible video layer below it. Move or hide the lower footage first.")
     if len(clip_ids) - len(assets) > 10000:
         raise ValueError("Use at most 10,000 clip instances per project.")
     return project
@@ -434,6 +494,8 @@ def render(project, assets, output, progress=lambda value, message: None, check=
     """Render originals in bounded active-clip intervals, then losslessly join."""
     check()
     validate(project, assets)
+    if any(track.get("transitions") for track in project["tracks"]):
+        raise ValueError("Visual dissolves are not available for export yet. Remove them before exporting.")
     assets = refresh_image_dimensions(project, assets, check)
     validate_scaled_title_exports(project)
     visible = [(t, c) for t in project["tracks"] if not t["hidden"] for c in t["clips"]]

@@ -144,6 +144,11 @@ class EditorService:
                 project["assets"] = [self.public_asset(project_id, a) for a in known.values()]
                 project["createdAt"] = old["createdAt"]
                 editor_render.validate(project, known)
+                # The declarative format is being developed in isolation. Until
+                # preview and removal are implemented, do not persist a graph
+                # that the editor would display as an ordinary hard cut.
+                if any(track.get("transitions") for track in project["tracks"]):
+                    raise ValueError("Visual dissolves are not available in the editor yet. Remove them before saving.")
             except (ValueError, TypeError, KeyError, RecursionError) as error:
                 raise HTTPException(422, str(error) or "Invalid editor project.") from None
             return self.put(project, owner, incoming["revision"])
