@@ -176,6 +176,49 @@ try {
   current = await graph(); videoTrack = current.tracks.find(track => track.kind === "video");
   assert.deepEqual(videoTrack.clips[0].blocks.map(block => block.blockId).sort(), ["caption-pop", "punch-in"]);
 
+  // Copy the selected clip, including its editable blocks, into an empty range.
+  const copiedSource = structuredClone(videoTrack.clips[0]);
+  await page.locator(`[data-clip-id="${copiedSource.id}"]`).click();
+  await page.getByRole("button", { name: "Copy selected clip", exact: true }).click();
+  const inputCopyPrevented = await page.getByLabel("Project name", { exact: true }).evaluate(input => {
+    const event = new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true, cancelable: true });
+    input.dispatchEvent(event); return event.defaultPrevented;
+  });
+  assert.equal(inputCopyPrevented, false, "text fields retain ordinary clipboard shortcuts");
+  const projectName = page.getByLabel("Project name", { exact: true });
+  await projectName.selectText(); await page.keyboard.press("Control+c"); await page.keyboard.press("Control+v");
+  assert.equal(await projectName.inputValue(), "Browser editor acceptance", "native text copy and paste work while the editor clipboard is populated");
+  await saved();
+  await page.getByRole("button", { name: "Go to end", exact: true }).click();
+  await page.keyboard.press("Control+v"); await saved();
+  let copiedGraph = await graph();
+  let pasted = copiedGraph.tracks.flatMap(track => track.clips).find(clip => !videoTrack.clips.some(original => original.id === clip.id));
+  assert.ok(pasted); assert.equal(pasted.startFrame, 240);
+  assert.deepEqual([pasted.assetId, pasted.sourceInFrame, pasted.durationFrames], [copiedSource.assetId, copiedSource.sourceInFrame, copiedSource.durationFrames]);
+  assert.deepEqual(pasted.blocks.map(block => block.blockId), copiedSource.blocks.map(block => block.blockId));
+  assert.ok(pasted.blocks.every(block => !copiedSource.blocks.some(original => original.id === block.id)));
+  assert.equal(await page.locator(`[data-clip-id="${pasted.id}"]`).evaluate(node => node.classList.contains("is-selected")), true);
+  await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+  assert.deepEqual(timings(await graph()), timings(current), "one undo removes the pasted clip");
+  await page.getByRole("button", { name: "Redo", exact: true }).click(); await saved();
+  assert.ok((await graph()).tracks.flatMap(track => track.clips).some(clip => clip.id === pasted.id));
+  await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+
+  // Keyboard copy and button paste also work, and an overlap leaves selection intact.
+  await page.locator(`[data-clip-id="${copiedSource.id}"]`).click();
+  await page.keyboard.press("Control+c");
+  await seekPreview(copiedSource.startFrame);
+  await page.getByRole("button", { name: "Paste clip at playhead", exact: true }).click();
+  assert.match(await page.locator(".edit-error[role=alert]").textContent(), /cannot overlap/);
+  assert.equal(await page.locator(`[data-clip-id="${copiedSource.id}"]`).evaluate(node => node.classList.contains("is-selected")), true);
+  assert.deepEqual(timings(await graph()), timings(current));
+  await page.getByRole("button", { name: "Dismiss error", exact: true }).click();
+  await page.getByRole("button", { name: "Go to end", exact: true }).click();
+  await page.getByRole("button", { name: "Paste clip at playhead", exact: true }).click(); await saved();
+  copiedGraph = await graph(); pasted = copiedGraph.tracks.flatMap(track => track.clips).find(clip => !videoTrack.clips.some(original => original.id === clip.id));
+  assert.ok(pasted); assert.equal(pasted.startFrame, 240);
+  await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByLabel("Import media file", { exact: true }).setInputFiles({ name: "test-music.wav", mimeType: "audio/wav", buffer: musicWav() });
   await page.locator(".edit-asset.is-selected").filter({ hasText: "test-music.wav" }).waitFor({ timeout: 30000 });
@@ -215,7 +258,7 @@ try {
     const transfer = new DataTransfer(); transfer.setData("application/x-cutlist-edit", JSON.stringify({ type: "asset", assetId: asset.id, sourceInFrame: asset.durationFrames - 1, durationFrames: 2 }));
     const rect = lane.getBoundingClientRect(); lane.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: transfer, clientX: rect.left + 400, clientY: rect.top + 40 }));
   }, sampleAsset);
-  assert.match(await page.getByRole("alert").textContent(), /past the recording/);
+  assert.match(await page.locator(".edit-error[role=alert]").textContent(), /past the recording/);
   assert.deepEqual(timings(await graph()), beforeGestures);
   await page.getByRole("button", { name: "Dismiss error", exact: true }).click();
   // A cancelled native session cannot route its remaining payload through the canvas.

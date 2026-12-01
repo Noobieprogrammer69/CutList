@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import ThemeToggle from "../theme-toggle";
 import { uploadMedia } from "../upload";
-import { applyCommand, commit, createHistory, createProject, MAX_PROJECT_FRAMES, newId, projectDuration, redo, undo, validateProject, type Asset, type Clip, type Command, type History, type Project, type Track } from "./model";
+import { applyCommand, commit, copyClip, createHistory, createProject, MAX_PROJECT_FRAMES, newId, projectDuration, redo, undo, validateProject, type Asset, type Clip, type Clipboard, type Command, type History, type Project, type Track } from "./model";
 import { BLOCK_REGISTRY, getBlock } from "./blocks";
 import { reloadSavedProject, WorkspaceOperationGate } from "./recovery";
 import ImportRecovery from "./import-recovery";
@@ -37,6 +37,7 @@ export default function EditorWorkspace() {
   const workspaceOperation = useRef(new WorkspaceOperationGate());
   const [loaded, setLoaded] = useState(false), [projects, setProjects] = useState<ProjectSummary[]>([]);
   const [selectedAsset, setSelectedAsset] = useState(""), [selection, setSelection] = useState("");
+  const [clipboard, setClipboard] = useState<Clipboard | null>(null);
   const [sourceIn, setSourceIn] = useState(0), [sourceOut, setSourceOut] = useState(10);
   const [transcriptSearch, setTranscriptSearch] = useState(""), [transcriptPage, setTranscriptPage] = useState(0);
   const [frame, setFrame] = useState(0), [playing, setPlaying] = useState(false), [zoom, setZoom] = useState(42);
@@ -82,9 +83,19 @@ export default function EditorWorkspace() {
   const playbackError = useCallback((message: string) => { setError(message); setPlaying(false); }, []);
   const markDirty = useCallback(() => { dirtyRef.current = true; setDirty(true); setSaved("Unsaved changes"); }, []);
   const command = useCallback((operation: Command) => {
-    try { if (!initialized.current || recoveryPending.current || switchingProject.current) { setError("Resolve the recovery draft or finish opening the project before editing."); return; } timelineCancel.current(); setError(""); const next = commit(historyRef.current, operation); if (next === historyRef.current) return; historyRef.current = next; setHistory(next); markDirty(); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : "The edit could not be applied."); }
+    try { if (!initialized.current || recoveryPending.current || switchingProject.current) { setError("Resolve the recovery draft or finish opening the project before editing."); return false; } timelineCancel.current(); setError(""); const next = commit(historyRef.current, operation); if (next === historyRef.current) return false; historyRef.current = next; setHistory(next); markDirty(); return true; }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "The edit could not be applied."); return false; }
   }, [markDirty]);
+  const copySelection = useCallback(() => {
+    if (!initialized.current || recoveryPending.current || switchingProject.current || !selection) return;
+    try { setClipboard(copyClip(historyRef.current.present, selection)); setError(""); setNotice("Clip copied. Move the playhead, then paste into an empty range on the first unlocked compatible track."); }
+    catch (reason) { setError(reason instanceof Error ? reason.message : "The clip could not be copied."); }
+  }, [selection]);
+  const pasteAtPlayhead = useCallback(() => {
+    if (!clipboard || clipboard.projectId !== historyRef.current.present.id) return;
+    const id = newId("clip");
+    if (command({ type: "paste", clipboard, startFrame: frame, id })) { setPlaying(false); setSelection(id); setNotice(`Clip pasted at ${clock(frame)}.`); }
+  }, [clipboard, command, frame]);
   const updateHistory = (action: "undo" | "redo") => { if (recoveryPending.current || switchingProject.current) return; timelineCancel.current(); const next = action === "undo" ? undo(historyRef.current) : redo(historyRef.current); if (next === historyRef.current) return; historyRef.current = next; setHistory(next); markDirty(); };
 
   function stopAutoScroll() { if (autoScroll.current) cancelAnimationFrame(autoScroll.current.raf); autoScroll.current = null; }
@@ -152,7 +163,7 @@ export default function EditorWorkspace() {
     validateProject(value);
     if (dirtyRef.current && !replaceDirty) throw new Error("Save or download your current draft before opening another project.");
     sourcePlayer.current?.pause();
-    setPlaying(false); setFrame(0); setSelection(""); setFocusedClip(""); setGestureClip(""); pendingZoomScroll.current = null; if (timelineScroll.current) timelineScroll.current.scrollLeft = 0; recoveryPending.current = false; setRecovery(null); setRender(null); setError("");
+    setPlaying(false); setFrame(0); setSelection(""); setClipboard(current => current?.projectId === value.id ? current : null); setFocusedClip(""); setGestureClip(""); pendingZoomScroll.current = null; if (timelineScroll.current) timelineScroll.current.scrollLeft = 0; recoveryPending.current = false; setRecovery(null); setRender(null); setError("");
     revision.current = value.revision; lockedConflict.current = false;
     const next = createHistory(value); historyRef.current = next; setHistory(next); dirtyRef.current = false; setDirty(false); initialized.current = true; setLoaded(true); setSaved("All changes saved"); setSelectedAsset(value.assets[0]?.id || "");
     try { const draft = JSON.parse(localStorage.getItem(DRAFT + value.id) || "null"); if (draft?.project?.id === value.id && JSON.stringify(draft.project) !== JSON.stringify(value)) { recoveryPending.current = true; setRecovery(draft); } } catch { /* Malformed recovery data is ignored. */ }
@@ -219,7 +230,7 @@ export default function EditorWorkspace() {
   }, []);
   useEffect(() => { if (!playing) return; const start = performance.now(), startFrame = frame; let raf = 0; const tick = () => { const next = startFrame + Math.floor((performance.now() - start) * 30 / 1000); if (next >= duration) { setFrame(duration); setPlaying(false); return; } setFrame(next); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [playing, duration]);
   useEffect(() => { if (!render || !["queued", "running", "processing"].includes(render.status)) return; const timer = setTimeout(async () => { try { setRender(await request<RenderJob>(`${base}/exports/${render.id}`)); } catch (reason) { setError(String(reason)); setRender(null); } }, 750); return () => clearTimeout(timer); }, [render, base]);
-  useEffect(() => { const key = (event: KeyboardEvent) => { if (event.defaultPrevented || recoveryPending.current || switchingProject.current) return; const target = event.target as HTMLElement; if (target.matches("input,textarea,select,[contenteditable]")) return; if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); updateHistory(event.shiftKey ? "redo" : "undo"); } else if (event.code === "Space") { if (target.closest("button,a[href]")) return; event.preventDefault(); if (duration) { if (frame >= duration) { setFrame(0); revealTimelineFrame(0); } setPlaying(value => !value); } } else if (event.key === "Delete" && selection) command({ type: "delete", clipId: selection, ripple: false }); else if (event.key === "Escape") { setSelection(""); setTransformDraft(null); setDropPreview(null); } }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [selection, duration, frame, command, zoom, contentFrames]);
+  useEffect(() => { const key = (event: KeyboardEvent) => { if (event.defaultPrevented || event.isComposing || recoveryPending.current || switchingProject.current) return; const target = event.target as HTMLElement; if (target.closest("input,textarea,select,[contenteditable]:not([contenteditable='false'])")) return; const mod = (event.ctrlKey || event.metaKey) && !event.altKey; const letter = event.key.toLowerCase(); if (mod && !event.shiftKey && letter === "c" && selection && window.getSelection()?.isCollapsed !== false) { event.preventDefault(); copySelection(); } else if (mod && !event.shiftKey && letter === "v" && clipboard?.projectId === historyRef.current.present.id) { event.preventDefault(); pasteAtPlayhead(); } else if (mod && letter === "z") { event.preventDefault(); updateHistory(event.shiftKey ? "redo" : "undo"); } else if (event.code === "Space") { if (target.closest("button,a[href]")) return; event.preventDefault(); if (duration) { if (frame >= duration) { setFrame(0); revealTimelineFrame(0); } setPlaying(value => !value); } } else if (event.key === "Delete" && selection) command({ type: "delete", clipId: selection, ripple: false }); else if (event.key === "Escape") { setSelection(""); setTransformDraft(null); setDropPreview(null); } }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [selection, duration, frame, command, zoom, contentFrames, clipboard, copySelection, pasteAtPlayhead]);
   useEffect(() => { if (asset) { setTranscriptPage(0); setTranscriptSearch(""); setSourceIn(0); setSourceOut(Math.min(10, seconds(asset.durationFrames))); } }, [selectedAsset]);
 
   function beginMediaOperation() {
@@ -416,6 +427,7 @@ export default function EditorWorkspace() {
     <nav inert={!loaded || switching || !!recovery} className="edit-toolbar" aria-label="Editor tools">
       <button aria-expanded={leftOpen} onClick={() => setLeftOpen(!leftOpen)}>☰ Library</button><button aria-expanded={rightOpen} onClick={() => setRightOpen(!rightOpen)}>Properties ☷</button>
       <span className="edit-separator"/><button aria-label="Undo" disabled={!history.past.length} onClick={() => updateHistory("undo")}>↶ Undo</button><button aria-label="Redo" disabled={!history.future.length} onClick={() => updateHistory("redo")}>↷ Redo</button>
+      <span className="edit-separator"/><button aria-label="Copy selected clip" aria-keyshortcuts="Control+C Meta+C" title="Copy selected clip (Ctrl/Cmd+C)" disabled={!selectedClip} onClick={copySelection}>Copy</button><button aria-label="Paste clip at playhead" aria-keyshortcuts="Control+V Meta+V" title="Paste at playhead (Ctrl/Cmd+V)" disabled={!clipboard || clipboard.projectId !== project.id} onClick={pasteAtPlayhead}>Paste</button>
       <span className="edit-toolbar-hint">Drag footage into the timeline. Every edit stays reversible.</span><a href="/">Find clips</a>
     </nav>
     {error && <div className="edit-message edit-error" role="alert">{error}<button aria-label="Dismiss error" onClick={() => setError("")}>×</button>{lockedConflict.current && <button onClick={() => void reloadConflictedProject()} disabled={switching}>Download draft & reload saved project</button>}</div>}
@@ -486,7 +498,7 @@ export default function EditorWorkspace() {
         })}
       </div>
       <p className={`edit-timeline-feedback ${dropPreview && !dropPreview.plan.valid ? "is-invalid" : ""}`} role="status" aria-live="polite">{dropPreview ? dropPreview.plan.valid ? `${dropPreview.plan.command.type === "apply-block" ? "Apply block" : dropPreview.plan.command.type === "reorder" ? "Reorder clip" : "Place clip"} at ${clock(dropPreview.plan.startFrame)} · ${clock(dropPreview.plan.durationFrames)} long${dropPreview.plan.snapped ? " · snapped" : ""}` : dropPreview.plan.reason : trimPreview ? trimPreview.plan.valid ? `Trim: ${clock(trimPreview.plan.startFrame)} to ${clock(trimPreview.plan.startFrame + trimPreview.plan.durationFrames)}. Release to apply; Escape cancels.` : trimPreview.plan.reason : "Drag to an empty range to move, or onto another clip to reorder. Overlap is allowed across tracks."}</p>
-      <p className="edit-timeline-note" id="edit-timeline-gesture-help">Drag clip edges to trim. Arrow keys on an edge: one frame; Shift + arrows: one second. Hold Shift while dragging to bypass snapping. Escape cancels. Source footage stays untouched.</p>
+      <p className="edit-timeline-note" id="edit-timeline-gesture-help">Drag clip edges to trim. Arrow keys on an edge: one frame; Shift + arrows: one second. Copy a selected clip with Ctrl/Cmd+C and paste at the playhead with Ctrl/Cmd+V. Hold Shift while dragging to bypass snapping. Escape cancels. Source footage stays untouched.</p>
     </section>
   </div>;
 }
