@@ -420,6 +420,8 @@ def install(app, store, data, root, maximum=None, executor=None):
             if any(len(c.text) > 10000 for c in cues):
                 raise ValueError("Each caption cue must contain at most 10,000 characters.")
             asset["captions"] = [{"startFrame": round(c.start * 30), "endFrame": min(asset["durationFrames"], round(c.end * 30)), "text": c.text} for c in cues if round(c.start * 30) < asset["durationFrames"] and round(c.end * 30) > round(c.start * 30)]
+            if not asset["captions"]:
+                raise ValueError("No caption cues fall within the source recording at frame precision. Check the caption timings.")
             with service.lock:
                 project = service.owned(project_id, request.state.owner)
                 assets = service.assets(project_id)
