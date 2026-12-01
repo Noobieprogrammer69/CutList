@@ -131,3 +131,7 @@ UI-006 editor_ui handed off92db0df, independent review approved; lead integrated
 UI-007 editor_ui owns new tests/editor-resumable-upload-browser.mjs in /tmp/cutlist-resumable-upload-browser. clipboard_review read-only investigates intermittent editor browser autoscroll assertion.
 
 Current: clipboard_review owns QA-005 timeline test in /tmp/cutlist-drag-preview-test; editor_ui independently reviewed it without edits. specialists investigates MED-008 parity in an isolated worktree; lead owns shared checkpoints and integration.
+
+UI-008 editor_ui assigned an isolated proactive scaled-title export warning; exact guard parity and independent review required.
+
+QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.

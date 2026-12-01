@@ -171,3 +171,7 @@ MED-007 scoped guard 03a2869 completed after independent review, root5/5, agent 
 UI-007 completed: real browser resumed 8MiB-offset upload after network failure/reload and verified bytes; guidance, cancellation and server errors verified in agent and root runs; TypeScript and independent review passed.
 
 QA-005 IN_PROGRESS: an independent review requested stronger proof of ghost alignment through continued scrolling. MED-008 IN_PROGRESS: next preview/export mismatch under investigation. UI-007 is complete with independent browser test and review.
+
+UI-007 verified milestone pushed non-force to existing GitHub development/editor-reliability at ba911ae after reviewing changed paths and common credential patterns; bundle verified through ba911ae. MED-008 is investigating literal ASS punctuation changes; QA-005 stronger test in progress.
+
+QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.

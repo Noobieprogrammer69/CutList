@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "QA-005",
+  "currentTask": "MED-008",
   "tasks": [
     {
       "id": "REC-001",
@@ -575,9 +575,11 @@
         "ENG-002"
       ],
       "acceptance": "Real browser test proves the drag ghost remains aligned through continued auto-scroll and cleans up on cancellation; independent review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Agent proposed 87386d6 and focused browser test passed twice; independent UI review identified a coverage gap and requested a second alignment after further scroll."
+        "Agent proposed 87386d6 and focused browser test passed twice; independent UI review identified a coverage gap and requested a second alignment after further scroll.",
+        "Agent follow-up 408b927 captures initial aligned scroll and requires 80px further scroll with ghost aligned; focused Chromium passed once, independent review pending.",
+        "Follow-up 408b927 independently approved by editor_ui, integrated 16c828e/053131c; focused real Chromium passed, syntax check passed. Full suite was previously green; no full rerun of this test-only fix claimed."
       ]
     },
     {
@@ -592,7 +594,23 @@
       "status": "IN_PROGRESS",
       "validation": [
         "Read-only investigation assigned; no result claimed.",
-        "Specialist isolated worktree /tmp/cutlist-ass-escape, development/ass-text-escaping; investigating literal brace and backslash substitution; reproduction/fix pending."
+        "Specialist isolated worktree /tmp/cutlist-ass-escape, development/ass-text-escaping; investigating literal brace and backslash substitution; reproduction/fix pending.",
+        "Real before/after renders reproduce substitution of braces and backslashes; candidate FFmpeg/libass escape displays ASCII and literal override-like text at center; regression work active."
+      ]
+    },
+    {
+      "id": "UI-008",
+      "phase": 2,
+      "title": "Surface unsupported scaled-title export before rendering",
+      "owner": "editor_ui",
+      "dependencies": [
+        "MED-007"
+      ],
+      "acceptance": "Accurate, accessible editor warning for titles that fail the existing render guard, without blocking editing, with focused tests and independent review",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Assigned isolated investigation and implementation; no results claimed.",
+        "Isolated worktree /tmp/cutlist-title-export-guidance, branch agent/title-export-guidance. Advisory only; cross-language parity against renderer required."
       ]
     }
   ],
@@ -768,12 +786,16 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "QA-005"
+        "UI-008"
       ],
-      "worktree": "/tmp/cutlist-resumable-upload-browser",
-      "branch": "agent/resumable-upload-browser",
-      "active": false,
-      "files": []
+      "worktree": "/tmp/cutlist-title-export-guidance",
+      "branch": "agent/title-export-guidance",
+      "active": true,
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "app/editor/title-export-guidance.ts",
+        "tests/editor-title-export-guidance.mjs"
+      ]
     },
     {
       "id": "specialists",
@@ -795,7 +817,7 @@
       ],
       "worktree": "/tmp/cutlist-drag-preview-test",
       "branch": "development/drag-preview-test-stability",
-      "active": true,
+      "active": false,
       "files": [
         "tests/editor-browser.mjs"
       ]

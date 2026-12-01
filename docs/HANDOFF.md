@@ -119,3 +119,9 @@ UI-007 integrated browser test0bf7945, guidance c6889cb, npm command a038b89. Is
 UI-007 COMPLETED: root independently reran npm run test:editor:upload-resume exit0, confirming agent browser result and helpful network guidance; cancellation/server validation remain distinct. Added npm command a038b89. Agent and reviewer inactive; ghost-test stabilization remains active. Small free-port binding race in isolated test harness remains.
 
 UI-007 complete and independently retested; upload recovery changes await milestone push. QA-005 is active in /tmp/cutlist-drag-preview-test (development/drag-preview-test-stability); independent review requested verifying ghost alignment after further scrolling, not merely its first appearance. MED-008 read-only preview/export parity investigation assigned to specialists. Lead owns documentation/integration.
+
+UI-007 verified milestone pushed non-force to existing GitHub development/editor-reliability at ba911ae after reviewing changed paths and common credential patterns; bundle verified through ba911ae. MED-008 is investigating literal ASS punctuation changes; QA-005 stronger test in progress.
+
+UI-008 editor_ui assigned an isolated proactive scaled-title export warning; exact guard parity and independent review required.
+
+QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.
