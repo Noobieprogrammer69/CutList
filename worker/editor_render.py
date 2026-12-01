@@ -28,6 +28,7 @@ BLOCKS = {
     "caption-pop": {"color": "#FFFFFF", "size": 40, "x": .5, "y": .86},
     "punch-in": {"scale": 1.15},
     "audio-fade": {"seconds": .3},
+    "grayscale": {},
 }
 HEX = re.compile(r"#[a-fA-F0-9]{6}\Z")
 
@@ -111,11 +112,11 @@ def validate(project, assets):
             if "textSize" in clip and not number(clip["textSize"], 12, 200):
                 raise ValueError("Text size must be between 12 and 200 pixels.")
             blocks = clip.get("blocks")
-            if not isinstance(blocks, list) or len(blocks) > 3:
+            if not isinstance(blocks, list) or len(blocks) > 4:
                 raise ValueError("Use at most one of each supported block per clip.")
             seen = set()
             for block in blocks:
-                if not isinstance(block, dict) or block.get("blockId") not in BLOCKS or block.get("version") != 1:
+                if not isinstance(block, dict) or block.get("blockId") not in BLOCKS or (type(block.get("version")) is not int or block["version"] != 1):
                     raise ValueError("Unknown Smart Edit Block or unsupported block version.")
                 if set(block) != {"id", "blockId", "version", "parameters"}:
                     raise ValueError("Unsupported Smart Edit Block properties.")
@@ -137,6 +138,8 @@ def validate(project, assets):
                     raise ValueError("Caption blocks require video and valid color, size, and canvas position.")
                 if kind == "punch-in" and (track["kind"] != "video" or not number(p["scale"], 1, 3)):
                     raise ValueError("Punch-in blocks require visual media and scale 1–3.")
+                if kind == "grayscale" and track["kind"] != "video":
+                    raise ValueError("Grayscale blocks require visual media on a video track.")
                 if kind == "audio-fade" and (track["kind"] == "text" or not number(p["seconds"], .01, 10)):
                     raise ValueError("Audio fade blocks require media and a duration of 0.01–10 seconds.")
     if len(clip_ids) - len(assets) > 10000:
@@ -461,7 +464,11 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                         # Convert before trimming so frames spanning the in-point
                         # can survive fractional-rate and variable-rate sources.
                         offset = offsets[index]
-                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
+                        # CSS grayscale(1) is a luminance matrix in sRGB. Apply
+                        # it per visual layer, preserving alpha before overlay;
+                        # captions and unrelated tracks stay in their own colors.
+                        gray = ",format=rgba,colorchannelmixer=rr=.2126:rg=.7152:rb=.0722:gr=.2126:gg=.7152:gb=.0722:br=.2126:bg=.7152:bb=.0722" if params(clip, "grayscale") is not None else ""
+                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1{gray}[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
                         picture = f"p{index}"
                     if asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
                         gain = str(clip.get("volume", 1))
