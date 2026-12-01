@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "MED-008",
+  "currentTask": "UI-008",
   "tasks": [
     {
       "id": "REC-001",
@@ -591,11 +591,12 @@
         "MED-007"
       ],
       "acceptance": "Reproduce a concrete supported preview/export mismatch and document or correct it with focused real-render regression and independent review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
         "Read-only investigation assigned; no result claimed.",
         "Specialist isolated worktree /tmp/cutlist-ass-escape, development/ass-text-escaping; investigating literal brace and backslash substitution; reproduction/fix pending.",
-        "Real before/after renders reproduce substitution of braces and backslashes; candidate FFmpeg/libass escape displays ASCII and literal override-like text at center; regression work active."
+        "Real before/after renders reproduce substitution of braces and backslashes; candidate FFmpeg/libass escape displays ASCII and literal override-like text at center; regression work active.",
+        "Agent 741c1ff integrated c398a44; lead and independent reviewer each ran new actual-render suite 5/5. Agent caption timing suite10/10 and API/media14/14; two independent reviews. Tested literal ASCII braces/backslashes, override-like strings, LF and literal backslash-N in title/caption renders. Pixel checks are indirect, not OCR; complex scripts, line-breaking, CR and universal parity remain limitations."
       ]
     },
     {
@@ -611,6 +612,20 @@
       "validation": [
         "Assigned isolated investigation and implementation; no results claimed.",
         "Isolated worktree /tmp/cutlist-title-export-guidance, branch agent/title-export-guidance. Advisory only; cross-language parity against renderer required."
+      ]
+    },
+    {
+      "id": "MED-009",
+      "phase": 2,
+      "title": "Add adversarial literal subtitle rendering regression",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "MED-008"
+      ],
+      "acceptance": "Actual renders of backslash/brace combinations and override-like text remain centered and literal within documented pixel-test limits; independent review",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Independent reviewer probed five adversarial combinations in real renders; committed regression assigned separately."
       ]
     }
   ],
@@ -804,7 +819,7 @@
       ],
       "worktree": "/tmp/cutlist-ass-escape",
       "branch": "development/ass-text-escaping",
-      "active": true,
+      "active": false,
       "files": [
         "worker/editor_render.py",
         "worker/tests/test_editor_ass_escape.py"
@@ -813,13 +828,13 @@
     {
       "id": "clipboard_review",
       "taskIds": [
-        "QA-005"
+        "MED-009"
       ],
       "worktree": "/tmp/cutlist-drag-preview-test",
       "branch": "development/drag-preview-test-stability",
-      "active": false,
+      "active": true,
       "files": [
-        "tests/editor-browser.mjs"
+        "worker/tests/test_editor_ass_adversarial.py"
       ]
     }
   ]

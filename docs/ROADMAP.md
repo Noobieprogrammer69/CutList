@@ -36,3 +36,7 @@ December1 developer-tool verification RTK-001 completed separately from editor p
 
 
 Phase 2 continues: ENG-005 adds undoable timeline copy/paste; UI integration and genuine browser acceptance remain in progress. DEV-002 records reusable native specialist configuration.
+
+## Latest phase-two position
+
+The earlier environment-only browser blocker has been resolved: the isolated editor and discovery browser suites passed, including ENG-005 clipboard editing, and UI-003/004/005 plus QA-004 are completed within their recorded scopes. The first editor milestone remains open because preview/export fidelity is not fully established: the known scaled-title wrapping mismatch has a conservative export guard, and additional punctuation and font/layout cases are under investigation (MED-008). UI-006/007 independently verified import recovery and resumable uploads. QA-005 strengthened auto-scroll ghost coverage. Actual long-recording throughput and the full production SaaS architecture remain unverified or future work. Later phases continue to depend on the editor acceptance gate.

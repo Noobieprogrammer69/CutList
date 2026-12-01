@@ -36,3 +36,5 @@ MED-007: scaled 200% title wraps into two lines in preview and four in export on
 MED-007 mitigation: risky scaled titles are explicitly refused on export to avoid a known layout mismatch; this conservative rule also refuses some fitting narrow ASCII and all scaled non-ASCII. Full wrap parity remains future work. One browser ghost assertion failed under concurrent load and passed alone; independent test-race investigation underway.
 
 UI-007 update: normal resumable chunk interruption/reload/reselect tested successfully and network guidance added. Isolated browser test allocates free ports before binding, leaving a small potential port race.
+
+MED-008: exports now preserve tested literal braces and backslashes while neutralizing ASS overrides; visual tests use dimensions/position, not OCR. Complex scripts, inserted word-joiner effects on wrapping, bare carriage returns and broader Unicode/layout parity remain unverified.

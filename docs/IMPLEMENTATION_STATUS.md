@@ -175,3 +175,5 @@ QA-005 IN_PROGRESS: an independent review requested stronger proof of ghost alig
 UI-007 verified milestone pushed non-force to existing GitHub development/editor-reliability at ba911ae after reviewing changed paths and common credential patterns; bundle verified through ba911ae. MED-008 is investigating literal ASS punctuation changes; QA-005 stronger test in progress.
 
 QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.
+
+MED-008 completed: real preview/export text substitution fixed by safe ASS encoding, integrated c398a44. Root and independent reviewer each passed 5 actual-render tests; agent passed caption parity10 and editor media/API14. Literal punctuation and attack-shaped text checked; no universal glyph/Unicode/wrap parity claimed. UI-008 remains in progress.
