@@ -181,3 +181,9 @@ QA-009 phase gate: lead running full Python regression; editor_ui and clipboard_
 QA-009, UI-001, INT-001 and REV-001 COMPLETED for the scoped first local-editor milestone; 153 Python tests (145 pass/8 optional skip), focused editor suites, TypeScript, build and two independent reviews passed. Phase3 BLOCK-002 now active in a narrow block increment; broad phase2/SaaS not complete.
 
 Phase3 shared contract: grayscale v1, no parameters, free visual block on video tracks (video/image), clip duration; applies to media only, captions/audio unchanged. editor_ui owns frontend registry/model/preview and tests; specialists owns Python validation/render and media tests, separate worktrees. Both raise compatible distinct block cap 3→4. Independent preview/export comparison required before exposure acceptance.
+
+BLOCK-004 backend grayscale agent commit 8db72ce preserved in bundle, 4 focused/29 existing tests passed; review and integrated browser/preview parity pending. Do not expose partially integrated feature.
+
+Grayscale frontend/backend reviewed and integrated f7e239d/d61eab2. Root targeted model3, actual media4 and TypeScript passed; each agent reviewed the other side. Browser/export QA e2cb134 is running separately; BLOCK-003/004 remain TESTING until it passes.
+
+BLOCK-003/BLOCK-004/QA-010 completed: Black & white block applies to video/image media only with declarative v1 empty parameters, undo/redo and serialization. Frontend and backend independently reviewed; root unit3/media4/TypeScript passed, agent and independent reviewer browser/export regression passed (synthetic blue preview RGB18/18/18 vs export17/17/17; yellow caption preserved). Separate RGBA rendering tests pass; single browser fixture is not universal parity. Integrated d61eab2/f7e239d/6e345f5. BLOCK-002 remains active for later block categories.

@@ -812,9 +812,11 @@
         "REV-001"
       ],
       "acceptance": "Declarative grayscale v1 block with no parameters on visual tracks, preview/apply/drag/history/persistence and meaningful tests, independent review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Assigned isolated frontend implementation; no results yet."
+        "Assigned isolated frontend implementation; no results yet.",
+        "Frontend 96ee18c independently reviewed, integrated f7e239d. Root 3/3 grayscale model and TypeScript passed; agent existing model23, gestures13, playback14 passed. Actual browser/export QA pending.",
+        "Integrated browser/export grayscale test passed in agent and independent reviewer runs: drag, undo/redo, reopen, colored captions. Scoped generated blue video, one frame; image alpha covered by renderer unit tests."
       ]
     },
     {
@@ -826,9 +828,28 @@
         "REV-001"
       ],
       "acceptance": "Server validates grayscale v1 visual targets and exports correct clip-only effect with real media tests, explicit preview comparison and independent review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Assigned isolated media implementation; no results yet."
+        "Assigned isolated media implementation; no results yet.",
+        "Agent 8db72ce in /tmp/cutlist-grayscale-render; focused4/4, existing media/caption/frame29/29 passed. Synthetic RGB and alpha, zoom/caption/audio, immutable source, malformed block checks. Independent review and integrated browser parity pending; commit preserved in bundle.",
+        "Independent clipboard_review approved renderer; integrated browser parity remains pending.",
+        "Backend 8db72ce independently reviewed, integrated d61eab2; root 4/4 actual-media/validation tests passed, agent existing media/caption/frame29/29 passed. Actual browser/export QA pending.",
+        "Combined browser/export grayscale test passed independently twice: preview RGB18/18/18, export17/17/17 on generated blue frame, colored captions retained; RGBA/image and other media tested separately."
+      ]
+    },
+    {
+      "id": "QA-010",
+      "phase": 3,
+      "title": "Verify grayscale block end to end",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Actual browser drag/apply/undo/redo/reopen and export comparisons on synthetic media demonstrate scoped grayscale preview/export with colored captions unaffected; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Isolated browser test draft in /tmp/cutlist-grayscale-browser-qa on agent/grayscale-browser-qa; syntax passed. Waiting for integrated frontend and backend; no run claimed.",
+        "Agent test e2cb134 integrated 6e345f5; agent and independent specialist isolated real browser/export runs passed, including drag/apply/undo/redo/fresh-page reopen and colored caption. Single synthetic blue frame; no broad visual parity claim."
       ]
     }
   ],
@@ -1006,9 +1027,9 @@
       "taskIds": [
         "BLOCK-003"
       ],
-      "worktree": "/tmp/cutlist-editor-close-reopen",
-      "branch": "agent/editor-close-reopen",
-      "active": true,
+      "worktree": "/tmp/cutlist-grayscale-frontend",
+      "branch": "agent/grayscale-frontend",
+      "active": false,
       "files": [
         "app/editor/blocks.ts",
         "app/editor/model.ts",
@@ -1020,9 +1041,9 @@
       "taskIds": [
         "BLOCK-004"
       ],
-      "worktree": "/tmp/cutlist-caption-onset",
-      "branch": "development/caption-onset-investigation",
-      "active": true,
+      "worktree": "/tmp/cutlist-grayscale-render",
+      "branch": "development/grayscale-render",
+      "active": false,
       "files": [
         "worker/editor_render.py"
       ]
@@ -1030,12 +1051,14 @@
     {
       "id": "clipboard_review",
       "taskIds": [
-        "QA-009"
+        "QA-010"
       ],
-      "worktree": "/tmp/cutlist-ass-adversarial",
-      "branch": "development/ass-adversarial-render",
-      "active": true,
-      "files": []
+      "worktree": "/tmp/cutlist-grayscale-browser-qa",
+      "branch": "agent/grayscale-browser-qa",
+      "active": false,
+      "files": [
+        "tests/editor-grayscale-browser.mjs"
+      ]
     }
   ]
 }

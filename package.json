@@ -45,7 +45,9 @@
     "test:editor:title-warning:browser": "node tests/editor-title-export-warning-browser.mjs",
     "test:editor:layer-order": "node tests/editor-layer-order-browser.mjs",
     "test:editor:milestone-parity": "node tests/editor-milestone-parity-browser.mjs",
-    "test:editor:caption-onset": "node tests/editor-caption-onset-browser.mjs"
+    "test:editor:caption-onset": "node tests/editor-caption-onset-browser.mjs",
+    "test:editor:grayscale": "node tests/editor-grayscale.mjs",
+    "test:editor:grayscale:browser": "node tests/editor-grayscale-browser.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

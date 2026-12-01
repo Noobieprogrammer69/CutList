@@ -225,3 +225,11 @@ MED-012 completed: agent and independent reviewer passed normal/trim/section cap
 ## First local-editor milestone accepted
 
 The eleven requested interactions passed in a real browser, including real MP4/SRT upload and closing/reopening the saved project in a fresh page within the same context. Independent preview/export tests cover sampled cut, layering and caption-onset cases with stated tolerances. Full regression: 153 Python tests, 145 passed and eight optional model skips; timeline23, gestures13, viewport12, playback14, recovery8 and checkpoint8 passed; TypeScript and production build passed. This does not complete the entire phase-2 feature inventory, prove sample-accurate A/V or every codec/font, benchmark 7–15 hour footage, or provide production accounts/security. Scaled-title guard remains conservative. Phase 3 begins in small tested blocks.
+
+Scoped first-editor milestone and MED-012 pushed non-force to GitHub development/editor-reliability at ba52e10 after path/credential checks; bundle verified. BLOCK-003 frontend /tmp/cutlist-grayscale-frontend and BLOCK-004 renderer /tmp/cutlist-grayscale-render in progress.
+
+Grayscale frontend/backend reviewed and integrated f7e239d/d61eab2. Root targeted model3, actual media4 and TypeScript passed; each agent reviewed the other side. Browser/export QA e2cb134 is running separately; BLOCK-003/004 remain TESTING until it passes.
+
+BLOCK-003/BLOCK-004/QA-010 completed: Black & white block applies to video/image media only with declarative v1 empty parameters, undo/redo and serialization. Frontend and backend independently reviewed; root unit3/media4/TypeScript passed, agent and independent reviewer browser/export regression passed (synthetic blue preview RGB18/18/18 vs export17/17/17; yellow caption preserved). Separate RGBA rendering tests pass; single browser fixture is not universal parity. Integrated d61eab2/f7e239d/6e345f5. BLOCK-002 remains active for later block categories.
+
+Phase3 grayscale increment production build passed on integrated source.
