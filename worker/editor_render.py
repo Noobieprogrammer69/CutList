@@ -20,6 +20,9 @@ from fractions import Fraction
 from bisect import bisect_right
 
 FPS = 30
+# libass sizes fonts against Noto Sans Bold's Win ascent + descent (1519
+# units), whereas browser CSS uses its 1000-unit em. Match CSS pixel sizing.
+ASS_CSS_FONT_SCALE = 1519 / 1000
 FORMATS = "mov,matroska,mp3,wav,flac,ogg,avi,mpeg,mpegts,aac,png_pipe,jpeg_pipe,webp_pipe"
 BLOCKS = {
     "caption-pop": {"color": "#FFFFFF", "size": 40, "x": .5, "y": .86},
@@ -264,12 +267,12 @@ def subtitles(project, active, assets, start, end, caption_lookups=None):
     if caption_lookups is None:
         caption_lookups = {}
     w, h = project["width"], project["height"]
-    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 0", "[V4+ Styles]", "Format: Name,Fontname,Fontsize,Bold,Italic,PrimaryColour,OutlineColour,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV", f"Style: Default,Noto Sans,40,-1,0,&H00FFFFFF,&H00000000,1,2,0,5,{round(w * .075)},{round(w * .075)},12", "[Events]", "Format: Layer,Start,End,Style,Text"]
+    lines = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 1", "[V4+ Styles]", "Format: Name,Fontname,Fontsize,Bold,Italic,PrimaryColour,OutlineColour,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV", f"Style: Default,Noto Sans,40,-1,0,&H00FFFFFF,&H00000000,1,2,0,5,{round(w * .075)},{round(w * .075)},12", "[Events]", "Format: Layer,Start,End,Style,Text"]
     ordered = [v for v in active if v[0]["kind"] != "text"] + [v for v in active if v[0]["kind"] == "text"]
     for layer, (track, clip) in enumerate(ordered):
         if track["kind"] == "text":
             t = clip["transform"]
-            tags = f"\\an5\\pos({t['x'] * w:.3f},{t['y'] * h:.3f})\\fs{clip.get('textSize', 40) * t['scale']:.3f}\\c{ass_color(clip.get('textColor', '#FFFFFF'))}"
+            tags = f"\\an5\\pos({t['x'] * w:.3f},{t['y'] * h:.3f})\\fs{clip.get('textSize', 40) * t['scale'] * ASS_CSS_FONT_SCALE:.3f}\\c{ass_color(clip.get('textColor', '#FFFFFF'))}"
             lines.append(f"Dialogue: {layer},0:00:00.00,{ass_stamp((end - start) / FPS)},Default,{{{tags}}}{ass_escape(clip['text'])}")
         p = params(clip, "caption-pop")
         if not p:
@@ -286,7 +289,7 @@ def subtitles(project, active, assets, start, end, caption_lookups=None):
             elapsed = (a - onset) / FPS
             initial = 100 + min(1, elapsed / .12) * 6
             remaining = max(0, round((.12 - elapsed) * 1000))
-            tags = f"\\an5\\pos({p['x'] * w:.3f},{p['y'] * h:.3f})\\fs{p['size']}\\c{ass_color(p['color'])}\\fscx{initial:.3f}\\fscy{initial:.3f}"
+            tags = f"\\an5\\pos({p['x'] * w:.3f},{p['y'] * h:.3f})\\fs{p['size'] * ASS_CSS_FONT_SCALE:.3f}\\c{ass_color(p['color'])}\\fscx{initial:.3f}\\fscy{initial:.3f}"
             if remaining:
                 tags += f"\\t(0,{remaining},\\fscx106\\fscy106)"
             lines.append(f"Dialogue: {layer},{ass_frame_stamp(a - start)},{ass_frame_stamp(b - start)},Default,{{{tags}}}{ass_escape(cue['text'])}")
