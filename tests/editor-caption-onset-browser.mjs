@@ -35,7 +35,19 @@ async function ready(url, child) {
   for (let i = 0; i < 300; i++) {
     if (child.spawnError) throw new Error(`Cannot start test server: ${child.spawnError.message}`);
     if (child.exitCode !== null || child.signalCode !== null) throw new Error(`Test server exited: ${child.log}`);
-    try {
+    try { if ((await fetch(url)).ok) return; } catch { /* Starting. */ }
+    await delay(200);
+  }
+  throw new Error(`Test server did not start: ${child.log}`);
+}
+async function stop(child) {
+  if (!child || child.spawnError || child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise(resolve => child.once("exit", resolve));
+  child.kill("SIGTERM"); await Promise.race([exited, delay(5000)]);
+  if (child.exitCode === null && child.signalCode === null) { child.kill("SIGKILL"); await exited; }
+}
+
+try {
   const source = await readFile("worker/tests/fixtures/synthetic-variable-fps.webm");
   const workerPort = await freePort(); let webPort = await freePort();
   while (webPort === workerPort) webPort = await freePort();
