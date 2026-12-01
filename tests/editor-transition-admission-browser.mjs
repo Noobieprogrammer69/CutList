@@ -48,7 +48,9 @@ try{
   await page.reload();await page.getByRole('alert').filter({hasText:'cannot preview yet'}).waitFor();
   assert.equal(await page.locator('[data-preview-clip-id="gate-first"]').count(),0);
   assert.equal(await page.getByRole('button',{name:'Export video'}).isEnabled(),false);
+  assert.equal(await page.getByRole('button',{name:'Project JSON',exact:true}).isEnabled(),false,'cannot download the default empty graph when the saved project failed to open');
   await page.unroute(projectRoute);await page.reload();await saved();
+  assert.equal(await page.getByRole('button',{name:'Project JSON',exact:true}).isEnabled(),true,'project download is restored after a supported project opens');
   // Switching projects also rejects the graph and leaves the open project intact.
   await page.getByRole('tab',{name:'Projects',exact:true}).click();
   await page.getByRole('button',{name:/New project/}).click();
