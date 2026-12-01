@@ -22,3 +22,5 @@ Gesture update: pointer/keyboard edge trims, compatible drop feedback, duration 
 
 
 QA-004: real browser runners now reach the app with authorized localhost access. Editor test stops at an ambiguous role=alert selector; discovery test sees ten benchmark summaries. Investigations in progress; no full browser pass claimed.
+
+Active browser regressions: timeline Escape autoscroll assertion fails (896 to1040 after cancellation); duplicate React keys cause repeated discovery panels. Stale selection after undo fixed in source and independently reviewed; browser rerun pending.
