@@ -287,17 +287,30 @@ try {
   await page.getByLabel("Timeline zoom", { exact: true }).focus(); await page.keyboard.press("End");
   await page.locator(".edit-timeline-scroll").evaluate(node => { node.scrollTop = node.scrollHeight; node.scrollLeft = 0; });
   const scrollBox = await page.locator(".edit-timeline-scroll").boundingBox(), laneBox = await overlayLane.boundingBox(); assert.ok(scrollBox && laneBox);
+  // Chromium can continue its own drag-edge scroll briefly after mouseup. Count
+  // JavaScript writes separately so this checks Cutlist's animation cleanup.
+  await page.evaluate(() => {
+    const node = document.querySelector(".edit-timeline-scroll");
+    const descriptor = Object.getOwnPropertyDescriptor(Element.prototype, "scrollLeft");
+    window.__timelineAutoScrollWrites = 0;
+    Object.defineProperty(node, "scrollLeft", { configurable: true,
+      get() { return descriptor.get.call(this); },
+      set(value) { window.__timelineAutoScrollWrites++; descriptor.set.call(this, value); }
+    });
+  });
   await hoverDrag(page.locator(".edit-range-drag"), overlayLane, scrollBox.x + scrollBox.width - laneBox.x - 5);
   await ghost.waitFor(); const beforeScrollGhost = await ghost.evaluate(node => parseFloat(node.style.left));
   await page.waitForFunction(() => document.querySelector(".edit-timeline-scroll").scrollLeft > 80);
   assert.ok(await ghost.evaluate(node => parseFloat(node.style.left)) > beforeScrollGhost, "autoscroll keeps the drop frame attached to its stationary cursor");
   await page.keyboard.press("Escape"); await page.mouse.up();
   assert.equal(await ghost.count(), 0);
-  const stoppedScroll = await page.locator(".edit-timeline-scroll").evaluate(node => node.scrollLeft);
+  const stoppedWrites = await page.evaluate(() => window.__timelineAutoScrollWrites);
+  assert.ok(stoppedWrites > 0, "Cutlist autoscroll performed writes during the gesture");
   await page.waitForTimeout(120);
-  assert.equal(await page.locator(".edit-timeline-scroll").evaluate(node => node.scrollLeft), stoppedScroll, "cancellation stops the autoscroll animation");
+  assert.equal(await page.evaluate(() => window.__timelineAutoScrollWrites), stoppedWrites, "cancellation stops Cutlist's autoscroll animation");
   assert.deepEqual(timings(await graph()), beforeGestures);
-  await page.locator(".edit-timeline-scroll").evaluate(node => { node.scrollLeft = 0; node.scrollTop = 0; });
+  await page.mouse.move(scrollBox.x + scrollBox.width / 2, scrollBox.y - 10);
+  await page.locator(".edit-timeline-scroll").evaluate(node => { delete node.scrollLeft; node.scrollLeft = 0; node.scrollTop = 0; });
   current = await graph();
   // Two native file drops in the same event turn must not start overlapping
   // asset requests before React has displayed its busy state. Use real uploads.
