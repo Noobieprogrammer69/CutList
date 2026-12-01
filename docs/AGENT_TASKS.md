@@ -139,3 +139,5 @@ QA-005 completed: timeline auto-scroll ghost test now requires alignment across 
 MED-008 completed: real preview/export text substitution fixed by safe ASS encoding, integrated c398a44. Root and independent reviewer each passed 5 actual-render tests; agent passed caption parity10 and editor media/API14. Literal punctuation and attack-shaped text checked; no universal glyph/Unicode/wrap parity claimed. UI-008 remains in progress.
 
 MED-009 assigned to clipboard_review: persist adversarial actual-render punctuation/injection regression in an isolated worktree; independent reviewer already probed representative cases.
+
+MED-010 assigned to specialists for a separate real-media investigation of the next common preview/export mismatch.

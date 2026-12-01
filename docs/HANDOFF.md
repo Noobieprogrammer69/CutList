@@ -129,3 +129,11 @@ QA-005 completed: timeline auto-scroll ghost test now requires alignment across 
 MED-008 completed: real preview/export text substitution fixed by safe ASS encoding, integrated c398a44. Root and independent reviewer each passed 5 actual-render tests; agent passed caption parity10 and editor media/API14. Literal punctuation and attack-shaped text checked; no universal glyph/Unicode/wrap parity claimed. UI-008 remains in progress.
 
 MED-009 assigned to clipboard_review: persist adversarial actual-render punctuation/injection regression in an isolated worktree; independent reviewer already probed representative cases.
+
+MED-008 and QA-005 milestone pushed non-force to GitHub development/editor-reliability at 60d892d after path and credential-pattern checks; durable bundle verified at same commit. UI-008 and MED-009 continue independently.
+
+MED-010 assigned to specialists for a separate real-media investigation of the next common preview/export mismatch.
+
+MED-010 active: a real 10fps source with in-point 0.033s previews its first frame but exports the next 0.1s frame. Bounded long-recording seek solution and real-media tests under investigation; do not claim frame parity for arbitrary source frame rates.
+
+MED-009 completed: adversarial real-render regression independently reviewed and integrated f152d51; agent and root passed one test/six subcases. UI-008 agent commit 2643ed0 awaits independent review. MED-010 in-point frame issue investigation ongoing.

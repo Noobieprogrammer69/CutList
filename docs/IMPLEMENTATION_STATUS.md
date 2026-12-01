@@ -177,3 +177,7 @@ UI-007 verified milestone pushed non-force to existing GitHub development/editor
 QA-005 completed: timeline auto-scroll ghost test now requires alignment across 80px additional scroll; focused isolated Chromium passed and independent UI review approved. Integrated 16c828e/053131c.
 
 MED-008 completed: real preview/export text substitution fixed by safe ASS encoding, integrated c398a44. Root and independent reviewer each passed 5 actual-render tests; agent passed caption parity10 and editor media/API14. Literal punctuation and attack-shaped text checked; no universal glyph/Unicode/wrap parity claimed. UI-008 remains in progress.
+
+MED-008 and QA-005 milestone pushed non-force to GitHub development/editor-reliability at 60d892d after path and credential-pattern checks; durable bundle verified at same commit. UI-008 and MED-009 continue independently.
+
+MED-009 completed: adversarial real-render regression independently reviewed and integrated f152d51; agent and root passed one test/six subcases. UI-008 agent commit 2643ed0 awaits independent review. MED-010 in-point frame issue investigation ongoing.

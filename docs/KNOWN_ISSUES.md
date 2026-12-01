@@ -38,3 +38,5 @@ MED-007 mitigation: risky scaled titles are explicitly refused on export to avoi
 UI-007 update: normal resumable chunk interruption/reload/reselect tested successfully and network guidance added. Isolated browser test allocates free ports before binding, leaving a small potential port race.
 
 MED-008: exports now preserve tested literal braces and backslashes while neutralizing ASS overrides; visual tests use dimensions/position, not OCR. Complex scripts, inserted word-joiner effects on wrapping, bare carriage returns and broader Unicode/layout parity remain unverified.
+
+MED-010 active: a real 10fps source with in-point 0.033s previews its first frame but exports the next 0.1s frame. Bounded long-recording seek solution and real-media tests under investigation; do not claim frame parity for arbitrary source frame rates.

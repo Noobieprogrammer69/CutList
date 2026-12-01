@@ -608,10 +608,12 @@
         "MED-007"
       ],
       "acceptance": "Accurate, accessible editor warning for titles that fail the existing render guard, without blocking editing, with focused tests and independent review",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW_REQUIRED",
       "validation": [
         "Assigned isolated investigation and implementation; no results claimed.",
-        "Isolated worktree /tmp/cutlist-title-export-guidance, branch agent/title-export-guidance. Advisory only; cross-language parity against renderer required."
+        "Isolated worktree /tmp/cutlist-title-export-guidance, branch agent/title-export-guidance. Advisory only; cross-language parity against renderer required.",
+        "Agent 2643ed0: typecheck, 2210 cross-language guard cases and isolated browser guidance/edit/save test passed; independent review requested.",
+        "Independent review and 2 cross-language test groups passed; persistent live region requested for reliable screen-reader announcement, refinement in progress."
       ]
     },
     {
@@ -623,9 +625,27 @@
         "MED-008"
       ],
       "acceptance": "Actual renders of backslash/brace combinations and override-like text remain centered and literal within documented pixel-test limits; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent reviewer probed five adversarial combinations in real renders; committed regression assigned separately.",
+        "Agent 07dfacb actual render passed 1 test/6 subcases; deliberate in-memory lost-backslash mutation made three cases fail. Independent review requested.",
+        "Independent specialists review approved 07dfacb, integrated f152d51; root independently ran 1 test/6 actual renders successfully, no skips. Bounding-box checks do not prove every glyph; optional OpenCV/Pillow needed."
+      ]
+    },
+    {
+      "id": "MED-010",
+      "phase": 2,
+      "title": "Investigate next common preview/export fidelity gap",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-008"
+      ],
+      "acceptance": "Identify and reproduce a concrete supported mismatch; implement scoped fix or document explicit limitation with real media tests and review",
       "status": "IN_PROGRESS",
       "validation": [
-        "Independent reviewer probed five adversarial combinations in real renders; committed regression assigned separately."
+        "Assigned isolated read-only investigation; no result claimed.",
+        "Real synthetic 10fps source: project in-point frame1 (0.033s) previews first red frame but exported first frame is next green frame at0.1s; input seek appears to discard covering frame. Long-source bounded-seek fix under investigation; no solution claimed.",
+        "Real Chromium sampling confirms first source frame at .033333s is red while exported frame0 is green; bounded seek/phase fix being investigated."
       ]
     }
   ],
@@ -815,24 +835,21 @@
     {
       "id": "specialists",
       "taskIds": [
-        "MED-008"
+        "MED-010"
       ],
-      "worktree": "/tmp/cutlist-ass-escape",
-      "branch": "development/ass-text-escaping",
-      "active": false,
-      "files": [
-        "worker/editor_render.py",
-        "worker/tests/test_editor_ass_escape.py"
-      ]
+      "worktree": "/tmp/cutlist-preview-export-investigation",
+      "branch": "development/preview-export-investigation",
+      "active": true,
+      "files": []
     },
     {
       "id": "clipboard_review",
       "taskIds": [
         "MED-009"
       ],
-      "worktree": "/tmp/cutlist-drag-preview-test",
-      "branch": "development/drag-preview-test-stability",
-      "active": true,
+      "worktree": "/tmp/cutlist-ass-adversarial",
+      "branch": "development/ass-adversarial-render",
+      "active": false,
       "files": [
         "worker/tests/test_editor_ass_adversarial.py"
       ]
