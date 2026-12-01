@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "MED-011",
+  "currentTask": "QA-008",
   "tasks": [
     {
       "id": "REC-001",
@@ -724,11 +724,12 @@
         "QA-007"
       ],
       "acceptance": "Reproduce or refute suspected layering mismatch with same-frame actual browser and export, define supported layer semantics and implement tested correction if confirmed",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
         "Source-level suspicion only: browser interleaves captions/text with video but export applies ASS after media. Real pixel reproduction required.",
         "Specialist notes CSS explicitly assigns captions z-index 200, titles 300 above regular video, potentially matching export; real browser/export check pending.",
-        "Actual same-frame browser/export comparison refuted initial source-only suspicion: in three synthetic cases caption over later video, upper caption over lower, and title above captions matched. Existing CSS z-index intentionally puts captions over video and titles over captions independent of track order. Reusable regression being prepared; no general raster parity claim."
+        "Actual same-frame browser/export comparison refuted initial source-only suspicion: in three synthetic cases caption over later video, upper caption over lower, and title above captions matched. Existing CSS z-index intentionally puts captions over video and titles over captions independent of track order. Reusable regression being prepared; no general raster parity claim.",
+        "Suspected stacking divergence refuted by real same-frame comparison. Agent c57f9a1 integrated 57e0826, independently reviewed; agent and lead isolated real-browser/export regression passed 3 cases with distinct synthetic upper video as witness. Captions over video, later captions over earlier, titles above captions agree; no general raster parity claim."
       ]
     },
     {
@@ -742,7 +743,8 @@
       "acceptance": "Inspect actual corresponding preview/export artifacts for source order, zoom and title placement, or document specific missing evidence and narrow next test",
       "status": "IN_PROGRESS",
       "validation": [
-        "Independent read-only review assigned; no results claimed."
+        "Independent read-only review assigned; no results claimed.",
+        "Qualitative preview/export frame0 shows similar zoomed sample, moved title and caption; export 4s changes to unzoomed sample. Sample is visually static so cut/source order unproven; agent assigned synthetic distinguishable-source browser/export boundary regression."
       ]
     }
   ],
@@ -920,10 +922,12 @@
       "taskIds": [
         "QA-008"
       ],
-      "worktree": "/tmp/cutlist-editor-video-upload-acceptance",
-      "branch": "agent/editor-video-upload-acceptance",
+      "worktree": "/tmp/cutlist-milestone-frame-parity",
+      "branch": "agent/milestone-frame-parity",
       "active": true,
-      "files": []
+      "files": [
+        "tests/editor-milestone-parity-browser.mjs"
+      ]
     },
     {
       "id": "specialists",
@@ -932,7 +936,7 @@
       ],
       "worktree": "/tmp/cutlist-layer-order",
       "branch": "development/layer-order-investigation",
-      "active": true,
+      "active": false,
       "files": []
     },
     {

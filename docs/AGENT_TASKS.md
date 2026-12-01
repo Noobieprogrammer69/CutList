@@ -159,3 +159,5 @@ QA-007 completed: UI-010 tests real MP4 upload through first milestone; MED-011 
 UI-010 completed: full actual Chromium editor workflow passed with bundled MP4 upload and matching SRT (plus exact bytes, preview, edit, reopen, export and later sample-button cases); independently reviewed and integrated e47480f. Browser log and generated sample export saved as ignored recovery evidence. No universal visual parity claim.
 
 QA-008 assigned editor_ui for targeted first-milestone preview/export evidence assessment; MED-011 separately builds overlap regression.
+
+MED-011 completed: suspected stacking issue refuted; three actual Chromium/export comparisons with distinct upper footage passed in both agent and lead isolated runs, independently reviewed; regression integrated 57e0826. Caption-over-video, caption ordering and title-over-caption only; no universal pixel parity claim. QA-008 boundary comparison in progress.

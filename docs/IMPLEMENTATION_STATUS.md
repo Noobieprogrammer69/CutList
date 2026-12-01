@@ -197,3 +197,9 @@ MED-010 completed scoped fix: frame selection around source in-points and leadin
 QA-007 completed: UI-010 tests real MP4 upload through first milestone; MED-011 investigates suspected video/text/caption stacking divergence, currently source-level only. Agents use separate worktrees. MED-010 pushed to development/editor-reliability at ab9f019.
 
 UI-010 completed: full actual Chromium editor workflow passed with bundled MP4 upload and matching SRT (plus exact bytes, preview, edit, reopen, export and later sample-button cases); independently reviewed and integrated e47480f. Browser log and generated sample export saved as ignored recovery evidence. No universal visual parity claim.
+
+UI-010 acceptance test pushed non-force to GitHub development/editor-reliability at 8b7e7ea after changed-path and common credential-pattern checks; durable bundle verified through 8b7e7ea. MED-011 and QA-008 continue.
+
+MED-011 completed: suspected stacking issue refuted; three actual Chromium/export comparisons with distinct upper footage passed in both agent and lead isolated runs, independently reviewed; regression integrated 57e0826. Caption-over-video, caption ordering and title-over-caption only; no universal pixel parity claim. QA-008 boundary comparison in progress.
+
+Added npm commands for focused frame-seek, title-warning and layer-order regressions (95164fd); title-warning command independently passed.
