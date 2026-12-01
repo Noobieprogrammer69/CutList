@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "UI-006",
+  "currentTask": "MED-007",
   "tasks": [
     {
       "id": "REC-001",
@@ -526,9 +526,10 @@
         "MED-002"
       ],
       "acceptance": "Actual interrupted import appears in recovery UI, download/discard work and user can reimport original; isolated test data and independent review",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Assigned focused browser investigation; no results yet."
+        "Assigned focused browser investigation; no results yet.",
+        "Agent test92db0df integrated e0606cf; independently reviewed by clipboard_review and lead. Actual agent and root isolated browser runs both passed: hard-stopped test-owned worker after32768/96044 bytes, UI showed incomplete, disabled restore, downloaded exact bytes, Keep preserved, explicit discard removed, and UI reimported original. Interruption injected through real streaming API; normal resumable UI path used for reimport, not itself interrupted. Initial root rerun hit Next dev lock because our separate server was running; stopped only our server then rerun passed. Port allocation race remains possible."
       ]
     },
     {
@@ -722,7 +723,7 @@
       ],
       "worktree": "/tmp/cutlist-import-recovery-browser",
       "branch": "agent/import-recovery-browser",
-      "active": true,
+      "active": false,
       "files": [
         "tests/editor-import-recovery-browser.mjs"
       ]

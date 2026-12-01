@@ -30,3 +30,5 @@ MED-006 confirmed: editor caption preview/export size and wrapping differ at mat
 Update: ordinary browser access succeeded with authorized localhost execution; both browser suites passed. Prior test setup/selector and React duplicate-key issues are fixed. Confirmed MED-006 visual caption size/wrap mismatch still blocks parity.
 
 Update MED-006: known sample caption-size/wrap mismatch corrected and verified at matching frame for bundled Noto font. General parity for off-center/scaled titles, fallback Unicode fonts, escaping, shadows/line spacing and long tokens remains unverified.
+
+MED-007: scaled 200% title wraps into two lines in preview and four in export on same-frame reproduction. Investigation in progress. UI-006 tested real interrupted streaming route; interrupted normal resumable upload path remains separately unverified.

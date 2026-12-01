@@ -163,3 +163,5 @@ Verified clipboard, discovery and caption-integrity milestone pushed to existing
 UI-003/004/005 and QA-004 COMPLETED: full editor/discovery browser suites passed and current isolated production build passed. Full first editor milestone remains open due to confirmed MED-006 preview/export caption size/wrap mismatch.
 
 MED-006 scoped caption/title font-size and sample wrap fix 8ab7e2e completed and independently reviewed. Root 2 real-render/font tests and10 caption timing/overlap tests pass; matching-frame sample inspected. Unusual fonts, off-center/scaled text, spacing/shadow, escaping and long tokens remain parity limitations.
+
+UI-006 scoped real crash-recovery browser test completed, independently reviewed and passed twice. Interrupted streaming route and normal UI recovery/download/keep/discard/reimport verified; resumable UI upload interruption remains separate. MED-007 scaled text wrapping mismatch is under investigation.

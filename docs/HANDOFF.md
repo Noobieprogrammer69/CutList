@@ -103,3 +103,5 @@ MED-006 scoped font-size/wrapping fix integrated 8ab7e2e, independent UI+lead re
 Caption sizing correction and scoped tests fast-forward pushed to GitHub development/editor-reliability at753fd66. UI-006 genuine interrupted-import recovery browser investigation continues; further off-center/scaled text parity is being investigated independently.
 
 MED-007 IN_PROGRESS in /tmp/cutlist-text-wrap (development/text-wrap-parity), off-center/scaled text preview/export evidence and targeted fix if reproduced. UI-006 recovery investigation continues.
+
+UI-006 COMPLETED scoped recovery test e0606cf; package script 8f33d97. Independent review approved; agent and root browser runs passed with isolated worker crash after32768/96044 bytes, UI download/keep/discard/reimport. Crash injected via real streaming API, not standard resumable UI upload; reimport used UI. Initial root rerun hit existing Next dev lock, then passed after stopping only our server. Logs in ignored editor-2026-12-01 evidence. MED-007 scaled text wrapping mismatch confirmed; investigation continues.
