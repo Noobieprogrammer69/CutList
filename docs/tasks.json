@@ -453,7 +453,8 @@
         "Engine agent commit 5f20229 independently reviewed and integrated as 66b293b. Root model tests 23/23 pass; agent reports gesture13, playback14 and typecheck passed. UI and actual browser checks pending.",
         "UI agent commit 888b384 independently reviewed by engine agent and integrated as 2c1d9eb. Buttons, keyboard shortcuts, project scoping and selection added. Root model23/gesture13/playback14 and strict TypeScript pass; actual browser acceptance running. UI agent independently reviewed model, no blocking findings.",
         "Real editor browser run exercised copy/paste, then reached auto-scroll cancellation assertion (scrollLeft 896 to1040 after Escape). Independent reviewer found stale selection after undo; UI fix c104d89 independently approved and integrated 5ac06ab; targeted browser rerun pending.",
-        "Browser rerun passed clipboard, stale-selection and autoscroll tests, then timed out on title because added test left playhead at 8s. Test now resets playhead to start, integrated 31a9946; full rerun active."
+        "Browser rerun passed clipboard, stale-selection and autoscroll tests, then timed out on title because added test left playhead at 8s. Test now resets playhead to start, integrated 31a9946; full rerun active.",
+        "Root comprehensive npm test: 135 total, 127 passed and 8 optional skips, 64.060s. Real browser suite passed clipboard and reached export/conflict/preview/caption import, but successive legacy test locator/setup problems required fixes and final suite has not yet passed."
       ]
     },
     {
@@ -473,7 +474,8 @@
         "Autoscroll diagnostic showed scrollLeft 672 to800 after Escape/mouseup with no additional JS writes (17 before and after), consistent with Chromium native drag scroll. Test followup 1f5854a independently reviewed and integrated d279875 counts app writes, ghost removal and unchanged graph; full browser rerun ongoing.",
         "Discovery key fix allowed workflow to proceed through benchmark export, batch ZIP, media/captions/audio, replay, save/reopen and invalid-media checks; mobile overflow assertion failed and specialist investigating. Full suite not passed.",
         "Editor browser rerun passed clipboard, autoscroll, canvas and recovery then found existing Playwright browser.newPage owned-context issue in second-tab test. Explicit browser.newContext fix 90820b7 integrated 404ff62; full rerun active.",
-        "Discovery React keys/mobile wrap fix c2d8858 integrated e42b18f after lead review. Specialist full browser workflow passed on isolated frontend/worker with fresh data: sample, replay, media/captions/audio, edited clip, batch, benchmark, reopen, invalid media and mobile light/dark 390/320. Lead inspected mobile screenshot and FFmpeg skill contact sheet/probe of 17.4s H.264/AAC 302x540 export; no preview/export pixel parity claim. Editor suite still running."
+        "Discovery React keys/mobile wrap fix c2d8858 integrated e42b18f after lead review. Specialist full browser workflow passed on isolated frontend/worker with fresh data: sample, replay, media/captions/audio, edited clip, batch, benchmark, reopen, invalid media and mobile light/dark 390/320. Lead inspected mobile screenshot and FFmpeg skill contact sheet/probe of 17.4s H.264/AAC 302x540 export; no preview/export pixel parity claim. Editor suite still running.",
+        "FFmpeg skill inspected browser editor export: 8s, 1280x720, 30fps, 240 frames, H.264/AAC stereo. Lead and specialist reviewed screenshot/contact sheet. Content and approximate placement match; possible caption size/wrapping difference is being checked at matching frame; no parity claim."
       ]
     },
     {

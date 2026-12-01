@@ -153,3 +153,5 @@ Timeline autoscroll diagnostic isolated remaining motion to native Chromium drag
 MED-005 COMPLETED: caption upload integrity fix cb355eb independently reviewed, root focused API tests2/2 passed, agent API7/7 passed; rejected replacements preserve revision/cues.
 
 Discovery key/mobile fix e42b18f reviewed; full isolated browser workflow passed incl exports and mobile themes. Lead inspected mobile screenshot and FFmpeg skill contact sheet of 17.4s sample export. No parity claim. MED-005 independently reviewed and retested 2/2.
+
+Full Python suite passed 135 total, 127 passed/8 optional skips (64.060s). Browser editor workflow produced valid8s export and passed clipboard checks; full acceptance rerun pending later locator fixes. Possible caption size/wrapping difference is under matching-frame investigation.
