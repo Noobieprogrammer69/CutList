@@ -43,6 +43,10 @@ class EditorService:
         self.decode_slot = threading.Semaphore(1)
         self.futures = {}
         self.stopping = threading.Event()
+        self.discovery_condition = threading.Condition()
+        self.discovery_imports = 0
+        self.discovery_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix='cutlist-discovery-import')
+        self.discovery_slots = threading.BoundedSemaphore(2)
         self.cancelled = {}
         with store.connection() as db:
             db.executescript("""
@@ -60,7 +64,12 @@ class EditorService:
             return editor_render.probe(path, name)
 
     def shutdown(self):
-        self.stopping.set()
+        # An editor-owned import may still be copying or probing a recording.
+        # Let it observe shutdown and clean its journal before returning.
+        with self.discovery_condition:
+            self.stopping.set()
+            self.discovery_condition.wait_for(lambda: self.discovery_imports == 0)
+        self.discovery_executor.shutdown(wait=True, cancel_futures=True)
         with self.lock:
             for export_id, future in self.futures.items():
                 if future.cancel():
