@@ -494,11 +494,11 @@ def validate_scaled_title_exports(project):
                 raise ValueError("This scaled title may wrap differently in the exported video. Set its scale to 100%, shorten the title, or reduce its text size, then export again.")
 
 
-def render(project, assets, output, progress=lambda value, message: None, check=lambda: None):
+def render(project, assets, output, progress=lambda value, message: None, check=lambda: None, *, _experimental_transitions=False):
     """Render originals in bounded active-clip intervals, then losslessly join."""
     check()
     validate(project, assets)
-    if any(track.get("transitions") for track in project["tracks"]):
+    if any(track.get("transitions") for track in project["tracks"]) and not _experimental_transitions:
         raise ValueError("Visual dissolves are not available for export yet. Remove them before exporting.")
     assets = refresh_image_dimensions(project, assets, check)
     validate_scaled_title_exports(project)
@@ -506,7 +506,18 @@ def render(project, assets, output, progress=lambda value, message: None, check=
     if not visible:
         raise ValueError("Add visible footage, audio, or text to the timeline before exporting.")
     length = max(c["startFrame"] + c["durationFrames"] for t in project["tracks"] for c in t["clips"])
-    edges = sorted({0, length, *(v for t, c in visible for v in (c["startFrame"], c["startFrame"] + c["durationFrames"]))})
+    transitions = {}
+    for track in project["tracks"]:
+        if track["hidden"]:
+            continue
+        clips = {clip["id"]: clip for clip in track["clips"]}
+        for transition in track.get("transitions", []):
+            a, b = clips[transition["fromClipId"]], clips[transition["toClipId"]]
+            duration = int(transition["durationFrames"])
+            seam = b["startFrame"]
+            transitions[(track["id"], a["id"])] = (b, seam - duration, seam, duration)
+    edges = sorted({0, length, *(v for t, c in visible for v in (c["startFrame"], c["startFrame"] + c["durationFrames"])),
+                    *(entry[1] for entry in transitions.values())})
     caption_lookups = {}
     output = Path(output).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -529,13 +540,22 @@ def render(project, assets, output, progress=lambda value, message: None, check=
             for section, (start, end) in enumerate(zip(edges, edges[1:])):
                 check()
                 active = [(t, c) for t, c in visible if c["startFrame"] <= start < c["startFrame"] + c["durationFrames"]]
-                media = [(t, c) for t, c in active if t["kind"] != "text"]
+                media = []
+                for track, clip in active:
+                    if track["kind"] == "text":
+                        continue
+                    media.append((track, clip, None))
+                    transition = transitions.get((track["id"], clip["id"]))
+                    if transition and transition[1] <= start < transition[2]:
+                        # Decode the incoming picture as a visual-only pre-roll.
+                        # Its captions/audio still start at the normal seam.
+                        media.append((track, transition[0], transition))
                 if len(media) > 8:
                     raise ValueError("This laptop editor supports at most eight simultaneous media clips. Reduce overlapping layers.")
                 seconds = (end - start) / FPS
                 command = ["ffmpeg", "-hide_banner", "-v", "error", "-nostdin", "-y", "-threads", "1", "-filter_complex_threads", "1"]
                 offsets = []
-                for track, clip in media:
+                for track, clip, transition in media:
                     asset = assets[clip["assetId"]]
                     if asset["kind"] == "image":
                         offsets.append(0)
@@ -552,7 +572,7 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                 filters = [f"color=c={project['background']}:s={project['width']}x{project['height']}:r={FPS}:d={seconds:.9f}[base]", f"anullsrc=r=48000:cl=stereo,atrim=duration={seconds:.9f}[silence]"]
                 picture, audios = "base", ["silence"]
                 scaled_pixels = 0
-                for index, (track, clip) in enumerate(media):
+                for index, (track, clip, transition) in enumerate(media):
                     asset = assets[clip["assetId"]]
                     if track["kind"] == "video":
                         transform = clip["transform"]
@@ -561,6 +581,10 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                         width = max(2, round(asset["width"] * factor / 2) * 2)
                         height = max(2, round(asset["height"] * factor / 2) * 2)
                         scaled_pixels += width * height
+                        if transition is not None:
+                            # The flattened incoming branch allocates one more
+                            # full-canvas frame in addition to the source.
+                            scaled_pixels += project["width"] * project["height"]
                         if scaled_pixels > 3840 * 2160 * 3:
                             raise ValueError("This zoom exceeds the local renderer's memory bound. Reduce scale or canvas resolution.")
                         # Anchor the conversion to the coarse seek's time origin.
@@ -591,9 +615,25 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                                              "setpts=PTS-STARTPTS")
                         else:
                             visual_filter = ""
-                        filters += [f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1{gray}{visual_filter}[v{index}]", f"[{picture}][v{index}]overlay=x={transform['x'] * project['width'] - width / 2:.6f}:y={transform['y'] * project['height'] - height / 2:.6f}:eof_action=pass:shortest=0[p{index}]"]
+                        filters.append(f"[{index}:v]fps={FPS}:start_time=0:round=up,trim=start_frame={offset}:end_frame={offset + end - start},setpts=PTS-STARTPTS,scale={width}:{height}:flags=lanczos,setsar=1{gray}{visual_filter}[v{index}]")
+                        x = transform['x'] * project['width'] - width / 2
+                        y = transform['y'] * project['height'] - height / 2
+                        if transition is not None:
+                            # Validation excludes lower visible visual clips in
+                            # this interval. Flatten incoming media against the
+                            # project background first, then fade this opaque
+                            # canvas over the outgoing composite. This handles
+                            # transparent/letterboxed media without dark halos.
+                            _, fade_start, _, fade_frames = transition
+                            shift = 90000 + (start - fade_start) * 3000 + 1500
+                            filters += [f"color=c={project['background']}:s={project['width']}x{project['height']}:r={FPS}:d={seconds:.9f}[tb{index}]",
+                                        f"[tb{index}][v{index}]overlay=x={x:.6f}:y={y:.6f}:eof_action=pass:shortest=0[flat{index}]",
+                                        f"[flat{index}]format=rgba,settb=1/90000,setpts=PTS+{shift},fade=t=in:st=1:d={fade_frames / FPS:.9f}:alpha=1,setpts=PTS-STARTPTS[mix{index}]",
+                                        f"[{picture}][mix{index}]overlay=eof_action=pass:shortest=0[p{index}]"]
+                        else:
+                            filters.append(f"[{picture}][v{index}]overlay=x={x:.6f}:y={y:.6f}:eof_action=pass:shortest=0[p{index}]")
                         picture = f"p{index}"
-                    if asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
+                    if transition is None and asset["hasAudio"] and not track["muted"] and clip.get("volume", 1):
                         gain = str(clip.get("volume", 1))
                         fade = params(clip, "audio-fade")
                         if fade:
