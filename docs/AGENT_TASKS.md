@@ -115,3 +115,5 @@ clipboard_review now owns MED-005 isolated API reproduction/fix/tests; no shared
 MED-005: clipboard_review delivered aa34cbe in /tmp/cutlist-caption-integrity; lead reviewed and integrated cb355eb. Agent inactive.
 
 Specialists handed off discovery fix c2d8858; lead reviewed/integrated e42b18f. Independent caption API review passed. Agent inactive.
+
+Specialists reassigned MED-006: isolate and fix same-frame caption preview/export size mismatch in renderer and new focused tests; own no workspace UI or shared docs.
