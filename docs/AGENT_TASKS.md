@@ -141,3 +141,5 @@ MED-008 completed: real preview/export text substitution fixed by safe ASS encod
 MED-009 assigned to clipboard_review: persist adversarial actual-render punctuation/injection regression in an isolated worktree; independent reviewer already probed representative cases.
 
 MED-010 assigned to specialists for a separate real-media investigation of the next common preview/export mismatch.
+
+UI-008 completed: selected-title advisory mirrors render guard, with persistent polite live region; independent review approved. Lead and agent cross-language checks, TypeScript and isolated browser test passed; no actual screen-reader test claimed. Integrated 6eb0a01/1ba342e.

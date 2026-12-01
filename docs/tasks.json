@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "UI-008",
+  "currentTask": "MED-010",
   "tasks": [
     {
       "id": "REC-001",
@@ -608,12 +608,13 @@
         "MED-007"
       ],
       "acceptance": "Accurate, accessible editor warning for titles that fail the existing render guard, without blocking editing, with focused tests and independent review",
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "validation": [
         "Assigned isolated investigation and implementation; no results claimed.",
         "Isolated worktree /tmp/cutlist-title-export-guidance, branch agent/title-export-guidance. Advisory only; cross-language parity against renderer required.",
         "Agent 2643ed0: typecheck, 2210 cross-language guard cases and isolated browser guidance/edit/save test passed; independent review requested.",
-        "Independent review and 2 cross-language test groups passed; persistent live region requested for reliable screen-reader announcement, refinement in progress."
+        "Independent review and 2 cross-language test groups passed; persistent live region requested for reliable screen-reader announcement, refinement in progress.",
+        "Integrated 6eb0a01/1ba342e after independent review. Lead cross-language 2 test groups, TypeScript and isolated real-browser warning/edit/save/visibility/live-region test all passed; author also passed them. Real screen-reader announcement not independently tested."
       ]
     },
     {
@@ -825,7 +826,7 @@
       ],
       "worktree": "/tmp/cutlist-title-export-guidance",
       "branch": "agent/title-export-guidance",
-      "active": true,
+      "active": false,
       "files": [
         "app/editor/editor-workspace.tsx",
         "app/editor/title-export-guidance.ts",

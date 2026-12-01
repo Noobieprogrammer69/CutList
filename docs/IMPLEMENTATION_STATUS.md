@@ -181,3 +181,5 @@ MED-008 completed: real preview/export text substitution fixed by safe ASS encod
 MED-008 and QA-005 milestone pushed non-force to GitHub development/editor-reliability at 60d892d after path and credential-pattern checks; durable bundle verified at same commit. UI-008 and MED-009 continue independently.
 
 MED-009 completed: adversarial real-render regression independently reviewed and integrated f152d51; agent and root passed one test/six subcases. UI-008 agent commit 2643ed0 awaits independent review. MED-010 in-point frame issue investigation ongoing.
+
+UI-008 completed: selected-title advisory mirrors render guard, with persistent polite live region; independent review approved. Lead and agent cross-language checks, TypeScript and isolated browser test passed; no actual screen-reader test claimed. Integrated 6eb0a01/1ba342e.
