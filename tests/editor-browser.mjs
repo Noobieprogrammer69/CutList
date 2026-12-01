@@ -311,6 +311,14 @@ try {
     const preview = document.querySelector('[data-testid="timeline-drop-ghost"]');
     return scroller && preview && scroller.scrollLeft > 80 && Math.abs(preview.getBoundingClientRect().left - pointerX) <= 12;
   }, scrollBox.x + scrollBox.width - 5, { polling: 50 });
+  const alignedScroll = await page.locator(".edit-timeline-scroll").evaluate(node => node.scrollLeft);
+  // Require another movement after the first aligned render so a frozen ghost
+  // cannot pass simply because the initial preview appeared after scrolling.
+  await page.waitForFunction(({ pointerX, alignedScroll }) => {
+    const scroller = document.querySelector(".edit-timeline-scroll");
+    const preview = document.querySelector('[data-testid="timeline-drop-ghost"]');
+    return scroller && preview && scroller.scrollLeft >= alignedScroll + 80 && Math.abs(preview.getBoundingClientRect().left - pointerX) <= 12;
+  }, { pointerX: scrollBox.x + scrollBox.width - 5, alignedScroll }, { polling: 50 });
   await page.keyboard.press("Escape"); await page.mouse.up();
   assert.equal(await ghost.count(), 0);
   const stoppedWrites = await page.evaluate(() => window.__timelineAutoScrollWrites);
