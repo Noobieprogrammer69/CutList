@@ -167,3 +167,7 @@ MED-006 scoped caption/title font-size and sample wrap fix 8ab7e2e completed and
 UI-006 scoped real crash-recovery browser test completed, independently reviewed and passed twice. Interrupted streaming route and normal UI recovery/download/keep/discard/reimport verified; resumable UI upload interruption remains separate. MED-007 scaled text wrapping mismatch is under investigation.
 
 MED-007 scoped guard 03a2869 completed after independent review, root5/5, agent browser and media/caption tests. Conservative scaled-title export rejection can affect fitting narrow ASCII or non-ASCII; graphs remain editable. UI-007 resumes real interrupted chunk upload but network error guidance needs improvement.
+
+UI-007 completed: real browser resumed 8MiB-offset upload after network failure/reload and verified bytes; guidance, cancellation and server errors verified in agent and root runs; TypeScript and independent review passed.
+
+QA-005 IN_PROGRESS: an independent review requested stronger proof of ghost alignment through continued scrolling. MED-008 IN_PROGRESS: next preview/export mismatch under investigation. UI-007 is complete with independent browser test and review.

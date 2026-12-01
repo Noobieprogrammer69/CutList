@@ -34,3 +34,5 @@ Update MED-006: known sample caption-size/wrap mismatch corrected and verified a
 MED-007: scaled 200% title wraps into two lines in preview and four in export on same-frame reproduction. Investigation in progress. UI-006 tested real interrupted streaming route; interrupted normal resumable upload path remains separately unverified.
 
 MED-007 mitigation: risky scaled titles are explicitly refused on export to avoid a known layout mismatch; this conservative rule also refuses some fitting narrow ASCII and all scaled non-ASCII. Full wrap parity remains future work. One browser ghost assertion failed under concurrent load and passed alone; independent test-race investigation underway.
+
+UI-007 update: normal resumable chunk interruption/reload/reselect tested successfully and network guidance added. Isolated browser test allocates free ports before binding, leaving a small potential port race.

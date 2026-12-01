@@ -129,3 +129,5 @@ MED-007 specialist in /tmp/cutlist-text-wrap, development/text-wrap-parity; inve
 UI-006 editor_ui handed off92db0df, independent review approved; lead integrated e0606cf and added npm test command. Agent and root browser runs passed; inactive. MED-007 specialist continues.
 
 UI-007 editor_ui owns new tests/editor-resumable-upload-browser.mjs in /tmp/cutlist-resumable-upload-browser. clipboard_review read-only investigates intermittent editor browser autoscroll assertion.
+
+Current: clipboard_review owns QA-005 timeline test in /tmp/cutlist-drag-preview-test; editor_ui independently reviewed it without edits. specialists investigates MED-008 parity in an isolated worktree; lead owns shared checkpoints and integration.

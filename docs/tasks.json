@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "UI-007",
+  "currentTask": "QA-005",
   "tasks": [
     {
       "id": "REC-001",
@@ -558,10 +558,41 @@
         "UI-006"
       ],
       "acceptance": "Real browser upload interrupted at chunk boundary then resumed/reloaded with original bytes verified, or a reproduced defect documented and fixed",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
         "Isolated worktree created; no result claimed.",
-        "Isolated real browser test passed: interrupted second chunk after8388608/9437228 bytes, reload/reselect same file resumed same upload ID and offset, final imported bytes matched. Error was unhelpful TypeError: Failed to fetch; agent implementing network-only guidance preserving server errors and cancellation."
+        "Isolated real browser test passed: interrupted second chunk after8388608/9437228 bytes, reload/reselect same file resumed same upload ID and offset, final imported bytes matched. Error was unhelpful TypeError: Failed to fetch; agent implementing network-only guidance preserving server errors and cancellation.",
+        "Agent test8f8f0fc and network-only guidance2df02ce integrated 0bf7945/c6889cb; TypeScript and isolated real browser resume/cancel/server-validation test passed. Independent reviewer approved narrowed fetch-only catch; root independent browser rerun pending. npm script added a038b89.",
+        "Root independent npm run test:editor:upload-resume passed exit0 after agent browser pass: interrupted second chunk, persisted 8388608/9437228 bytes, reload/reselection resumed same ID/offset, imported bytes matched; network guidance, intentional cancellation and real server error preserved. TypeScript passed; independent review approved. Small free-port bind race remains."
+      ]
+    },
+    {
+      "id": "QA-005",
+      "phase": 2,
+      "title": "Stabilize and strengthen timeline drag ghost browser coverage",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "ENG-002"
+      ],
+      "acceptance": "Real browser test proves the drag ghost remains aligned through continued auto-scroll and cleans up on cancellation; independent review",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Agent proposed 87386d6 and focused browser test passed twice; independent UI review identified a coverage gap and requested a second alignment after further scroll."
+      ]
+    },
+    {
+      "id": "MED-008",
+      "phase": 2,
+      "title": "Investigate next concrete preview and export parity gap",
+      "owner": "specialists",
+      "dependencies": [
+        "MED-007"
+      ],
+      "acceptance": "Reproduce a concrete supported preview/export mismatch and document or correct it with focused real-render regression and independent review",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Read-only investigation assigned; no result claimed.",
+        "Specialist isolated worktree /tmp/cutlist-ass-escape, development/ass-text-escaping; investigating literal brace and backslash substitution; reproduction/fix pending."
       ]
     }
   ],
@@ -737,33 +768,30 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "UI-007"
+        "QA-005"
       ],
       "worktree": "/tmp/cutlist-resumable-upload-browser",
       "branch": "agent/resumable-upload-browser",
-      "active": true,
-      "files": [
-        "app/upload.ts",
-        "tests/editor-resumable-upload-browser.mjs"
-      ]
+      "active": false,
+      "files": []
     },
     {
       "id": "specialists",
       "taskIds": [
-        "MED-007"
+        "MED-008"
       ],
-      "worktree": "/tmp/cutlist-text-wrap",
-      "branch": "development/text-wrap-parity",
-      "active": false,
+      "worktree": "/tmp/cutlist-ass-escape",
+      "branch": "development/ass-text-escaping",
+      "active": true,
       "files": [
         "worker/editor_render.py",
-        "worker/tests/test_editor_scaled_title.py"
+        "worker/tests/test_editor_ass_escape.py"
       ]
     },
     {
       "id": "clipboard_review",
       "taskIds": [
-        "QA-004"
+        "QA-005"
       ],
       "worktree": "/tmp/cutlist-drag-preview-test",
       "branch": "development/drag-preview-test-stability",
