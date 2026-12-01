@@ -111,3 +111,5 @@ RTK-001 COMPLETED: both real native read-only auditors handed off/inactive with 
 ENG-005: editor_ui handed off 888b384 and is inactive; clipboard_review independently reviewing integrated changes with no owned files. Discovery investigation remains assigned to specialists.
 
 clipboard_review now owns MED-005 isolated API reproduction/fix/tests; no shared docs.
+
+MED-005: clipboard_review delivered aa34cbe in /tmp/cutlist-caption-integrity; lead reviewed and integrated cb355eb. Agent inactive.

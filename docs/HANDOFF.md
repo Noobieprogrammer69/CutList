@@ -79,3 +79,5 @@ Autoscroll diagnostic: Chromium continued scrolling 672 to800 after Escape/mouse
 MED-005 IN_PROGRESS: reviewer identified possible caption replacement integrity issue (all cues out of source duration could invalidate existing caption block). Reproduction and isolated API fix/tests assigned to clipboard_review; do not assume confirmed until tested.
 
 Browser rerun passed clipboard/stale selection/autoscroll checks but timed out at a later title because new test left playhead at 8s. Test restores playhead (31a9946); full rerun active. Discovery test progressed through exports/reopen/media/error checks after key fix but reports mobile horizontal overflow; specialist investigating.
+
+MED-005 COMPLETED: actual API reproduced invalid caption replacement; reviewed fix cb355eb rejects empty frame-valid captions before DB update. Root focused API 2/2 passed; agent API7/7 passed; mixed cues remain valid. FFmpeg skill probed actual sample at115.15s. Editor suite advanced to conflict coverage and exposed browser-owned context setup; explicit context fix 404ff62 integrated, full rerun ongoing.

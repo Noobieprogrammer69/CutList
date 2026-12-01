@@ -471,7 +471,8 @@
         "Actual local browser tests reached app via authorized localhost. Existing discovery runner failed on 10 quality-benchmark summary matches; editor runner reached line 218 then failed because route announcer is also role alert. Investigation and precise locator correction underway.",
         "Native browser run exposed genuine duplicate React keys across transcript, benchmark and batch panels, causing repeated DOM. Specialist is fixing/testing. Separate timeline autoscroll Escape assertion failed; UI agent investigating whether browser-native or app scrolling.",
         "Autoscroll diagnostic showed scrollLeft 672 to800 after Escape/mouseup with no additional JS writes (17 before and after), consistent with Chromium native drag scroll. Test followup 1f5854a independently reviewed and integrated d279875 counts app writes, ghost removal and unchanged graph; full browser rerun ongoing.",
-        "Discovery key fix allowed workflow to proceed through benchmark export, batch ZIP, media/captions/audio, replay, save/reopen and invalid-media checks; mobile overflow assertion failed and specialist investigating. Full suite not passed."
+        "Discovery key fix allowed workflow to proceed through benchmark export, batch ZIP, media/captions/audio, replay, save/reopen and invalid-media checks; mobile overflow assertion failed and specialist investigating. Full suite not passed.",
+        "Editor browser rerun passed clipboard, autoscroll, canvas and recovery then found existing Playwright browser.newPage owned-context issue in second-tab test. Explicit browser.newContext fix 90820b7 integrated 404ff62; full rerun active."
       ]
     },
     {
@@ -483,9 +484,10 @@
         "MED-001"
       ],
       "acceptance": "Out-of-range caption replacements cannot invalidate saved caption blocks; rejection preserves stored captions and revision; valid replacement accepted, API tests and independent review pass",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Reviewer identified that all-out-of-range SRT may filter to no cues after initial parsing, potentially invalidating existing caption-pop blocks. Reproduction and focused fix assigned; no result claimed."
+        "Reviewer identified that all-out-of-range SRT may filter to no cues after initial parsing, potentially invalidating existing caption-pop blocks. Reproduction and focused fix assigned; no result claimed.",
+        "Reproduced 200/data loss with real API before fix. Agent aa34cbe integrated cb355eb after lead independent review; root focused API regression 2/2 passed, agent existing API7/7 passed. 422 rejects no frame-valid cues before database mutation; mixed cues retain valid entries and saved revision/captions survive rejected upload. FFmpeg skill probe sample 115.15s."
       ]
     }
   ],
@@ -688,10 +690,13 @@
       "taskIds": [
         "MED-005"
       ],
-      "worktree": "/tmp/cutlist-development",
-      "branch": "development/rtk-verification",
-      "active": true,
-      "files": []
+      "worktree": "/tmp/cutlist-caption-integrity",
+      "branch": "development/caption-replacement-integrity",
+      "active": false,
+      "files": [
+        "worker/editor_api.py",
+        "worker/tests/test_editor_caption_upload.py"
+      ]
     }
   ]
 }

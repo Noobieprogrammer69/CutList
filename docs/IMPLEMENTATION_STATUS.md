@@ -149,3 +149,5 @@ ENG-005 TESTING: editor buttons and Ctrl/Cmd shortcuts integrated 2c1d9eb; both 
 Real browser run exercised clipboard then failed auto-scroll cancellation assertion. Stale-selection-after-undo fix integrated 5ac06ab and independently reviewed; browser rerun pending. Discovery duplicate React keys confirmed. Both fixes/verification ongoing.
 
 Timeline autoscroll diagnostic isolated remaining motion to native Chromium drag scrolling (no additional JS writes); reviewed test d279875 checks app cleanup and full browser rerun is active.
+
+MED-005 COMPLETED: caption upload integrity fix cb355eb independently reviewed, root focused API tests2/2 passed, agent API7/7 passed; rejected replacements preserve revision/cues.
