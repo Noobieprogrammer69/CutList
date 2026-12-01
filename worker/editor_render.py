@@ -471,7 +471,12 @@ def render(project, assets, output, progress=lambda value, message: None, check=
                             duration = clip["durationFrames"] / FPS
                             f = min(fade["seconds"], duration / 2)
                             gain += f"*min(1,max(0,(t+{offset:.9f})/{f}))*min(1,max(0,({duration - offset:.9f}-t)/{f}))"
-                        filters.append(f"[{index}:a]atrim=start={offsets[index] / FPS:.9f}:duration={seconds:.9f},asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
+                        # Keep source-relative packet timestamps after trimming.
+                        # Resetting the first packet to zero advances audio when
+                        # its stream starts later than the picture. Pad the gap
+                        # with silence before mixing against the section base.
+                        audio_start = offsets[index] / FPS
+                        filters.append(f"[{index}:a]atrim=start={audio_start:.9f}:duration={seconds:.9f},asetpts=PTS-{audio_start:.9f}/TB,aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,volume='{gain}':eval=frame[a{index}]")
                         audios.append(f"a{index}")
                 subtitle = work / f"captions-{section}.ass"
                 subtitle.write_text(subtitles(project, active, assets, start, end, caption_lookups))
