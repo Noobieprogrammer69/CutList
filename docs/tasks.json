@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "currentPhase": 2,
-  "currentTask": "UI-005",
+  "currentTask": "ENG-005",
   "tasks": [
     {
       "id": "REC-001",
@@ -424,6 +424,48 @@
         "Actual native rtk_editor_audit independently reviewed report/instructions and approved. Main and child preservation comparisons confirm existing AGENTS product/recovery/Agent Office sections unchanged.4global config SHA256 hashes match;1inspected RTK handler remains. npm run recover validates29tasks. Verification is completed with accounting limitation: EROFS30 history DB, zero recorded delta; no internal event-trace or billed token claim.",
         "Verified full Git bundle and fresh restore /tmp/cutlist-rtk-recovery-8f3jrnsm at69721792b5f709dc58d6945a3496176fbcc1e64a; node scripts/checkpoint.mjs --check validates29tasks. RTK import/report and exact9-file docs-only allowlist pass. Root user HEAD unchanged; final metadata checkpoint follows."
       ]
+    },
+    {
+      "id": "DEV-002",
+      "phase": 0,
+      "title": "Reusable specialist configurations and continuous development instructions",
+      "owner": "lead",
+      "dependencies": [
+        "RTK-001"
+      ],
+      "acceptance": "Supported TOML configurations, permanent instructions, independent review, validation and durable integration",
+      "status": "TESTING",
+      "validation": [
+        "Nine specialist TOML configurations independently inspected by lead and parsed with Python tomllib; native custom-role invocation is not exposed by current collaboration tool. Agent commit bc2df20 integrated eeebde3. Root .codex/agents required an authorized escalated write because its sandbox mount is read-only."
+      ]
+    },
+    {
+      "id": "ENG-005",
+      "phase": 2,
+      "title": "Undoable timeline clip copy and paste",
+      "owner": "editor_next",
+      "dependencies": [
+        "ENG-001"
+      ],
+      "acceptance": "Validated undoable project-bound clip copying/pasting, accessible editor controls, serialization and meaningful browser checks",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Engine agent commit 5f20229 independently reviewed and integrated as 66b293b. Root model tests 23/23 pass; agent reports gesture13, playback14 and typecheck passed. UI and actual browser checks pending."
+      ]
+    },
+    {
+      "id": "QA-004",
+      "phase": 2,
+      "title": "Restore browser regression and verify editor acceptance",
+      "owner": "specialists",
+      "dependencies": [
+        "UI-005"
+      ],
+      "acceptance": "Diagnose observed browser test failures and run genuine browser acceptance to completion when available",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Actual local browser tests reached app via authorized localhost. Existing discovery runner failed on 10 quality-benchmark summary matches; editor runner reached line 218 then failed because route announcer is also role alert. Investigation and precise locator correction underway."
+      ]
     }
   ],
   "agents": [
@@ -580,6 +622,44 @@
       "worktree": "/home/jover/CutList",
       "branch": "main",
       "active": false,
+      "files": []
+    },
+    {
+      "id": "editor_next",
+      "taskIds": [
+        "ENG-005"
+      ],
+      "worktree": "/tmp/cutlist-engine-next",
+      "branch": "agent/editor-copy-paste",
+      "active": false,
+      "files": [
+        "app/editor/model.ts",
+        "tests/editor-model.mjs"
+      ]
+    },
+    {
+      "id": "editor_ui",
+      "taskIds": [
+        "ENG-005",
+        "QA-004"
+      ],
+      "worktree": "/tmp/cutlist-editor-ui",
+      "branch": "agent/editor-copy-ui",
+      "active": true,
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "tests/editor-browser.mjs"
+      ]
+    },
+    {
+      "id": "specialists",
+      "taskIds": [
+        "DEV-002",
+        "QA-004"
+      ],
+      "worktree": "/tmp/cutlist-specialists",
+      "branch": "development/specialist-configs",
+      "active": true,
       "files": []
     }
   ]

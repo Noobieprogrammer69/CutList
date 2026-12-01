@@ -33,3 +33,6 @@ Preview integration checkpoint: ENG-004/QA-003 now COMPLETED after14helper/31act
 Final preview/caption checkpoint: MED-004 resolved and source/media/review accepted. Full133-test regression passes125/8optional skips; indexed preview14tests and frontend TS/build pass. UI-005 and prior normal-browser gates remain unaccepted; later phases are still pending.
 
 December1 developer-tool verification RTK-001 completed separately from editor phases: effective main/native-agent output compression verified, statistics blocked by read-only history DB, permanent instructions added without changing installed hooks. Editor phase2 browser acceptance remains UI-005 TESTING; no later product phase was started.
+
+
+Phase 2 continues: ENG-005 adds undoable timeline copy/paste; UI integration and genuine browser acceptance remain in progress. DEV-002 records reusable native specialist configuration.

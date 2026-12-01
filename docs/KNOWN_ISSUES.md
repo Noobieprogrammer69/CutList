@@ -19,3 +19,6 @@ Resolved this increment: nested SQLite write deadlock; non-atomic asset/graph wr
 Resolved in the resumed reliability increment: failed conflict reload clearing dirty state; same-turn file-drop races; autosave/manual-save versus media revision races; detached source playback; stale recovery inventory across projects; crash-interrupted imports with no recovery action; hard-parent-death cleanup racing live FFmpeg children; hardcoded previous-agent checkpoint assignments. Actual helper/API/FFmpeg tests and independent reviews passed; no browser pass is inferred.
 
 Gesture update: pointer/keyboard edge trims, compatible drop feedback, duration ghosts, grab offsets and cancellable scrolling are now implemented (UI-003 TESTING). Pure planning/real export checks pass; native gesture execution remains unverified here. A synthetic15hour45000caption planning test measured about10ms median, not real browser/HD analysis throughput. Horizontal viewport rendering is now implemented/source-reviewed; ordinary-browser focus/drag/scroll acceptance remains pending.
+
+
+QA-004: real browser runners now reach the app with authorized localhost access. Editor test stops at an ambiguous role=alert selector; discovery test sees ten benchmark summaries. Investigations in progress; no full browser pass claimed.

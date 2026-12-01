@@ -99,3 +99,11 @@ UI-005 remains TESTING; earlier UI/REV/INT browser gates remain open. Current ne
 User-requested RTK-001 is active; editor work is not being expanded. Root is now clean committedmain/cc3097a before this documentation change (user commit preserved). Prior /tmp worktrees disappeared; independent integration was recreated from current localroot at /tmp/cutlist-development, branch development/rtk-verification. Actual read-only native agents rtk_editor_audit and rtk_media_audit finished with no file changes; both used functions.exec → tools.exec_command and observed automatic condensed output. GlobalRTK counters stayed1command/13saved; history.db write-open fails EROFS30, so no new savings are credited. Lead owns AGENTS/permanent instructions and report/checkpoints. Global hook/config files are read-only inspected, not changed; no duplicate hook installation. Original editor UI/browser gate remains unchanged.
 
 RTK-001 COMPLETED: both real native read-only auditors handed off/inactive with no owned/modified source files, shared current main checkout intentionally. rtk_editor_audit also independently reviewed additive AGENTS/report changes and byte-for-byte original instruction preservation; approved. Lead owns9documentation/backlog/checkpoint files and local Git/bundle. No app/media/model tests needed for documentation-only work. Existing editor acceptance is unchanged.
+
+
+## Active development — resumed session
+
+- editor_next: ENG-005 model/tests complete and integrated 66b293b; inactive after handoff.
+- editor_ui: ENG-005 workspace and browser-test integration in separate worktree; active.
+- specialists: DEV-002 nine configurations reviewed/integrated eeebde3; now QA-004 discovery browser investigation, separate worktree; active.
+- Lead: shared instructions, integration, checkpoints, real local browser testing, independent review. Ownership is disjoint.

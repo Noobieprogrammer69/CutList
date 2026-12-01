@@ -138,3 +138,8 @@ RTK-001 verification completed: automatic condensed ordinary git status/file-sea
 
 
 RTK recovery verification passed: full bundle restored into a fresh local clone at verified commit6972179, 29 task records valid and exactly9 documentation files changed relative to user main/cc3097a. See HANDOFF.md and ignored RTK evidence for actual commands/results. Final metadata does not change Cutlist application code.
+
+
+## Resumed development — copy/paste and browser checks
+
+ENG-005 IN_PROGRESS: project-bound, detached clip clipboard and atomic undoable paste model integrated 66b293b; root model tests 23/23 passed. UI integration and real browser verification pending. DEV-002 TESTING: nine specialist TOML files reviewed, parsed and integrated eeebde3; no live custom-role invocation claimed. Real localhost browser testing is now possible with authorized local permissions. Editor acceptance reached line218 then hit an ambiguous alert locator; discovery runner hit multiple benchmark sections. QA-004 is investigating. No milestone accepted yet.
