@@ -12,6 +12,8 @@ export type Clip = { id: string; assetId?: string; startFrame: number; sourceInF
 export type Track = { id: string; name: string; kind: "video" | "audio" | "text"; locked: boolean; hidden: boolean; muted: boolean; clips: Clip[] };
 export type Project = { schemaVersion: 1; id: string; name: string; revision: number; fps: 30; width: number; height: number; background: string; assets: Asset[]; tracks: Track[] };
 export type History = { past: Project[]; present: Project; future: Project[] };
+/** An independent snapshot; it is transient and never persisted in the project. */
+export type Clipboard = { projectId: string; trackKind: Track["kind"]; clip: Clip };
 export type ClipPatch = Partial<Pick<Clip, "text" | "textColor" | "textSize" | "volume">>;
 export type Command =
   | { type: "add-asset"; asset: Asset }
@@ -24,6 +26,7 @@ export type Command =
   | { type: "trim"; clipId: string; sourceInFrame: number; durationFrames: number; startFrame?: number }
   | { type: "split"; clipId: string; atFrame: number; newId?: string }
   | { type: "duplicate"; clipId: string; id?: string }
+  | { type: "paste"; clipboard: Clipboard; startFrame: number; trackId?: string; id?: string }
   | { type: "delete"; clipId: string; ripple?: boolean }
   | { type: "set-transform"; clipId: string; transform: Partial<Transform> }
   | { type: "set-clip"; clipId: string; patch: ClipPatch }
@@ -59,6 +62,11 @@ export function projectDuration(project: Project): number { return Math.max(0, .
 export function findClip(project: Project, clipId: string): { track: Track; clip: Clip } {
   for (const track of project.tracks) { const clip = track.clips.find(value => value.id === clipId); if (clip) return { track, clip }; }
   throw new Error("That timeline clip no longer exists.");
+}
+/** Copying does not edit the graph and remains valid if the original clip is deleted. */
+export function copyClip(project: Project, clipId: string): Clipboard {
+  const { track, clip } = findClip(project, clipId);
+  return { projectId: project.id, trackKind: track.kind, clip: copy(clip) };
 }
 export function activeClips(project: Project, frame: number): { track: Track; clip: Clip; asset?: Asset }[] {
   return project.tracks.filter(track => !track.hidden).flatMap(track => track.clips.filter(clip => clip.startFrame <= frame && frame < clip.startFrame + clip.durationFrames).map(clip => ({ track, clip, asset: project.assets.find(asset => asset.id === clip.assetId) })));
@@ -162,6 +170,18 @@ export function applyCommand(project: Project, command: Command): Project {
       const end = clip.startFrame + clip.durationFrames;
       for (const item of track.clips) if (item.startFrame >= end) item.startFrame += clip.durationFrames;
       track.clips.push({ ...copy(clip), id: command.id ?? newId("clip"), startFrame: end, blocks: clip.blocks.map(block => ({ ...copy(block), id: newId("block") })) });
+      break;
+    }
+    case "paste": {
+      const { clipboard } = command;
+      if (!clipboard || clipboard.projectId !== next.id) throw new Error("Copy a clip from this project before pasting.");
+      if (!["video", "audio", "text"].includes(clipboard.trackKind) || !clipboard.clip || typeof clipboard.clip !== "object" || !Array.isArray(clipboard.clip.blocks)) throw new Error("This copied clip is invalid. Copy it again.");
+      const track = targetTrack(next, clipboard.trackKind, command.trackId);
+      const clip = copy(clipboard.clip);
+      clip.id = command.id ?? newId("clip");
+      clip.startFrame = command.startFrame;
+      clip.blocks = clip.blocks.map(block => ({ ...block, id: newId("block") }));
+      track.clips.push(clip);
       break;
     }
     case "delete": {
