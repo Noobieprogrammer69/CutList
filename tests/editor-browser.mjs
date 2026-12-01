@@ -231,6 +231,7 @@ try {
   copiedGraph = await graph(); pasted = copiedGraph.tracks.flatMap(track => track.clips).find(clip => !videoTrack.clips.some(original => original.id === clip.id));
   assert.ok(pasted); assert.equal(pasted.startFrame, 240);
   await page.getByRole("button", { name: "Undo", exact: true }).click(); await saved();
+  await page.getByRole("button", { name: "Go to start", exact: true }).click();
 
   await page.getByRole("tab", { name: "Media", exact: true }).click();
   await page.getByLabel("Import media file", { exact: true }).setInputFiles({ name: "test-music.wav", mimeType: "audio/wav", buffer: musicWav() });
