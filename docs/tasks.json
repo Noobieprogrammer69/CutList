@@ -467,7 +467,8 @@
       "status": "IN_PROGRESS",
       "validation": [
         "Actual local browser tests reached app via authorized localhost. Existing discovery runner failed on 10 quality-benchmark summary matches; editor runner reached line 218 then failed because route announcer is also role alert. Investigation and precise locator correction underway.",
-        "Native browser run exposed genuine duplicate React keys across transcript, benchmark and batch panels, causing repeated DOM. Specialist is fixing/testing. Separate timeline autoscroll Escape assertion failed; UI agent investigating whether browser-native or app scrolling."
+        "Native browser run exposed genuine duplicate React keys across transcript, benchmark and batch panels, causing repeated DOM. Specialist is fixing/testing. Separate timeline autoscroll Escape assertion failed; UI agent investigating whether browser-native or app scrolling.",
+        "Autoscroll diagnostic showed scrollLeft 672 to800 after Escape/mouseup with no additional JS writes (17 before and after), consistent with Chromium native drag scroll. Test followup 1f5854a independently reviewed and integrated d279875 counts app writes, ghost removal and unchanged graph; full browser rerun ongoing."
       ]
     }
   ],

@@ -147,3 +147,5 @@ ENG-005 IN_PROGRESS: project-bound, detached clip clipboard and atomic undoable 
 ENG-005 TESTING: editor buttons and Ctrl/Cmd shortcuts integrated 2c1d9eb; both model and UI independently reviewed. Model23, gesture13, playback14 and TypeScript passed. Actual browser suite pending.
 
 Real browser run exercised clipboard then failed auto-scroll cancellation assertion. Stale-selection-after-undo fix integrated 5ac06ab and independently reviewed; browser rerun pending. Discovery duplicate React keys confirmed. Both fixes/verification ongoing.
+
+Timeline autoscroll diagnostic isolated remaining motion to native Chromium drag scrolling (no additional JS writes); reviewed test d279875 checks app cleanup and full browser rerun is active.
