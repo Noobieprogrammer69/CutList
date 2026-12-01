@@ -10,7 +10,8 @@ try { assert.equal((await fetch(`${base}/editor`)).ok, true); }
 catch { console.error(`Cannot reach ${base}/editor. Start npm run dev in another terminal.`); process.exit(1); }
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
 const browser = await chromium.launch({ executablePath, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-const page = await browser.newPage({ viewport: { width: 1600, height: 1100 } });
+const context = await browser.newContext({ viewport: { width: 1600, height: 1100 } });
+const page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 mkdirSync("test-results", { recursive: true });
