@@ -1,6 +1,6 @@
 # Development checkpoint
 
-Recorded: 2026-12-01T11:44:54.559Z
+Recorded: 2026-12-01T11:45:38.352Z
 
 Current phase: 2. Current task: MED-006.
 
@@ -170,7 +170,7 @@ branch refs/heads/main
 
 ## Repository: /tmp/cutlist-development
 
-Branch: development/rtk-verification. HEAD: 1b7f8e3714e7909fdbd9dd94e8b4bdcf67f4e142.
+Branch: development/rtk-verification. HEAD: 2384971d7a9105e72bb20f3071b783b92b20cf7f.
 
 Modified/uncommitted files:
 
@@ -182,7 +182,7 @@ Worktrees:
 
 ```text
 worktree /tmp/cutlist-development
-HEAD 1b7f8e3714e7909fdbd9dd94e8b4bdcf67f4e142
+HEAD 2384971d7a9105e72bb20f3071b783b92b20cf7f
 branch refs/heads/development/rtk-verification
 
 worktree /tmp/cutlist-caption-integrity
@@ -236,7 +236,7 @@ Worktrees:
 
 ```text
 worktree /tmp/cutlist-development
-HEAD 1b7f8e3714e7909fdbd9dd94e8b4bdcf67f4e142
+HEAD 2384971d7a9105e72bb20f3071b783b92b20cf7f
 branch refs/heads/development/rtk-verification
 
 worktree /tmp/cutlist-caption-integrity
@@ -266,6 +266,7 @@ Modified/uncommitted files:
 M next-env.d.ts
 ?? .venv
 ?? debug.mjs
+?? font-debug.mjs
 ?? node_modules
 ```
 
@@ -273,7 +274,7 @@ Worktrees:
 
 ```text
 worktree /tmp/cutlist-development
-HEAD 1b7f8e3714e7909fdbd9dd94e8b4bdcf67f4e142
+HEAD 2384971d7a9105e72bb20f3071b783b92b20cf7f
 branch refs/heads/development/rtk-verification
 
 worktree /tmp/cutlist-caption-integrity
@@ -307,7 +308,7 @@ Worktrees:
 
 ```text
 worktree /tmp/cutlist-development
-HEAD 1b7f8e3714e7909fdbd9dd94e8b4bdcf67f4e142
+HEAD 2384971d7a9105e72bb20f3071b783b92b20cf7f
 branch refs/heads/development/rtk-verification
 
 worktree /tmp/cutlist-caption-integrity

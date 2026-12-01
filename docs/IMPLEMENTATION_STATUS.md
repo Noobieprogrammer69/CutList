@@ -157,3 +157,5 @@ Discovery key/mobile fix e42b18f reviewed; full isolated browser workflow passed
 Full Python suite passed 135 total, 127 passed/8 optional skips (64.060s). Browser editor workflow produced valid8s export and passed clipboard checks; full acceptance rerun pending later locator fixes. Possible caption size/wrapping difference is under matching-frame investigation.
 
 ENG-005 clipboard functionality completed and exercised in real browser; DEV-002 configurations/instructions completed (no live custom-role selector). General editor suite reruns after Window event target guard; MED-006 matching-frame caption size mismatch remains in progress. Phase2 remains incomplete.
+
+Verified clipboard, discovery and caption-integrity milestone pushed to existing GitHub development/editor-reliability at2384971 after path/credential checks; no force push. MED-006 and general editor browser acceptance remain open.
