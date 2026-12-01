@@ -56,7 +56,9 @@
     "test:editor:transition-model": "node tests/editor-cross-dissolve-model.mjs",
     "test:editor:transition-guard": ".venv/bin/python -m unittest worker.tests.test_editor_transition_validation -v",
     "test:editor:transition-admission": "node tests/editor-transition-admission-browser.mjs",
-    "test:editor:millisecond-pts": ".venv/bin/python -m unittest worker.tests.test_editor_millisecond_pts -v"
+    "test:editor:millisecond-pts": ".venv/bin/python -m unittest worker.tests.test_editor_millisecond_pts -v",
+    "test:discovery:import-picker": "node tests/discovery-source-import-browser.mjs",
+    "test:discovery:handoff": "node tests/discovery-source-handoff-browser.mjs"
   },
   "dependencies": {
     "next": "16.4.6",

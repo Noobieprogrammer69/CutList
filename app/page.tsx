@@ -14,6 +14,7 @@ import BatchExport from "./batch-export";
 import SetupPanel from "./setup-panel";
 import TranscriptWorkbench from "./transcript-workbench";
 import PreferencePanel from "./preference-panel";
+import DiscoverySourceImport from "./discovery-source-import";
 
 const API = process.env.NEXT_PUBLIC_WORKER_URL || "";
 function tc(value: number, exact = false) {
@@ -339,6 +340,7 @@ export default function Home() {
         </section>
       </div>
       <section className="shortlist" aria-labelledby="shortlist-heading"><div className="shortlist-header"><div><span className="eyebrow">THE START OF YOUR NEXT EDIT</span><h2 id="shortlist-heading">Your shortlist<span>{result ? String(result.clips.length).padStart(2, "0") : "—"}</span></h2></div>{result && !result.provisional && <div className="shortlist-exports">{result.media_url && <a className="export-button" href={`${API}/api/jobs/${result.id}/timeline.xml`} download>Premiere / Resolve XML</a>}<a className="export-button" href={`${API}/api/jobs/${result.id}/shortlist`} download><Icon name="download" size={17}/>Export shortlist</a></div>}</div>
+        {result && job?.id === result.id && job.status === "complete" && !result.provisional && result.media_kind === "video" && <DiscoverySourceImport key={result.id} jobId={result.id}/>}
         {result ? <><div className="analysis-summary"><div><Icon name="check" size={17}/>{result.clips.length ? `${result.clips.length} distinct candidates found` : "No strong moments found"}<span>·</span>{result.provisional ? `${result.coverage?.sections_complete || 0}/${result.coverage?.sections_total || 0} sections reviewed` : `${tc(result.duration)} analyzed`}<span>·</span>{result.caption_count ? `${result.caption_count} caption cues` : "No transcript"}</div><span>{result.selection_method === "local_model" ? "Reviewed for meaning and payoff" : result.selection_method === "local_vision" ? "Visual model candidates · review predictions" : "Basic / mixed candidates · inspect review evidence"}</span></div>
           {result.provisional && <p className="progressive-note" role="status">Reviewed results are arriving while later sections continue. Preview now; ranking and clip IDs may change. Editing and export unlock when analysis finishes. Chapter mode alternates transcription and review while keeping only one model active at a time.</p>}
           {result.waveform.length > 0 && <div className="waveform" aria-label="Measured source waveform">{result.waveform.map((db, i) => { const time = i / result.waveform.length * result.duration; const selected = result.clips.some(c => (c.segments ?? [{ start: c.start, end: c.end }]).some(p => p.start <= time && p.end >= time)); return <span key={i} className={selected ? "selected" : ""} style={{ height: `${Math.max(3, Math.min(100, (db + 65) * 1.6))}%` }}/>; })}</div>}

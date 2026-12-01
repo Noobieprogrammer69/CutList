@@ -414,3 +414,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent-ink); min-height: 
 .workspace-nav { display:flex; gap:18px; font-size:14px; letter-spacing:0; }
 .workspace-nav a { text-decoration:none; }
 .workspace-nav a:hover { text-decoration:underline; }
+
+.discovery-source-import { margin-top: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; }
+.discovery-source-import h3 { margin: 0 0 8px; font-size: 16px; }
+.discovery-source-import p { margin: 8px 0 12px; line-height: 1.5; color: var(--muted); }
+.discovery-source-import select, .discovery-source-import button { min-height: 40px; margin: 4px 8px 4px 0; }
+.discovery-source-import select { font: inherit; max-width: 100%; padding: 6px 10px; color: var(--ink); background: var(--input); border: 1px solid var(--line); border-radius: 5px; }
+.discovery-source-import [role="alert"] { color: var(--error); }
+.discovery-source-import a { text-decoration: underline; font-weight: 600; }
