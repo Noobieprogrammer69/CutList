@@ -851,6 +851,63 @@
         "Isolated browser test draft in /tmp/cutlist-grayscale-browser-qa on agent/grayscale-browser-qa; syntax passed. Waiting for integrated frontend and backend; no run claimed.",
         "Agent test e2cb134 integrated 6e345f5; agent and independent specialist isolated real browser/export runs passed, including drag/apply/undo/redo/fresh-page reopen and colored caption. Single synthetic blue frame; no broad visual parity claim."
       ]
+    },
+    {
+      "id": "BLOCK-005",
+      "phase": 3,
+      "title": "Design visual clip fade with matched preview and export",
+      "owner": "editor_ui",
+      "dependencies": [
+        "BLOCK-003",
+        "BLOCK-004"
+      ],
+      "acceptance": "Agree frame-based visual alpha fade contract and implement/test reversible preview and export without altering captions/audio or source; independent review",
+      "status": "COMPLETED",
+      "validation": [
+        "Frontend unit4, grayscale3, model23, TypeScript and real renderer3 independently passed. Both cross-reviews passed. Controls browser passed; layered 12-frame browser/export test passed independently twice with stored PTS validation and section boundaries. Synthetic fixture only; long/high-res performance unmeasured."
+      ]
+    },
+    {
+      "id": "QA-011",
+      "phase": 3,
+      "title": "Investigate next concrete visual block reliability issue",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "QA-010"
+      ],
+      "acceptance": "Identify and reproduce or rule out a concrete consequential reliability/security issue; document scoped evidence and next task",
+      "status": "COMPLETED",
+      "validation": [
+        "Real Chromium and rendered export reproduced incorrect geometry for synthetic EXIF-orientation-6 JPEG, including grayscale. Fix tracked as MED-013."
+      ]
+    },
+    {
+      "id": "MED-013",
+      "phase": 3,
+      "title": "Correct EXIF-oriented image preview/export geometry",
+      "owner": "clipboard_review",
+      "dependencies": [
+        "QA-011"
+      ],
+      "acceptance": "Verify supported JPEG orientation and mirroring in browser preview and real render with synthetic fixtures; safely reject unsupported orientations; independently review and test",
+      "status": "COMPLETED",
+      "validation": [
+        "Agent and lead passed 4 synthetic orientation/error/cancellation tests, agent passed 18 existing tests; independent review approved. Agent and lead independently passed full-editor browser/export for EXIF 5 and 6 with stale asset/project dimensions, source bytes and database/project immutability. Non-JPEG variants and long-run costs unmeasured."
+      ]
+    },
+    {
+      "id": "BLOCK-006",
+      "phase": 3,
+      "title": "Investigate cross-dissolve transition semantics",
+      "owner": "specialists",
+      "dependencies": [
+        "BLOCK-005"
+      ],
+      "acceptance": "Propose a bounded, versioned and non-destructive transition contract consistent across preview and export; verify feasibility before implementation",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed."
+      ]
     }
   ],
   "agents": [
@@ -1025,40 +1082,30 @@
     {
       "id": "editor_ui",
       "taskIds": [
-        "BLOCK-003"
+        "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-grayscale-frontend",
-      "branch": "agent/grayscale-frontend",
-      "active": false,
-      "files": [
-        "app/editor/blocks.ts",
-        "app/editor/model.ts",
-        "app/editor/editor-workspace.tsx"
-      ]
+      "worktree": "/tmp/cutlist-cross-dissolve-ui",
+      "branch": "agent/cross-dissolve-ui-assessment",
+      "active": true,
+      "files": []
     },
     {
       "id": "specialists",
       "taskIds": [
-        "BLOCK-004"
+        "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-grayscale-render",
-      "branch": "development/grayscale-render",
-      "active": false,
-      "files": [
-        "worker/editor_render.py"
-      ]
+      "worktree": "/tmp/cutlist-cross-dissolve",
+      "branch": "development/cross-dissolve-investigation",
+      "active": true,
+      "files": []
     },
     {
       "id": "clipboard_review",
-      "taskIds": [
-        "QA-010"
-      ],
-      "worktree": "/tmp/cutlist-grayscale-browser-qa",
-      "branch": "agent/grayscale-browser-qa",
+      "taskIds": [],
+      "worktree": "/tmp/cutlist-image-exif-browser",
+      "branch": "agent/image-exif-browser",
       "active": false,
-      "files": [
-        "tests/editor-grayscale-browser.mjs"
-      ]
+      "files": []
     }
   ]
 }

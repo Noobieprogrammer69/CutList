@@ -4,6 +4,10 @@
 
 The ordinary editor and clip-discovery browser workflows have passed, including actual editor MP4/SRT upload, editing, fresh-page reopen and export. Focused browser/export comparisons cover synthetic clip boundaries, overlay ordering and caption onset with documented tolerances. The scoped first local-editor milestone is accepted after two independent reviews, a full Python run (153 tests, 145 passed and eight optional skips), focused editor checks, TypeScript and production build. Tested synthetic comparison tolerances are recorded below; no general codec, whole-frame or sample-accurate parity is claimed. Advanced editor capabilities, accounts and production SaaS are still incomplete. See the latest entries below and HANDOFF.md for actual tests and ongoing work.
 
+Phase 3 now includes a working Black & white block and a configurable Visual fade block. Visual fade fades video or image alpha over lower layers, leaves captions and audio intact, supports frame duration editing and undo/redo, and survives reopening. Independent frontend/backend reviews, focused model and actual FFmpeg tests passed; real Chromium/export comparison passed twice at 12 sampled frames across section boundaries, with encoded timestamps checked. This is one synthetic scene, not a universal fidelity or long-recording performance claim. A separate EXIF image geometry repair passed independently in full-editor Chromium/export tests for synthetic orientations 5 and 6 and all eight orientations in worker media tests, including old saved dimensions.
+
+After these changes the production build passed, and the full Python suite ran 164 tests successfully with eight optional model skips. Work on cross-dissolve begins with a hidden, guarded project contract; no transition UI or matched preview/export exists yet.
+
 ## Historical baseline — November 29
 
 The following section records the initial sandbox and test state; later dated updates supersede its then-current blockers.

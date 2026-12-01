@@ -205,3 +205,37 @@ BLOCK-004 backend grayscale agent commit 8db72ce preserved in bundle, 4 focused/
 Grayscale frontend/backend reviewed and integrated f7e239d/d61eab2. Root targeted model3, actual media4 and TypeScript passed; each agent reviewed the other side. Browser/export QA e2cb134 is running separately; BLOCK-003/004 remain TESTING until it passes.
 
 BLOCK-003/BLOCK-004/QA-010 completed: Black & white block applies to video/image media only with declarative v1 empty parameters, undo/redo and serialization. Frontend and backend independently reviewed; root unit3/media4/TypeScript passed, agent and independent reviewer browser/export regression passed (synthetic blue preview RGB18/18/18 vs export17/17/17; yellow caption preserved). Separate RGBA rendering tests pass; single browser fixture is not universal parity. Integrated d61eab2/f7e239d/6e345f5. BLOCK-002 remains active for later block categories.
+
+Grayscale milestone pushed non-force to GitHub development/editor-reliability at f04a7d4; verified bundle includes it. BLOCK-005 visual clip fade is in contract investigation by UI/media agents (no implementation yet); QA-011 separately investigates a concrete reliability issue.
+
+BLOCK-005 implementation underway: visual-fade v1 has integer frames 1–300 (default 9); on clip-local frame n of D, F=min(frames,D/2), alpha=min(1,(n+.5)/F,(D-n-.5)/F). One frame stays opaque; source alpha is multiplied, captions/audio untouched. Agent prototype found FFmpeg needs 1/90000 timebase for half-frame phase; not yet integrated or independently verified. UI worktree /tmp/cutlist-visual-fade-design, media /tmp/cutlist-visual-fade. Their source ownership is disjoint.
+
+QA-011 reproduced EXIF-oriented JPEG geometry mismatch in Chromium versus real export; MED-013 assigned to clipboard_review for focused repair in /tmp/cutlist-image-exif-orientation (agent/image-exif-orientation). Agent coordinates renderer edits with the fade worker; no fix or test pass is claimed yet. Next: review both changes, verify real preview/export parity and preserve work in the recovery bundle.
+
+BLOCK-005 backend agent commit 6745bee is in the verified recovery bundle, branch development/visual-fade-investigation. Agent reports 3 focused and 33 existing render tests passing; integration, independent review and actual browser/export comparison remain pending.
+
+BLOCK-005 frontend 66fc8b7 and backend 6745bee integrated into local clone as fe9a42c (including 7b0b8c6), copied into root after checking it matched the base, and remain under test. Frontend independent review found no blocker. Lead's frontend unit4, grayscale3 and model23 passed; media and browser tests pending. No completed milestone or push yet.
+
+Lead's independent fade renderer3 and TypeScript checks also passed; independent backend review found no blocker. specialists is preparing a real browser/export parity regression; editor_ui is preparing a separate settings/undo/reopen browser regression. MED-013 synthetic all-orientation/mirror tests passed in agent worktree; cancellation/error paths and independent review still pending. Neither task is complete yet.
+
+Fade browser/export QA WIP c847093/ccd397e on development/visual-fade-browser-qa in /tmp/cutlist-visual-fade-browser is preserved in the verified bundle. Test has not run or passed; do not treat those commits as verified.
+
+MED-013 agent commit 8f8e899 integrated in local clone as 8266926 and copied to root after base check. Lead independently passed all four synthetic orientation/error/cancellation tests; agent additionally passed 18 existing tests and a standalone Chromium-canvas/export diagnostic for orientations 2/5/6/7. Independent code review and a persisted full-editor browser regression remain pending. Each used image is reprobed with a 30s timeout; cancellation is checked between probes, not during one.
+
+First fade browser/export run reached export but decoded 31 frames for a 30-frame timeline; it failed and remains under investigation. A smaller direct renderer case had 30 stored frames with regular PTS, so it does not resolve the browser fixture. Preserve the failing output and inspect actual timestamps and passthrough decoding before changing assertions.
+
+MED-013 independent code review found no blocker. clipboard_review is adding a persisted full-editor preview/export regression for rotated and mirrored synthetic JPEGs; code integration remains under test. Non-JPEG browser variants and many-image export performance remain unmeasured.
+
+Fade settings real-browser regression passed in agent's isolated worktree and was independently reviewed: valid/invalid values, atomic undo/redo, Escape, lock and track compatibility, fresh-page recovery. Agent f5f4dd3 integrated as 90ed058; log saved under ignored recovery evidence. Fade export parity still failed pending investigation.
+
+Fade frame-count investigation: ffprobe of the original browser export shows 30 stored frames, continuous 1/30s PTS, 1s duration; FFmpeg default output sync generated the extra decoded frame, passthrough decoding returns 30. Corrected test will assert stored timestamps and use passthrough; it has not yet passed.
+
+MED-013 full-editor EXIF browser test WIP 5de5b45 on agent/image-exif-browser is preserved in the verified bundle. It has not run; do not treat the test or issue as completed yet.
+
+BLOCK-005 layered fade browser/export QA df1e78a passed in agent's isolated worktree: 12 matched sampled frames, including section boundaries, lower image, yellow caption, saved settings and 30 stored PTS. Integrated final test as b21ced0; independent review and lead rerun pending. Synthetic test decodes ~83MB raw RGB and is not a long-stream benchmark.
+
+BLOCK-005 COMPLETED: lead independently reran the layered fade browser/export test successfully (sampled frames 0,1,9,10,11,14,15,21,22,23,28,29); controls browser passed and both sides and the final parity test were independently reviewed. BLOCK-006 investigates cross-dissolve contract only in /tmp/cutlist-cross-dissolve on development/cross-dissolve-investigation; no transition implementation exists yet. MED-013 independent browser test is being strengthened to verify persisted asset-row equality after export.
+
+MED-013 COMPLETED: updated full-editor EXIF 5/6 preview/export regression passed in agent and independent lead runs with stale project and asset dimensions, saved graph, asset-row and source-byte integrity checks. All eight synthetic JPEG orientations passed worker rendering tests. Added one decoded probe per visible image at export; cancellation can wait up to one 30-second probe and other image/browser combinations are unverified. BLOCK-006 contract research is active in separate UI/media worktrees; no cross-dissolve is shipped.
+
+Post-milestone production build passed and full Python regression passed 164 tests (156 passed, 8 optional model skips; log in ignored recovery evidence). BLOCK-006 contract research identified a safe narrow first scope; agents now implement hidden model and server validation in separate worktrees. Export must reject nonempty transitions until preview/render implementation is complete. No transition UI or working transition is claimed.

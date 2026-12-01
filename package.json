@@ -47,7 +47,12 @@
     "test:editor:milestone-parity": "node tests/editor-milestone-parity-browser.mjs",
     "test:editor:caption-onset": "node tests/editor-caption-onset-browser.mjs",
     "test:editor:grayscale": "node tests/editor-grayscale.mjs",
-    "test:editor:grayscale:browser": "node tests/editor-grayscale-browser.mjs"
+    "test:editor:grayscale:browser": "node tests/editor-grayscale-browser.mjs",
+    "test:editor:visual-fade": "node tests/editor-visual-fade.mjs",
+    "test:editor:visual-fade:controls": "node tests/editor-visual-fade-controls-browser.mjs",
+    "test:editor:visual-fade:browser": "node tests/editor-visual-fade-browser.mjs",
+    "test:editor:image-orientation": ".venv/bin/python -m unittest worker.tests.test_editor_image_orientation -v",
+    "test:editor:image-orientation:browser": "node tests/editor-image-exif-browser.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
