@@ -320,7 +320,7 @@ export function validateProject(value: unknown): asserts value is Project {
       }
       if (clip.textColor !== undefined) color(clip.textColor);
       if (clip.textSize !== undefined) finite(clip.textSize, 12, 200, "Text size");
-      if (!Array.isArray(clip.blocks) || clip.blocks.length > 3) fail("Invalid edit blocks.");
+      if (!Array.isArray(clip.blocks) || clip.blocks.length > 4) fail("Invalid edit blocks.");
       const blockKinds = new Set<string>();
       for (const block of clip.blocks) {
         if (!block || typeof block !== "object") fail("Invalid edit block.");

@@ -13,7 +13,7 @@ export type BlockDefinition = {
   id: string;
   version: 1;
   name: string;
-  category: "caption" | "motion" | "audio";
+  category: "caption" | "motion" | "audio" | "visual";
   description: string;
   preview: string;
   compatibleTargets: ("video" | "audio")[];
@@ -45,6 +45,12 @@ export const BLOCK_REGISTRY: readonly BlockDefinition[] = [
     description: "Fade the beginning and end of this clip's audio. Ramps shorten to half the clip when necessary.",
     preview: "↗ ─ ↘", compatibleTargets: ["video", "audio"], durationRule: "clip", entitlement: "free",
     parameters: { seconds: { type: "number", label: "Fade seconds", default: .3, min: .01, max: 10 } },
+  },
+  {
+    id: "grayscale", version: 1, name: "Black & white", category: "visual",
+    description: "Remove color from the selected video or image without changing captions or titles.",
+    preview: "Black & white", compatibleTargets: ["video"], durationRule: "clip", entitlement: "free",
+    parameters: {},
   },
 ];
 
