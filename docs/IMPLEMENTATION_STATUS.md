@@ -273,3 +273,11 @@ AI-004 completed as backend groundwork only: explicit opt-in imports may atomica
 QA-013 completed: a normal Chromium run verified editor light/dark theme CSS tokens, accessible pressed states, cross-tab synchronization and persistence after reload.
 
 Combined Python regression on the integrated candidate: 218 tests, 209 passed and 9 optional model/workflow tests skipped. TypeScript and production build passed. The full normal-browser editor workflow passed upload, editing, recovery, export and long-timeline cases. No paid APIs or model downloads were used.
+
+
+## Resumed implementation — 2026-12-02
+
+The last verified integrated and pushed source is `0f39da00ec657381a9fbbb1945f0bb0ed15ba99d` on `development/editor-reliability`. The verified local Git bundle contains this commit and 70 refs. AI-002 and BLOCK-006 remain incomplete and are now active in separate native-agent worktrees. QA-014 independently reviews the snapshot read/apply security contract; QA-015 browser acceptance is queued behind AI-002. No new feature implementation has been integrated in this resumed session yet.
+
+
+BLOCK-006 agent handoff `8600d46` contains only a feasibility report, a bounded synthetic case manifest and a safety test. The agent and lead each passed the focused 8-test suite, including existing unsupported-export and admission guards. An independent review is in progress. The FFmpeg Skill experiment shows FFmpeg can form a 9-frame dissolve, but it also crossfades audio and shortens duration; it does not demonstrate Cutlist's visual-only preview/export parity. The UI/render gate remains closed.

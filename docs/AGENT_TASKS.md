@@ -237,3 +237,15 @@ Root main f5966f4 is clean. Durable bundle refs restored into isolated native-ag
 | editor_theme | QA-013 | `/tmp/cutlist-ui-001-rev-001`, `agent/ui-001-rev-001` | COMPLETED / handed off | `tests/editor-theme-browser.mjs`; exact branch `4c16d9a`; integrated as `7ee7d1d`. |
 | independent_review | AI-004 and QA-012 | `/tmp/cutlist-independent-review`, read-only bundle clone | COMPLETED | Independently reran snapshot 46/46 and playback real-byte/scheduling evidence; no edits. |
 | lead | Integration and recovery | `/tmp/cutlist-development`, `development/editor-reliability` | IN_PROGRESS | Owns shared task/docs/checkpoint edits, integration review, comprehensive suite, recovery bundle, and exact-hash remote push. |
+
+
+## Current recovery assignments — 2026-12-02 resumed session
+
+| Agent | Task | Worktree / branch | State | Ownership / result |
+|---|---|---|---|---|
+| ai002_clip_transfer | AI-002 | `/tmp/cutlist-ai-002-clip-transfer`, `agent/ai-002-clip-transfer` | IN_PROGRESS | Discovery source-import UI, owner-bound snapshot read in `worker/discovery_editor.py`, editor graph caption command/model tests; no shared integration edits. |
+| block006_feasibility | BLOCK-006 | `/tmp/cutlist-block006-feasibility`, `agent/block006-cross-dissolve-feasibility` | IN_PROGRESS | Isolated cross-dissolve feasibility report and new focused tests only; no editor/render core edits and no feature enablement. |
+| ai002_security_review | QA-014 | `/tmp/cutlist-ai002-security-review`, `review/ai002-security` | IN_PROGRESS | AI-002 base review report is integrated (39 baseline tests passed); agent now independently reviews BLOCK-006 report/test. Route-specific AI-002 tests remain a separate gate. |
+| lead | QA-015 + integration | `/tmp/cutlist-development`, `development/editor-reliability` | PENDING / IN_PROGRESS | Owns integration browser acceptance, shared status/checkpoint docs, review, bundle and exact-hash push. |
+
+Remote fetch was attempted during recovery but DNS resolution for github.com was unavailable in this sandbox. The last verified origin branch remains `0f39da0`; retry network synchronization before the next push. Agent Office accepted the lead status but `office_peers` reported that the office is not open in this remote environment, so no live peer list is claimed.

@@ -69,3 +69,11 @@ December 2 recovery: the previous /tmp worktrees were missing but durable bundle
 
 
 Resolved December 2: normal editor video/audio playback now pauses at actual native buffering events, including stale scheduled-frame protection. Browser evidence covers a synthetic 20-second 160x90 H.264/AAC source only; other codecs, browsers, hardware/network stalls and long-HD throughput remain unmeasured. Discovery snapshots remain explicit internal backend groundwork; no normal UI retrieves or applies them, and AI-002 remains open. Cross-dissolve preview/rendering remains unavailable pending BLOCK-006 acceptance.
+
+
+## Current resumed blockers
+
+- AI-002 snapshot retrieval/caption-range application is not implemented in the integrated tree. An owner-scoped read/apply implementation and independently reviewed normal-browser workflow are pending; default import must continue to import media only.
+- BLOCK-006 cross-dissolve remains feasibility-only; no transition control/render is enabled pending frame/audio continuity and preview/export parity evidence.
+- Current remote fetch failed at DNS resolution (`github.com`); no commit from this resumed session has been pushed. Last verified push remains `0f39da0`.
+- Agent Office status was saved, but the Office peer tool reported the Office is not open in this remote environment; live activity-list visibility is therefore unverified. A BLOCK-006 patch helper initially wrote only its three assigned untracked report/test files into the protected main checkout; they were preserved unstaged, and the worker is recovering them to the isolated worktree.

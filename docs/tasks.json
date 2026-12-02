@@ -216,7 +216,7 @@
       "id": "AI-002",
       "phase": 4,
       "title": "Discovery and transcript editor integration",
-      "owner": "specialists",
+      "owner": "ai002_clip_transfer",
       "dependencies": [
         "REV-001",
         "AI-003",
@@ -225,7 +225,8 @@
       "acceptance": "Grounded suggestions/passages drag to timeline without redundant analysis",
       "status": "IN_PROGRESS",
       "validation": [
-        "AI-004 completes only the owner-checked, opt-in frozen snapshot backend. The default import is still media-only; there is no snapshot retrieval or suggestion/caption apply UI, so AI-002 remains IN_PROGRESS."
+        "AI-004 completes only the owner-checked, opt-in frozen snapshot backend. The default import is still media-only; there is no snapshot retrieval or suggestion/caption apply UI, so AI-002 remains IN_PROGRESS.",
+        "Active native worker on an isolated worktree based at 0f39da0; ownership expanded to app/discovery-source-import.tsx, app/editor/editor-workspace.tsx, worker/discovery_editor.py, app/editor/model.ts and focused tests. Snapshot selection/apply remains opt-in and requires normal-browser and independent security review."
       ]
     },
     {
@@ -903,14 +904,17 @@
       "id": "BLOCK-006",
       "phase": 3,
       "title": "Investigate cross-dissolve transition semantics",
-      "owner": "specialists",
+      "owner": "block006_feasibility",
       "dependencies": [
         "BLOCK-005"
       ],
       "acceptance": "Propose a bounded, versioned and non-destructive transition contract consistent across preview and export; verify feasibility before implementation",
-      "status": "IN_PROGRESS",
+      "status": "REVIEW_REQUIRED",
       "validation": [
-        "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed."
+        "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed.",
+        "Active native media worker owns only an isolated feasibility report and new focused test files; transition UI/rendering remain gated.",
+        "Lead ran `.venv/bin/python -m unittest worker.tests.test_editor_transition_feasibility -v` against the preserved untracked files: 1 test passed. These files landed in the protected root checkout via an agent patch-helper mistake; they remain unstaged and are being copied/recovered to the assigned isolated worktree for independent review. No transition is enabled.",
+        "Agent handoff `8600d46ed5c6908481ab7d2679be0981c7ea1ee7` adds only feasibility report/fixture/test. Agent and lead independently pass 8 focused guard/fixture tests; diff check passes. Read-only independent review is pending. FFmpeg experiment proves FFmpeg dissolve feasibility only; Cutlist visual-only preview/export parity, one-frame render and 8 GB resource limits remain unproven; feature stays gated."
       ]
     },
     {
@@ -980,6 +984,33 @@
       "validation": [
         "The integrated normal-browser regression passed for both themes, exact CSS tokens, aria-pressed states, two-tab synchronization and reload persistence. No browser errors were emitted."
       ]
+    },
+    {
+      "id": "QA-014",
+      "phase": 4,
+      "title": "Independent security and media-feasibility review",
+      "owner": "ai002_security_review",
+      "dependencies": [
+        "AI-004"
+      ],
+      "acceptance": "Read-only reviews of AI-002 snapshot ownership/lifecycle and BLOCK-006 feasibility evidence report accurate scope, concrete tests and remaining gates.",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Independent read-only review of base 0f39da0 recorded at docs/agent-reports/AI_002_SECURITY_REVIEW.md. Reviewer ran the exact repository-venv command for discovery editor/snapshot/snapshot integration: 39 passed in 5.616s. No confirmed base blocker; route-specific ownership, project/asset binding, expiry, deletion and provisional-result tests remain acceptance gates for AI-002 and QA-015.",
+        "Completed scoped AI-002 base review (39 tests passed); reassigned for independent read-only review of BLOCK-006 report and fixture/test. Lead passed the BLOCK-006 focused test 1/1; review pending."
+      ]
+    },
+    {
+      "id": "QA-015",
+      "phase": 4,
+      "title": "Normal-browser discovery snapshot to editable timeline acceptance",
+      "owner": "lead",
+      "dependencies": [
+        "AI-002"
+      ],
+      "acceptance": "A real sample analysis can be explicitly reviewed, selected source ranges and captions become editable graph data, save/reopen/undo behave correctly, default media-only import remains unchanged, and source bytes remain immutable.",
+      "status": "PENDING",
+      "validation": []
     }
   ],
   "agents": [
