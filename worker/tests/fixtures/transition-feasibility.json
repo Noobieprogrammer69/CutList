@@ -1,0 +1,50 @@
+{
+  "description": "Synthetic graph cases for hidden BLOCK-006 feasibility; no transition is enabled.",
+  "fps": 30,
+  "media": {
+    "delayed_video": "synthetic-delayed-audio.mp4"
+  },
+  "cases": [
+    {
+      "id": "one-frame-transition",
+      "outgoing_frames": 1,
+      "incoming_frames": 1,
+      "incoming_source_in": 1,
+      "incoming_asset_frames": 2,
+      "transition_frames": 1,
+      "expected_validation": "accepted",
+      "expected_export": "explicitly-rejected"
+    },
+    {
+      "id": "nine-frame-transition",
+      "outgoing_frames": 30,
+      "incoming_frames": 30,
+      "incoming_source_in": 12,
+      "incoming_asset_frames": 300,
+      "transition_frames": 9,
+      "expected_validation": "accepted",
+      "expected_export": "explicitly-rejected"
+    },
+    {
+      "id": "image-hold",
+      "outgoing_frames": 30,
+      "incoming_frames": 30,
+      "incoming_source_in": 0,
+      "incoming_asset_frames": 300,
+      "incoming_kind": "image",
+      "transition_frames": 9,
+      "expected_validation": "accepted",
+      "expected_export": "explicitly-rejected"
+    },
+    {
+      "id": "visible-lower-layer-intersection",
+      "outgoing_frames": 30,
+      "incoming_frames": 30,
+      "incoming_source_in": 12,
+      "incoming_asset_frames": 300,
+      "transition_frames": 9,
+      "lower_video_intersects_transition": true,
+      "expected_validation": "rejected"
+    }
+  ]
+}
