@@ -23,6 +23,7 @@ from starlette.concurrency import run_in_threadpool
 from worker.captions import parse_captions
 from worker import editor_render
 from worker.editor_recovery import Recovery, safe_name
+from worker.discovery_editor_snapshot import SnapshotStore
 
 IDENTIFIER = re.compile(r"[a-f0-9]{32}\Z")
 MAX_JSON = 12 * 1024 * 1024
@@ -56,6 +57,7 @@ class EditorService:
                 CREATE INDEX IF NOT EXISTS editor_asset_project ON editor_assets(project);
                 CREATE TABLE IF NOT EXISTS editor_exports (id TEXT PRIMARY KEY, project TEXT NOT NULL, updated REAL NOT NULL, data TEXT NOT NULL);
             """)
+        self.discovery_snapshots = SnapshotStore(store)
         self.recovery = Recovery(store, self.directory)
         self.recovery_summary = self.recovery.startup()
 
@@ -124,7 +126,7 @@ class EditorService:
         db.execute("INSERT INTO editor_projects VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET updated=excluded.updated,data=excluded.data", (project["id"], owner, now, json.dumps(project)))
         return project
 
-    def add_asset(self, project_id, owner, asset, artifact=None):
+    def add_asset(self, project_id, owner, asset, artifact=None, snapshot=None):
         with self.lock:
             project = self.owned(project_id, owner)
             if len(project["assets"]) >= 128:
@@ -133,6 +135,10 @@ class EditorService:
             project["assets"].append(self.public_asset(project_id, asset))
             with self.store.connection() as db:
                 db.execute("INSERT INTO editor_assets VALUES (?,?,?)", (asset["id"], project_id, json.dumps(asset)))
+                # The asset INSERT acquires the SQLite write lock before the
+                # per-project quota read, even across multiple worker processes.
+                if snapshot is not None:
+                    self.discovery_snapshots.insert(db, project_id, owner, asset["id"], *snapshot)
                 self.recovery.finish(artifact, db)
                 return self.put(project, owner, project["revision"], db)
 
@@ -240,6 +246,7 @@ def install(app, store, data, root, maximum=None, executor=None):
             if project_id in service.uploads:
                 raise HTTPException(409, "Wait for the active asset upload before deleting this project.")
             with store.connection() as db:
+                service.discovery_snapshots.remove_project(db, project_id)
                 db.execute("DELETE FROM editor_exports WHERE project=?", (project_id,))
                 db.execute("DELETE FROM editor_artifacts WHERE project=?", (project_id,))
                 db.execute("DELETE FROM editor_assets WHERE project=?", (project_id,))
@@ -259,6 +266,7 @@ def install(app, store, data, root, maximum=None, executor=None):
                 raise HTTPException(409, "Remove this asset's timeline clips before deleting its original media.")
             project["assets"] = [a for a in project["assets"] if a["id"] != asset_id]
             with store.connection() as db:
+                service.discovery_snapshots.remove_asset(db, project_id, asset_id)
                 db.execute("DELETE FROM editor_assets WHERE id=?", (asset_id,))
                 result = service.put(project, request.state.owner, project["revision"], db)
             path = Path(asset["path"])

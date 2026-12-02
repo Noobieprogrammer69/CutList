@@ -53,7 +53,7 @@ def _open_original(state, job_id, data, root):
     return fd, info, source
 
 
-def import_original(service, store, jobs, guard, data, root, job_id, project_id, owner, check=lambda: None):
+def import_original(service, store, jobs, guard, data, root, job_id, project_id, owner, check=lambda: None, include_snapshot=False):
     """Register a transfer so graceful editor shutdown waits for cleanup."""
     with service.discovery_condition:
         if service.stopping.is_set():
@@ -64,14 +64,14 @@ def import_original(service, store, jobs, guard, data, root, job_id, project_id,
         if service.stopping.is_set():
             raise HTTPException(409, 'Import cancelled because the editor is stopping.')
     try:
-        return _import_original(service, store, jobs, guard, data, root, job_id, project_id, owner, checked)
+        return _import_original(service, store, jobs, guard, data, root, job_id, project_id, owner, checked, include_snapshot)
     finally:
         with service.discovery_condition:
             service.discovery_imports -= 1
             service.discovery_condition.notify_all()
 
 
-def _import_original(service, store, jobs, guard, data, root, job_id, project_id, owner, check):
+def _import_original(service, store, jobs, guard, data, root, job_id, project_id, owner, check, include_snapshot):
     """Copy an authorized completed job's original into an editor project.
 
     The open descriptor survives concurrent expiry/deletion. Use a copy-on-write
@@ -88,18 +88,26 @@ def _import_original(service, store, jobs, guard, data, root, job_id, project_id
             raise HTTPException(429, 'Two media imports are already active.')
         service.uploads.add(project_id)
     fd = artifact = destination = None
+    snapshot = None
     try:
         check()
-        with guard:
-            if not owner or not store.authorized(job_id, owner, time.time()):
-                raise HTTPException(404, 'Analysis not found in this workspace, or it has expired.')
-            state = jobs.get(job_id) or store.get(job_id)
-            if not state or state.get('owner') != owner or state.get('expires', 0) <= time.time():
-                raise HTTPException(404, 'Analysis not found in this workspace, or it has expired.')
-            if state.get('status') != 'complete' or not state.get('result'):
-                raise HTTPException(409, 'Finish analysis before adding the recording to the editor.')
-            fd, info, _ = _open_original(state, job_id, data, root)
-            name = safe_name(state.get('source_name') or 'Recording')
+        if include_snapshot:
+            # Explicit opt-in: capture all discovery edits and provenance from
+            # the same job revision as the original opened under its guard.
+            from worker.discovery_editor_snapshot import open_authorized_snapshot
+            fd, info, name, frozen, digest = open_authorized_snapshot(store, jobs, guard, data, root, job_id, owner, service.maximum)
+            snapshot = (frozen, digest)
+        else:
+            with guard:
+                if not owner or not store.authorized(job_id, owner, time.time()):
+                    raise HTTPException(404, 'Analysis not found in this workspace, or it has expired.')
+                state = jobs.get(job_id) or store.get(job_id)
+                if not state or state.get('owner') != owner or state.get('expires', 0) <= time.time():
+                    raise HTTPException(404, 'Analysis not found in this workspace, or it has expired.')
+                if state.get('status') != 'complete' or not state.get('result'):
+                    raise HTTPException(409, 'Finish analysis before adding the recording to the editor.')
+                fd, info, _ = _open_original(state, job_id, data, root)
+                name = safe_name(state.get('source_name') or 'Recording')
         if not 0 < info.st_size <= service.maximum:
             raise HTTPException(413, 'This recording is empty or exceeds the editor upload limit.')
         directory = service.directory / project_id / 'assets'
@@ -141,7 +149,8 @@ def _import_original(service, store, jobs, guard, data, root, job_id, project_id
         # after disconnect; a later project reload reveals the outcome.
         with service.discovery_condition:
             check()
-            project = service.add_asset(project_id, owner, asset, artifact)
+            project = (service.add_asset(project_id, owner, asset, artifact, snapshot=snapshot)
+                       if snapshot is not None else service.add_asset(project_id, owner, asset, artifact))
             return {'project': project, 'assetId': asset['id']}
     except OSError as error:
         if error.errno == errno.ENOSPC:
@@ -168,7 +177,7 @@ def _import_original(service, store, jobs, guard, data, root, job_id, project_id
 def install(app, service, store, jobs, guard, data, root):
     """Install a local endpoint; no frontend workflow is implied by this route."""
     @app.post('/api/editor/projects/{project_id}/discovery/{job_id}/asset', status_code=201)
-    async def add_discovery_recording(project_id: str, job_id: str, request: Request):
+    async def add_discovery_recording(project_id: str, job_id: str, request: Request, includeSnapshot: bool = False):
         if not service.discovery_slots.acquire(blocking=False):
             raise HTTPException(429, 'Two media imports are already active.')
         cancelled = threading.Event()
@@ -186,7 +195,7 @@ def install(app, service, store, jobs, guard, data, root):
         watcher = asyncio.create_task(watch_disconnect())
         try:
             worker = service.discovery_executor.submit(import_original, service, store, jobs, guard, data, root,
-                                                       job_id, project_id, request.state.owner, check)
+                                                       job_id, project_id, request.state.owner, check, includeSnapshot)
         except RuntimeError:
             cancelled.set()
             watcher.cancel()
