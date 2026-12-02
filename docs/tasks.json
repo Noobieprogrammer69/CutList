@@ -226,7 +226,8 @@
       "status": "IN_PROGRESS",
       "validation": [
         "AI-004 completes only the owner-checked, opt-in frozen snapshot backend. The default import is still media-only; there is no snapshot retrieval or suggestion/caption apply UI, so AI-002 remains IN_PROGRESS.",
-        "Active native worker on an isolated worktree based at 0f39da0; ownership expanded to app/discovery-source-import.tsx, app/editor/editor-workspace.tsx, worker/discovery_editor.py, app/editor/model.ts and focused tests. Snapshot selection/apply remains opt-in and requires normal-browser and independent security review."
+        "Active native worker on an isolated worktree based at 0f39da0; ownership expanded to app/discovery-source-import.tsx, app/editor/editor-workspace.tsx, worker/discovery_editor.py, app/editor/model.ts and focused tests. Snapshot selection/apply remains opt-in and requires normal-browser and independent security review.",
+        "Implementation remains active in isolated native-agent branch `agent/ai-002-clip-transfer`, based at `0f39da0`; model/UI/API changes are not yet integrated. Independent graph-contract review QA-016 is now running against the base without reading the active implementation worktree."
       ]
     },
     {
@@ -1008,6 +1009,22 @@
       "acceptance": "A real sample analysis can be explicitly reviewed, selected source ranges and captions become editable graph data, save/reopen/undo behave correctly, default media-only import remains unchanged, and source bytes remain immutable.",
       "status": "PENDING",
       "validation": []
+    },
+    {
+      "id": "QA-016",
+      "phase": 4,
+      "title": "Independent editor graph contract review for discovery transfer",
+      "owner": "ai002_graph_review",
+      "dependencies": [
+        "AI-004",
+        "ENG-001",
+        "ENG-004"
+      ],
+      "acceptance": "Read-only review records existing preview/export caption semantics and concrete invariants/tests for atomic source-range and caption transfer into the versioned graph.",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Native editor-engine reviewer started on an isolated base worktree; no source/test changes or results claimed yet."
+      ]
     }
   ],
   "agents": [

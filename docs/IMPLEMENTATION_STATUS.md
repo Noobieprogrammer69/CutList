@@ -284,3 +284,6 @@ BLOCK-006 agent handoff `8600d46` contains only a feasibility report, a bounded 
 
 
 BLOCK-006 feasibility investigation is completed and integrated, not the transition feature. Independent review and lead each passed 8 focused tests. The test name now distinguishes fixture-byte preservation from the separately reported FFmpeg Skill experiment. Transition controls, preview and rendering remain disabled until the full browser/export contract and resource gates pass.
+
+
+The `7c49980` checkpoint/feasibility range is pushed and verified on the existing development branch. AI-002 remains the earliest active implementation task. A separate editor-engine reviewer is checking the current graph/caption/undo contract against the AI-002 plan; no AI-002 implementation has been integrated yet.
