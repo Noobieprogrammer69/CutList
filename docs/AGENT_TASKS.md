@@ -223,3 +223,17 @@ clipboard_review handed off isolated drag 7f2a66f and starts a separate ordinary
 AI-002 durable media backend increment d18242c integrated/pushed; specialists owns next unexposed caption/range contract in /tmp/cutlist-discovery-editor-ranges, branch development/discovery-editor-ranges. editor_ui owns standalone clock /tmp/cutlist-media-clock; clipboard_review owns actual-byte QA.
 
 AI-003 source-only handoff UI completed and pushed aaa3f14 after independent source review and browser acceptance; lead owns integration. QA continues review of editor playback. AI-002 remains assigned to specialists for snapshot/range groundwork.
+
+## Recovery assignments — 2026-12-02
+
+Root main f5966f4 is clean. Durable bundle refs restored into isolated native-agent clones after prior /tmp worktrees were removed. Lead alone owns /tmp/cutlist-development and integration. Active workers: playback_integration, BLOCK-006 ordinary buffering coordinator in /tmp/cutlist-active-media-integration at cd59c51; discovery_snapshot, AI-002 snapshot/sample path in /tmp/cutlist-snapshot-real-sample at f0647ab. Independent_review handed off from /tmp/cutlist-independent-review; four focused playback Node files and 24 snapshot/range Python tests passed, no real-byte browser test. Agent Office status was saved; peer listing is unavailable via plugin in this remote sandbox although localhost:4747 returned HTTP 200. Do not report live peer visibility. RTK was not re-audited. Next gate is the corrected real-sample ASGI test and final six-case normal-editor delayed-byte test; integrate only after lead and independent review.
+
+## December 2 recovered work assignments
+
+| Agent | Task | Worktree / branch | State | Ownership / result |
+|---|---|---|---|---|
+| playback_integration | QA-012 | `/tmp/cutlist-active-media-integration`, `agent/active-media-integration` | COMPLETED / handed off | Playback coordinator, frame store, readiness, and buffering regression files. Exact recovery source tip `3b03471`; integrated scoped commit `fdda734`. |
+| discovery_snapshot | AI-004 | `/tmp/cutlist-discovery-snapshot-current`, `development/discovery-snapshot-current` | COMPLETED / handed off | Snapshot/range modules, discovery import server hooks/tests, contract doc. Exact branch `d8fd728`; integrated as `c2e24f2`. |
+| editor_theme | QA-013 | `/tmp/cutlist-ui-001-rev-001`, `agent/ui-001-rev-001` | COMPLETED / handed off | `tests/editor-theme-browser.mjs`; exact branch `4c16d9a`; integrated as `7ee7d1d`. |
+| independent_review | AI-004 and QA-012 | `/tmp/cutlist-independent-review`, read-only bundle clone | COMPLETED | Independently reran snapshot 46/46 and playback real-byte/scheduling evidence; no edits. |
+| lead | Integration and recovery | `/tmp/cutlist-development`, `development/editor-reliability` | IN_PROGRESS | Owns shared task/docs/checkpoint edits, integration review, comprehensive suite, recovery bundle, and exact-hash remote push. |

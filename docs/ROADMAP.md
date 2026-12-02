@@ -46,3 +46,7 @@ The scoped first local-editor milestone was accepted after UI-011/MED-012, two i
 Phase 3 has added and verified black-and-white and frame-configurable visual clip fade blocks. Fade browser/export coverage samples layered footage and section boundaries, not every codec or long recording. Further transitions remain incomplete; a cross-dissolve contract investigation begins after this block, alongside a separate image-orientation parity fix.
 
 AI-003 (Phase 4 incremental): completed video analysis can now import its full original into an owned editor project (aaa3f14). Suggested clip ranges and captions are not yet transferred; AI-002 remains in progress.
+
+## December 2 resumed implementation
+
+The normal-editor buffering regression is fixed and verified as QA-012. AI-004 adds an owner-checked, explicit opt-in snapshot of a completed discovery result bound transactionally to the editor media asset; it remains internal groundwork and does not complete AI-002. QA-013 adds normal-browser theme persistence/cross-tab verification. Focused, full Python, TypeScript, build, and normal editor browser checks passed on the combined candidate. Next unblocked work is the user-reviewed discovery-result/clip transfer path under AI-002 and the separately gated BLOCK-006 transition feasibility task. Continue to preserve the media-only import default and do not expose snapshot data until the UI explains and applies only reviewed results.

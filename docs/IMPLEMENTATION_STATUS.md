@@ -259,3 +259,17 @@ A real delayed-byte browser regression now confirms current editor playback can 
 Normal-editor buffering WIP passed five of six real-byte cases, with audio/resume failing its frozen-frame assertion; remains isolated. The source-only import UI is being integrated and tested separately.
 
 AI-003 completed and pushed aaa3f14: completed video analysis can import its original into an owned editor project and open it. Real sample end-to-end and final picker browser tests passed, with scoped backend/API validation. The UI explicitly says suggestions and captions are not transferred; AI-002 remains in progress.
+
+## December 2 recovery state
+
+Recovered the latest real Git state rather than relying on the interrupted /tmp worktrees: root main f5966f4 is clean; durable recovery bundle contains all prior branches; GitHub development/editor-reliability is aaa3f14. The lead integration clone merged the newer main documentation checkpoint into that development branch as aba35f0 (local, not yet pushed). Playback cd59c51 and snapshot sample f0647ab have been restored into isolated agent clones. Independent reviewer passed four focused playback Node files and 24 snapshot/range Python tests, with no runtime playback conclusion. Snapshot unit/API tests passed 13/13; its real bundled-sample ASGI test has not yet been rerun after correcting HTTP 201 assertions. Two implementation agents are active and an independent reviewer has handed off. Actual-byte playback and complete sample workflow remain acceptance gates; no feature completion is claimed.
+
+## Verified recovery increment — December 2, 2026
+
+QA-012 completed: editor playhead and linked media now stop at the last committed project frame while active video/audio media reports native buffering. Readiness barriers align participants before resuming, and synchronous frame snapshots prevent queued React updates from advancing the displayed timeline after `waiting`. Six actual Chromium byte-withholding cases passed (video/audio resume, pause and seek). The scheduling race test and its intentional no-freeze negative control both passed. Normal editor browser acceptance, focused playback/index 14 tests, frame-store/clock/readiness 23 tests, TypeScript and production build passed. The browser fixture is synthetic 20-second 160x90 H.264/AAC; broad codec or long-HD performance is not established.
+
+AI-004 completed as backend groundwork only: explicit opt-in imports may atomically freeze a bounded, owner-checked, nonprovisional discovery result with its editor asset; range conversion is separately validated and deletion follows asset/project lifecycle. The default import remains media-only. Five focused suites passed 46/46, including actual bundled sample analysis and persisted results; an independent reviewer reran all 46. No public snapshot retrieval, suggestion or caption UI exists. AI-002 remains IN_PROGRESS.
+
+QA-013 completed: a normal Chromium run verified editor light/dark theme CSS tokens, accessible pressed states, cross-tab synchronization and persistence after reload.
+
+Combined Python regression on the integrated candidate: 218 tests, 209 passed and 9 optional model/workflow tests skipped. TypeScript and production build passed. The full normal-browser editor workflow passed upload, editing, recovery, export and long-timeline cases. No paid APIs or model downloads were used.

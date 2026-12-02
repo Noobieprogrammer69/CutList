@@ -39,6 +39,7 @@
     "test:editor:media-clock": "node tests/editor-frame-store.mjs && node tests/editor-media-clock-adapter.mjs && node tests/editor-media-readiness.mjs",
     "test:editor:buffering": "node tests/editor-active-buffering-diagnostic.mjs",
     "test:editor:buffering:race": "node tests/editor-frame-scheduling-browser.mjs",
+    "test:editor:theme": "node tests/editor-theme-browser.mjs",
     "benchmark:editor:playback": "node scripts/benchmark_editor_playback.mjs",
     "test:editor:captions": ".venv/bin/python -m unittest discover -s worker/tests -p test_editor_caption_parity.py -v",
     "test:editor:import-recovery": "node tests/editor-import-recovery-browser.mjs",
@@ -61,6 +62,7 @@
     "test:editor:transition-admission": "node tests/editor-transition-admission-browser.mjs",
     "test:editor:millisecond-pts": ".venv/bin/python -m unittest worker.tests.test_editor_millisecond_pts -v",
     "test:discovery:import-picker": "node tests/discovery-source-import-browser.mjs",
+    "test:discovery:snapshot": ".venv/bin/python -m unittest worker.tests.test_discovery_editor worker.tests.test_discovery_editor_ranges worker.tests.test_discovery_editor_snapshot worker.tests.test_discovery_editor_snapshot_integration worker.tests.test_discovery_snapshot_sample -v",
     "test:discovery:handoff": "node tests/discovery-source-handoff-browser.mjs"
   },
   "dependencies": {
