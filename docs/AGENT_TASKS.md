@@ -219,3 +219,7 @@ specialists assigned AI-002 in a new isolated worktree based on verified fd86448
 AI-002 specialist worktree /tmp/cutlist-discovery-editor, branch development/discovery-editor-foundation; owns a new transfer primitive and tests, with editor/worker shared interfaces only after review. Source expiry and cleanup race are explicit design constraints. BLOCK-006 WIP c99889e/e423f9b remain unmounted and gated.
 
 clipboard_review handed off isolated drag 7f2a66f and starts a separate ordinary-playback buffering browser regression in a new worktree; owns only new test files, not editor core. editor_ui owns coordinator/preview work; specialists owns discovery-transfer API work.
+
+AI-002 durable media backend increment d18242c integrated/pushed; specialists owns next unexposed caption/range contract in /tmp/cutlist-discovery-editor-ranges, branch development/discovery-editor-ranges. editor_ui owns standalone clock /tmp/cutlist-media-clock; clipboard_review owns actual-byte QA.
+
+AI-003 source-only handoff UI completed and pushed aaa3f14 after independent source review and browser acceptance; lead owns integration. QA continues review of editor playback. AI-002 remains assigned to specialists for snapshot/range groundwork.

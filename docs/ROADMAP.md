@@ -44,3 +44,5 @@ The earlier environment-only browser blocker has been resolved: the isolated edi
 The scoped first local-editor milestone was accepted after UI-011/MED-012, two independent reviews, full regression, TypeScript and production build. This does not complete all requested phase-two features or establish universal export parity. Begin phase-three block work in narrow increments with real preview/export parity and tests; continue tracking phase-two limitations.
 
 Phase 3 has added and verified black-and-white and frame-configurable visual clip fade blocks. Fade browser/export coverage samples layered footage and section boundaries, not every codec or long recording. Further transitions remain incomplete; a cross-dissolve contract investigation begins after this block, alongside a separate image-orientation parity fix.
+
+AI-003 (Phase 4 incremental): completed video analysis can now import its full original into an owned editor project (aaa3f14). Suggested clip ranges and captions are not yet transferred; AI-002 remains in progress.

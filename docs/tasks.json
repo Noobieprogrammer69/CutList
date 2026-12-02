@@ -920,6 +920,20 @@
       "validation": [
         "Lead Chromium H.264 MKV/MP4 at millisecond PTS matched current source-PTS floor selection at 2/30. Independent reviewer approved and lead/agent passed standalone 90-frame source-PTS regression; existing 10/24/29.97/60fps tests passed. FFV1 unsupported in Chromium. No renderer behavior changed."
       ]
+    },
+    {
+      "id": "AI-003",
+      "phase": 4,
+      "title": "Import a discovery recording into an editor project",
+      "owner": "lead",
+      "dependencies": [
+        "REV-001"
+      ],
+      "acceptance": "Completed video analyses can copy the source to an owned editor project and open it; scope and copy limitations are disclosed",
+      "status": "COMPLETED",
+      "validation": [
+        "Agent and lead independently passed 20 source-import API/media tests; integrated 34 existing and new tests passed. Independent QA verified FIFO and repeated-cancellation fixes. TypeScript passed; actual bundled-sample analysis\u2192import\u2192playable editor passed both agent-worktree and integrated browser runs. Mock picker browser covered selection, duplicate names, stale requests, authorization errors and in-flight notice. No clips, edited ranges or captions are transferred."
+      ]
     }
   ],
   "agents": [
@@ -1096,8 +1110,8 @@
       "taskIds": [
         "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-dissolve-preview",
-      "branch": "agent/cross-dissolve-preview",
+      "worktree": "/tmp/cutlist-active-media-integration",
+      "branch": "agent/active-media-integration",
       "active": true,
       "files": []
     },
@@ -1106,8 +1120,8 @@
       "taskIds": [
         "AI-002"
       ],
-      "worktree": "/tmp/cutlist-discovery-editor",
-      "branch": "development/discovery-editor-foundation",
+      "worktree": "/tmp/cutlist-discovery-editor-snapshot",
+      "branch": "development/discovery-editor-snapshot",
       "active": true,
       "files": []
     },
@@ -1116,8 +1130,8 @@
       "taskIds": [
         "BLOCK-006"
       ],
-      "worktree": "/tmp/cutlist-editor-active-buffering",
-      "branch": "agent/editor-active-buffering-test",
+      "worktree": "/tmp/cutlist-discovery-source-control",
+      "branch": "agent/discovery-source-control",
       "active": true,
       "files": []
     }

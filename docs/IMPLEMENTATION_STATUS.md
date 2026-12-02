@@ -249,3 +249,13 @@ BLOCK-006 simulated mid-playback stall correctly held timeline/audio but failed 
 BLOCK-006: simulated incoming stall/resume now passes in the isolated harness, but ordinary active-media/post-seam synchronization is still unimplemented and feature remains gated. AI-002: isolated media-transfer primitive has passing security/race tests; independent media ownership and public API remain incomplete.
 
 An independent rerun of the isolated transition harness failed a pause-in-transition assertion after earlier checks passed; the failure is under diagnosis and no transition release is approved.
+
+AI-002 candidate passed targeted tests but failed independent repeated-cancellation admission review; it remains isolated until fixed and reverified.
+
+AI-002 backend media import increment integrated/pushed d18242c: independent editor-owned recording transfer with owner/expiry checks, bounded admission and recoverable cleanup. Agent/lead 20 targeted tests and integrated 34 API/media tests passed; independent QA verified fixes for FIFO and double-cancel races. No discovery-to-editor UI, captions or ranked segments yet; AI-002 remains IN_PROGRESS.
+
+A real delayed-byte browser regression now confirms current editor playback can advance during a native video stall; the standalone coordinator is not wired and remains under review.
+
+Normal-editor buffering WIP passed five of six real-byte cases, with audio/resume failing its frozen-frame assertion; remains isolated. The source-only import UI is being integrated and tested separately.
+
+AI-003 completed and pushed aaa3f14: completed video analysis can import its original into an owned editor project and open it. Real sample end-to-end and final picker browser tests passed, with scoped backend/API validation. The UI explicitly says suggestions and captions are not transferred; AI-002 remains in progress.

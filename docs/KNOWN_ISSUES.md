@@ -56,3 +56,11 @@ Cross-dissolve remains unavailable while incoming-media readiness and normal-pat
 AI-002 transfer WIP hard links a completed discovery source into editor storage. It survives unlink but would share in-place content changes; independent immutability has not been established. Keep it unexposed until addressed and owner-checked API coverage passes.
 
 Actual-byte-range buffering test 9c3e46f times out in setup before Play; the test must accept metadata readiness and verify a real waiting event after playback starts. This is not proof of product stall behavior.
+
+AI-002 endpoint WIP has a reproduced repeated-request-cancellation admission race at 9ef1c04/59ab487: a slot can be released before its worker finishes. Do not integrate until its fix and regression are independently verified.
+
+AI-002 transfer WIP must reject a FIFO without blocking: open currently occurs before fstat while holding the job guard. Independent QA reproduced a hang; fix/regression pending.
+
+AI-002 FIFO and repeated-cancellation admission issues above are resolved in d18242c, with targeted independent repros and 20 regression tests. Captions, edited segments and frontend handoff are still not supported. Cooperative cancellation after the commit begins may result in an imported asset visible on reload.
+
+Normal editor playback: real delayed HTTP video bytes produced a native waiting event at frame 336 but the timeline advanced to frame 355 before data resumed (synthetic 20s fixture, one Chromium run). No fix is integrated; a standalone coordinator is under development.
