@@ -909,12 +909,9 @@
         "BLOCK-005"
       ],
       "acceptance": "Propose a bounded, versioned and non-destructive transition contract consistent across preview and export; verify feasibility before implementation",
-      "status": "REVIEW_REQUIRED",
+      "status": "COMPLETED",
       "validation": [
-        "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed.",
-        "Active native media worker owns only an isolated feasibility report and new focused test files; transition UI/rendering remain gated.",
-        "Lead ran `.venv/bin/python -m unittest worker.tests.test_editor_transition_feasibility -v` against the preserved untracked files: 1 test passed. These files landed in the protected root checkout via an agent patch-helper mistake; they remain unstaged and are being copied/recovered to the assigned isolated worktree for independent review. No transition is enabled.",
-        "Agent handoff `8600d46ed5c6908481ab7d2679be0981c7ea1ee7` adds only feasibility report/fixture/test. Agent and lead independently pass 8 focused guard/fixture tests; diff check passes. Read-only independent review is pending. FFmpeg experiment proves FFmpeg dissolve feasibility only; Cutlist visual-only preview/export parity, one-frame render and 8 GB resource limits remain unproven; feature stays gated."
+        "Feasibility-only investigation integrated as `24d3941` from agent handoff `8600d46`. The report defines a bounded graph contract and records remaining preview/readiness/removal/audio/lower-layer/parity/performance gates. Agent and independent reviewer each ran the feasibility + transition-validation suites: 8/8 passed. Lead clarified the test to state it checks guard behavior and fixture-byte preservation, then reran 8/8. FFmpeg Skill experiment demonstrates external FFmpeg feasibility only; no Cutlist transition controls, preview or renderer were enabled, and one-frame output/8 GB resource limits remain unverified."
       ]
     },
     {
@@ -994,10 +991,10 @@
         "AI-004"
       ],
       "acceptance": "Read-only reviews of AI-002 snapshot ownership/lifecycle and BLOCK-006 feasibility evidence report accurate scope, concrete tests and remaining gates.",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Independent read-only review of base 0f39da0 recorded at docs/agent-reports/AI_002_SECURITY_REVIEW.md. Reviewer ran the exact repository-venv command for discovery editor/snapshot/snapshot integration: 39 passed in 5.616s. No confirmed base blocker; route-specific ownership, project/asset binding, expiry, deletion and provisional-result tests remain acceptance gates for AI-002 and QA-015.",
-        "Completed scoped AI-002 base review (39 tests passed); reassigned for independent read-only review of BLOCK-006 report and fixture/test. Lead passed the BLOCK-006 focused test 1/1; review pending."
+        "Independent read-only review of base `0f39da0` recorded at `docs/agent-reports/AI_002_SECURITY_REVIEW.md`; exact repository-venv base command passed 39 tests in 5.616s. No confirmed base blocker; route-specific authorization, project/asset binding, expiry/deletion and provisional-result tests remain gates for AI-002/QA-015.",
+        "Independently reviewed exact BLOCK-006 source commit `8600d46` in its isolated worktree, ran the focused 8-test suite and confirmed the report accurately scopes the FFmpeg experiment. Identified and corrected the misleading test name; lead reran 8/8."
       ]
     },
     {

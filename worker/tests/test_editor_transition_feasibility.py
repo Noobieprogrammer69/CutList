@@ -9,7 +9,7 @@ from worker import editor_render
 from worker.tests.test_editor_grayscale import clip, project, track
 
 FIXTURE = Path(__file__).parent / "fixtures" / "transition-feasibility.json"
-MEDIA = Path(__file__).parent / "fixtures" / "synthetic-delayed-audio.mp4"
+SOURCE_FIXTURE = Path(__file__).parent / "fixtures" / "synthetic-delayed-audio.mp4"
 
 
 def scenario(case):
@@ -48,9 +48,11 @@ def scenario(case):
 
 
 class TransitionFeasibility(unittest.TestCase):
-    def test_candidate_shapes_and_safe_export_guard_with_synthetic_media(self):
+    def test_candidate_shapes_and_safe_export_guard_preserves_fixture_bytes(self):
         fixture = json.loads(FIXTURE.read_text())
-        source = MEDIA.read_bytes()
+        # The FFmpeg Skill experiment is documented separately; this regression
+        # checks the checked-in source fixture is present and remains untouched.
+        source = SOURCE_FIXTURE.read_bytes()
         self.assertGreater(len(source), 0)
         accepted = []
         for case in fixture["cases"]:
@@ -71,7 +73,7 @@ class TransitionFeasibility(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, "not available for export yet"):
                         editor_render.render(graph, assets, output)
                 self.assertFalse(output.exists())
-        self.assertEqual(MEDIA.read_bytes(), source)
+        self.assertEqual(SOURCE_FIXTURE.read_bytes(), source)
 
 
 if __name__ == "__main__":

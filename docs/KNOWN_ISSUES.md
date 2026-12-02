@@ -74,6 +74,6 @@ Resolved December 2: normal editor video/audio playback now pauses at actual nat
 ## Current resumed blockers
 
 - AI-002 snapshot retrieval/caption-range application is not implemented in the integrated tree. An owner-scoped read/apply implementation and independently reviewed normal-browser workflow are pending; default import must continue to import media only.
-- BLOCK-006 cross-dissolve remains feasibility-only; no transition control/render is enabled pending frame/audio continuity and preview/export parity evidence.
-- Current remote fetch failed at DNS resolution (`github.com`); no commit from this resumed session has been pushed. Last verified push remains `0f39da0`.
+- BLOCK-006 feasibility report/test is complete, but cross-dissolve is still not an implemented feature: no transition control/render is enabled pending frame/audio continuity, preview/export parity and resource-bound evidence.
+- An initial remote fetch failed at DNS resolution; a retry succeeded and verified remote `0f39da0`. Resumed local commits are not pushed yet.
 - Agent Office status was saved, but the Office peer tool reported the Office is not open in this remote environment; live activity-list visibility is therefore unverified. A BLOCK-006 patch helper initially wrote only its three assigned untracked report/test files into the protected main checkout; they were preserved unstaged, and the worker is recovering them to the isolated worktree.

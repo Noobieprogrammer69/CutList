@@ -281,3 +281,6 @@ The last verified integrated and pushed source is `0f39da00ec657381a9fbbb1945f0b
 
 
 BLOCK-006 agent handoff `8600d46` contains only a feasibility report, a bounded synthetic case manifest and a safety test. The agent and lead each passed the focused 8-test suite, including existing unsupported-export and admission guards. An independent review is in progress. The FFmpeg Skill experiment shows FFmpeg can form a 9-frame dissolve, but it also crossfades audio and shortens duration; it does not demonstrate Cutlist's visual-only preview/export parity. The UI/render gate remains closed.
+
+
+BLOCK-006 feasibility investigation is completed and integrated, not the transition feature. Independent review and lead each passed 8 focused tests. The test name now distinguishes fixture-byte preservation from the separately reported FFmpeg Skill experiment. Transition controls, preview and rendering remain disabled until the full browser/export contract and resource gates pass.
