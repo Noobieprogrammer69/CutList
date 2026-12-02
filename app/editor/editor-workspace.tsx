@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import ThemeToggle from "../theme-toggle";
 import { uploadMedia } from "../upload";
 import { applyCommand, commit, copyClip, createHistory, createProject, MAX_PROJECT_FRAMES, newId, projectDuration, redo, undo, type Asset, type Clip, type Clipboard, type Command, type History, type Project, type Track } from "./model";
@@ -9,10 +9,12 @@ import { reloadSavedProject, WorkspaceOperationGate } from "./recovery";
 import ImportRecovery from "./import-recovery";
 import { edgeAutoScroll, parseTimelinePayload, planTimelineDrop, planTimelineTrim, type DragPayload, type TimelinePlan } from "./timeline";
 import { getTrackClipIndex, revealFrameScrollLeft, rulerTicks, timelineViewport, TIMELINE_LABEL_WIDTH, visibleTrackClips, zoomScrollLeft } from "./viewport";
-import { captionAtFrame, createPreviewIndex, previewItemsAt } from "./playback";
+import { captionAtFrame, createPreviewIndex, firstMediaEntryBetween, previewItemsAt } from "./playback";
 import { titleExportWarning } from "./title-export-warning";
 import { visualFadeOpacity } from "./visual-fade";
 import { assertPreviewableProject } from "./preview-support";
+import { MediaClockAdapter } from "./media-clock-adapter";
+import { createFrameStore } from "./frame-store";
 
 const MIME = "application/x-cutlist-edit";
 const DRAFT = "cutlist.editor.draft.";
@@ -44,7 +46,29 @@ export default function EditorWorkspace() {
   const [clipboard, setClipboard] = useState<Clipboard | null>(null);
   const [sourceIn, setSourceIn] = useState(0), [sourceOut, setSourceOut] = useState(10);
   const [transcriptSearch, setTranscriptSearch] = useState(""), [transcriptPage, setTranscriptPage] = useState(0);
-  const [frame, setFrame] = useState(0), [playing, setPlaying] = useState(false), [zoom, setZoom] = useState(42);
+  const [buffering, setBuffering] = useState(false), waitingRef = useRef(false), clockGeneration = useRef(0), missingMedia = useRef(false);
+  const frameStoreRef = useRef<ReturnType<typeof createFrameStore> | null>(null);
+  if (!frameStoreRef.current) frameStoreRef.current = createFrameStore();
+  const frameStore = frameStoreRef.current;
+  const frame = useSyncExternalStore(frameStore.subscribe, frameStore.getSnapshot, () => 0);
+  const frozenFrame = useRef(frame);
+  // Explicit seeks take priority over a late wait from the previous media node.
+  const setFrame = useCallback((next: number | ((current: number) => number)) => {
+    const resolved = typeof next === "function" ? next(frameStore.getSnapshot()) : next;
+    frozenFrame.current = resolved; clockGeneration.current++;
+    frameStore.set(resolved);
+  }, [frameStore]);
+  useLayoutEffect(() => { frozenFrame.current = frame; }, [frame]);
+  const [playing, setPlayingState] = useState(false), playingIntent = useRef(false), [zoom, setZoom] = useState(42);
+  const setPlaying = useCallback((next: boolean | ((current: boolean) => boolean)) => {
+    const value = typeof next === "function" ? next(playingIntent.current) : next;
+    if (!value) clockGeneration.current++;
+    playingIntent.current = value;
+    setPlayingState(value);
+  }, []);
+  const [mediaRevision, setMediaRevision] = useState(0), [clockRestart, setClockRestart] = useState(0);
+  const mediaNodes = useRef(new Map<string, HTMLMediaElement>()), mediaClock = useRef<MediaClockAdapter | null>(null);
+  const registerMedia = useCallback((id: string, node: HTMLMediaElement | null) => { const previous = mediaNodes.current.get(id); if (node === previous || (!node && !previous)) return; if (node) mediaNodes.current.set(id, node); else mediaNodes.current.delete(id); setMediaRevision(value => value + 1); }, []);
   const [leftOpen, setLeftOpen] = useState(true), [rightOpen, setRightOpen] = useState(true), [libraryTab, setLibraryTab] = useState("media");
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [busy, setBusy] = useState("");
   const [saved, setSaved] = useState("Opening workspace…"), [dirty, setDirty] = useState(false), [recovery, setRecovery] = useState<{ project: Project; baseRevision?: number } | null>(null);
@@ -76,6 +100,8 @@ export default function EditorWorkspace() {
   const ticks = useMemo(() => rulerTicks(viewport), [viewport]);
   const clipCount = useMemo(() => project.tracks.reduce((count, track) => count + track.clips.length, 0), [project.tracks]);
   const displayFrame = Math.min(frame, Math.max(0, duration - 1));
+  const previewIndex = useMemo(() => createPreviewIndex(project), [project.tracks, project.assets]);
+  const canvasItems = useMemo(() => previewItemsAt(previewIndex, displayFrame), [previewIndex, displayFrame]);
   const canvasWidth = Math.max(1, Math.min(stageBounds.width, stageBounds.height * project.width / project.height));
   const asset = project.assets.find(a => a.id === selectedAsset);
   const transcriptMatches = useMemo(() => asset?.captions.filter(cue => !transcriptSearch || cue.text.toLowerCase().includes(transcriptSearch.toLowerCase())) || [], [asset, transcriptSearch]);
@@ -88,6 +114,24 @@ export default function EditorWorkspace() {
   const selectedLocked = !!selectedTrack?.locked;
   const base = `/api/editor/projects/${project.id}`;
   const playbackError = useCallback((message: string) => { setError(message); setPlaying(false); }, []);
+  const previousClock = useRef<{ frame: number; playing: boolean; projectId: string; tracks: Project["tracks"]; assets: Project["assets"] } | null>(null);
+  useLayoutEffect(() => {
+    const clock = new MediaClockAdapter(waiting => { const blocked = waiting || missingMedia.current, wasBlocked = waitingRef.current; if (blocked && !wasBlocked) { clockGeneration.current++; frameStore.set(frozenFrame.current); } waitingRef.current = blocked; if (wasBlocked && !blocked) setClockRestart(value => value + 1); setBuffering(blocked); }, playbackError);
+    mediaClock.current = clock;
+    return () => { clock.dispose(); if (mediaClock.current === clock) mediaClock.current = null; };
+  }, [playbackError]);
+  useLayoutEffect(() => {
+    const clock = mediaClock.current; if (!clock) return;
+    const desired = canvasItems.filter(({ asset, track, clip }) => asset && (asset.kind === "video" || (asset.kind === "audio" && !track.muted && clip.volume > 0)));
+    const media = desired.flatMap(({ asset, clip }) => { const node = mediaNodes.current.get(clip.id); if (!node || !asset) return []; const sourceFrame = clip.sourceInFrame + displayFrame - clip.startFrame; return [{ id: clip.id, node, targetSeconds: sourceFrame / 30, endSeconds: (clip.sourceInFrame + clip.durationFrames) / 30, futureAvailable: sourceFrame < asset.durationFrames - 1 && displayFrame < clip.startFrame + clip.durationFrames - 1 }]; });
+    missingMedia.current = media.length !== desired.length;
+    const previous = previousClock.current;
+    const discontinuity = !previous || previous.projectId !== project.id || previous.tracks !== project.tracks || previous.assets !== project.assets || ((!playing || buffering) && previous.frame !== displayFrame);
+    previousClock.current = { frame: displayFrame, playing, projectId: project.id, tracks: project.tracks, assets: project.assets };
+    clock.update(media, playing && !missingMedia.current, discontinuity);
+    if (missingMedia.current) { if (!waitingRef.current) { clockGeneration.current++; frameStore.set(frozenFrame.current); } waitingRef.current = true; setBuffering(true); }
+  }, [canvasItems, displayFrame, mediaRevision, playing, buffering, project.id, project.tracks, project.assets]);
+
   const markDirty = useCallback(() => { dirtyRef.current = true; setDirty(true); setSaved("Unsaved changes"); }, []);
   const command = useCallback((operation: Command) => {
     try { if (!initialized.current || recoveryPending.current || switchingProject.current) { setError("Resolve the recovery draft or finish opening the project before editing."); return false; } timelineCancel.current(); setError(""); const next = commit(historyRef.current, operation); if (next === historyRef.current) return false; assertPreviewableProject(next.present); historyRef.current = next; setHistory(next); markDirty(); return true; }
@@ -223,7 +267,7 @@ export default function EditorWorkspace() {
     const scrollLeft = node.scrollLeft, clientWidth = node.clientWidth;
     setTimelineBounds(previous => previous.scrollLeft === scrollLeft && previous.clientWidth === clientWidth ? previous : { scrollLeft, clientWidth });
   }, [zoom, contentFrames, project.id]);
-  useEffect(() => { setFrame(value => Math.min(value, duration)); }, [duration]);
+  useEffect(() => { if (frameStore.getSnapshot() > duration) setFrame(duration); }, [duration, frameStore, setFrame]);
   useEffect(() => { if (playing) sourcePlayer.current?.pause(); }, [playing]);
   useEffect(() => { setSelection(current => current && !project.tracks.some(track => track.clips.some(clip => clip.id === current)) ? "" : current); }, [project.tracks]);
   useEffect(() => () => sourcePlayer.current?.pause(), []);
@@ -236,7 +280,8 @@ export default function EditorWorkspace() {
     window.addEventListener("keydown", escape, true); window.addEventListener("blur", cancel); window.addEventListener("dragend", ended);
     return () => { gestureMounted.current = false; timelineCancel.current(false); window.removeEventListener("keydown", escape, true); window.removeEventListener("blur", cancel); window.removeEventListener("dragend", ended); };
   }, []);
-  useEffect(() => { if (!playing) return; const start = performance.now(), startFrame = frame; let raf = 0; const tick = () => { const next = startFrame + Math.floor((performance.now() - start) * 30 / 1000); if (next >= duration) { setFrame(duration); setPlaying(false); return; } setFrame(next); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [playing, duration]);
+  useEffect(() => { if (!playing || buffering) return; const start = performance.now(), startFrame = frame, generation = clockGeneration.current; let raf = 0; const setClockFrame = (next: number) => { if (!waitingRef.current && clockGeneration.current === generation) frameStore.set(next); }; const tick = () => { if (waitingRef.current || clockGeneration.current !== generation) return; const next = startFrame + Math.floor((performance.now() - start) * 30 / 1000); const boundary = firstMediaEntryBetween(previewIndex, startFrame, next); if (boundary !== undefined) { setClockFrame(boundary); setClockRestart(value => value + 1); return; } if (next >= duration) { setClockFrame(duration); return; } setClockFrame(next); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [playing, buffering, duration, previewIndex, clockRestart]);
+  useEffect(() => { if (playing && !buffering && duration > 0 && frame >= duration) setPlaying(false); }, [playing, buffering, frame, duration]);
   useEffect(() => { if (!render || !["queued", "running", "processing"].includes(render.status)) return; const timer = setTimeout(async () => { try { setRender(await request<RenderJob>(`${base}/exports/${render.id}`)); } catch (reason) { setError(String(reason)); setRender(null); } }, 750); return () => clearTimeout(timer); }, [render, base]);
   useEffect(() => { const key = (event: KeyboardEvent) => { if (event.defaultPrevented || event.isComposing || recoveryPending.current || switchingProject.current) return; const target = event.target instanceof Element ? event.target : null; if (target?.closest("input,textarea,select,[contenteditable]:not([contenteditable='false'])")) return; const mod = (event.ctrlKey || event.metaKey) && !event.altKey; const letter = event.key.toLowerCase(); const selectedExists = !!selection && historyRef.current.present.tracks.some(track => track.clips.some(clip => clip.id === selection)); if (mod && !event.shiftKey && letter === "c" && selectedExists && window.getSelection()?.isCollapsed !== false) { event.preventDefault(); copySelection(); } else if (mod && !event.shiftKey && letter === "v" && clipboard?.projectId === historyRef.current.present.id) { event.preventDefault(); pasteAtPlayhead(); } else if (mod && letter === "z") { event.preventDefault(); updateHistory(event.shiftKey ? "redo" : "undo"); } else if (event.code === "Space") { if (target?.closest("button,a[href]")) return; event.preventDefault(); if (duration) { if (frame >= duration) { setFrame(0); revealTimelineFrame(0); } setPlaying(value => !value); } } else if (event.key === "Delete" && selection) command({ type: "delete", clipId: selection, ripple: false }); else if (event.key === "Escape") { setSelection(""); setTransformDraft(null); setDropPreview(null); } }; window.addEventListener("keydown", key); return () => window.removeEventListener("keydown", key); }, [selection, duration, frame, command, zoom, contentFrames, clipboard, copySelection, pasteAtPlayhead]);
   useEffect(() => { if (asset) { setTranscriptPage(0); setTranscriptSearch(""); setSourceIn(0); setSourceOut(Math.min(10, seconds(asset.durationFrames))); } }, [selectedAsset]);
@@ -423,8 +468,6 @@ export default function EditorWorkspace() {
     const cancel = () => cancelTimelineGesture(); canvasCancel.current = cleanup;
     window.addEventListener("pointermove", move); window.addEventListener("pointerup", finish); window.addEventListener("pointercancel", cancel);
   }
-  const previewIndex = useMemo(() => createPreviewIndex(project), [project.tracks, project.assets]);
-  const canvasItems = useMemo(() => previewItemsAt(previewIndex, displayFrame), [previewIndex, displayFrame]);
   return <div className="edit-app">
     <div role="status" aria-live="polite" aria-atomic="true" aria-label="Title export guidance" style={visuallyHidden}>{titleWarningMessage}</div>
     <header className="edit-topbar">
@@ -462,14 +505,14 @@ export default function EditorWorkspace() {
         <div className="edit-canvas-area" ref={canvasArea}><div className="edit-canvas" data-testid="editor-canvas" ref={canvas} style={{ aspectRatio: `${project.width}/${project.height}`, width: canvasWidth, height: canvasWidth * project.height / project.width, background: project.background, "--canvas-font-scale": canvasWidth / project.width, "--canvas-ratio": project.width / project.height } as CSSProperties} onDragOver={event => { if (event.dataTransfer.types.includes(MIME) && !nativeDragCancelled.current) event.preventDefault(); }} onDrop={dropCanvas}>
           {!duration && <div className="edit-canvas-empty"><span>＋</span><strong>Make room for your story.</strong><p>Import footage or load the sample.<br/>Drag a source range onto the timeline to begin.</p></div>}
           {canvasItems.map(({ track, clip, asset: media }) => { const transform = transformDraft?.id === clip.id ? transformDraft : clip.transform; const punch = clip.blocks.find(b => b.blockId === "punch-in"); const punchScale = Number(punch?.parameters.scale ?? 1); const activeFrame = displayFrame - clip.startFrame; const cueFrame = clip.sourceInFrame + activeFrame; const captionBlock = clip.blocks.find(b => b.blockId === "caption-pop"); const cue = captionBlock && media && captionAtFrame(media.captions, cueFrame); const selected = selection === clip.id; const style: CSSProperties = { left: `${transform.x * 100}%`, top: `${transform.y * 100}%`, transform: `translate(-50%, -50%) scale(${transform.scale * punchScale})` }; return <div className="edit-canvas-item" key={clip.id} data-preview-clip-id={clip.id} data-source-frame={media ? cueFrame : undefined}>
-            {media?.kind === "audio" ? <SyncedMedia asset={media} clip={clip} frame={displayFrame} playing={playing} muted={track.muted || track.hidden} onError={playbackError}/> : !track.hidden && <div className={`edit-visual-layer ${selected ? "is-selected" : ""} ${clip.text !== undefined ? "edit-text-layer" : ""}`} style={style} role="button" tabIndex={0} aria-label={`Canvas ${clip.text || media?.name || "element"}`} onPointerDown={event => canvasPointer(event, clip)} onFocus={() => setSelection(clip.id)} onKeyDown={event => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) { event.preventDefault(); command({ type: "set-transform", clipId: clip.id, transform: { x: Math.max(0, Math.min(1, clip.transform.x + (event.key === "ArrowLeft" ? -.01 : event.key === "ArrowRight" ? .01 : 0))), y: Math.max(0, Math.min(1, clip.transform.y + (event.key === "ArrowUp" ? -.01 : event.key === "ArrowDown" ? .01 : 0))) } }); } }}>
-              {media && <SyncedMedia asset={media} clip={clip} frame={displayFrame} playing={playing} muted={track.muted} onError={playbackError} />}{clip.text !== undefined && <span style={{ fontSize: (clip.textSize ?? 40) * canvasWidth / project.width, color: clip.textColor || "#FFFFFF" }}>{clip.text}</span>}{selected && <button className="edit-resize-handle" aria-label="Resize selected canvas element" onPointerDown={event => canvasPointer(event, clip, true)}/>}
+            {media?.kind === "audio" ? <SyncedMedia asset={media} clip={clip} frame={displayFrame} muted={track.muted || track.hidden} onError={playbackError} register={registerMedia}/> : !track.hidden && <div className={`edit-visual-layer ${selected ? "is-selected" : ""} ${clip.text !== undefined ? "edit-text-layer" : ""}`} style={style} role="button" tabIndex={0} aria-label={`Canvas ${clip.text || media?.name || "element"}`} onPointerDown={event => canvasPointer(event, clip)} onFocus={() => setSelection(clip.id)} onKeyDown={event => { if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) { event.preventDefault(); command({ type: "set-transform", clipId: clip.id, transform: { x: Math.max(0, Math.min(1, clip.transform.x + (event.key === "ArrowLeft" ? -.01 : event.key === "ArrowRight" ? .01 : 0))), y: Math.max(0, Math.min(1, clip.transform.y + (event.key === "ArrowUp" ? -.01 : event.key === "ArrowDown" ? .01 : 0))) } }); } }}>
+              {media && <SyncedMedia asset={media} clip={clip} frame={displayFrame} muted={track.muted} onError={playbackError} register={registerMedia} />}{clip.text !== undefined && <span style={{ fontSize: (clip.textSize ?? 40) * canvasWidth / project.width, color: clip.textColor || "#FFFFFF" }}>{clip.text}</span>}{selected && <button className="edit-resize-handle" aria-label="Resize selected canvas element" onPointerDown={event => canvasPointer(event, clip, true)}/>}
             </div>}
             {cue && !track.hidden && <div className="edit-caption-preview" data-caption-start-frame={cue.startFrame} data-caption-end-frame={cue.endFrame} style={{ left: `${Number(captionBlock?.parameters.x ?? .5) * 100}%`, top: `${Number(captionBlock?.parameters.y ?? .86) * 100}%`, color: String(captionBlock?.parameters.color || "#FFFFFF"), fontSize: Number(captionBlock?.parameters.size || 40) * canvasWidth / project.width, transform: `translate(-50%, -50%) scale(${1 + .06 * Math.min(1, Math.max(0, (cueFrame - Math.max(cue.startFrame, clip.sourceInFrame)) / 3.6))})` }}>{cue.text}</div>}
           </div>; })}
           {transformDraft && <><div className="edit-guide edit-guide-x"/><div className="edit-guide edit-guide-y"/></>}
         </div></div>
-        <div className="edit-transport"><button aria-label="Go to start" onClick={() => seekTimeline(0)}>▏◀</button><button className="edit-play" aria-label={playing ? "Pause timeline" : "Play timeline"} disabled={!duration} onClick={() => { if (frame >= duration) { setFrame(0); revealTimelineFrame(0); } setPlaying(!playing); }}>{playing ? "Ⅱ" : "▶"}</button><button aria-label="Go to end" disabled={!duration} onClick={() => seekTimeline(duration)}>▶▕</button><output aria-label="Timeline time">{clock(frame)} <span>/ {clock(duration)}</span></output><input type="range" aria-label="Preview seek" min="0" max={Math.max(1, duration)} value={frame} step="1" onChange={event => seekTimeline(Number(event.target.value))}/></div>
+        <div className="edit-transport"><button aria-label="Go to start" onClick={() => seekTimeline(0)}>▏◀</button><button className="edit-play" aria-label={playing ? "Pause timeline" : "Play timeline"} disabled={!duration} onClick={() => { if (frame >= duration) { setFrame(0); revealTimelineFrame(0); } setPlaying(!playing); }}>{playing ? "Ⅱ" : "▶"}</button><button aria-label="Go to end" disabled={!duration} onClick={() => seekTimeline(duration)}>▶▕</button><output aria-label="Timeline time">{clock(frame)} <span>/ {clock(duration)}</span></output><input type="range" aria-label="Preview seek" min="0" max={Math.max(1, duration)} value={frame} step="1" onChange={event => seekTimeline(Number(event.target.value))}/>{buffering && <span role="status">{playing ? "Buffering playback…" : "Loading preview…"}</span>}</div>
       </section>
       {rightOpen && <aside className="edit-properties edit-panel" aria-label="Contextual properties"><h2>{selectedClip ? "Clip properties" : "Project properties"}</h2>{selectedClip && selectedTrack ? <>
         <p className="edit-property-subtitle">{selectedClipAsset?.name || "Text element"} · {selectedTrack.name}{selectedLocked ? " · Track locked" : ""}</p>
@@ -527,12 +570,12 @@ function FadeFramesInput({ value, onCommit }: { value: number; onCommit: (frames
   return <div className="edit-fade-settings"><label>Fade length (frames)<input aria-label="Fade length (frames)" aria-invalid={!!error} type="number" min="1" max="300" step="1" value={draft} onChange={event => { setDraft(event.target.value); setError(""); }} onBlur={finish} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); event.currentTarget.blur(); } else if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); cancel.current = true; event.currentTarget.blur(); } }}/></label><p>{(value / 30).toFixed(2)} seconds per edge; short clips use shorter fades.</p>{error && <p role="alert">{error}</p>}</div>;
 }
 
-function SyncedMedia({ asset, clip, frame, playing, muted, onError }: { asset: Asset; clip: Clip; frame: number; playing: boolean; muted: boolean; onError: (message: string) => void }) {
-  const media = useRef<HTMLMediaElement>(null);
-  useEffect(() => { const node = media.current; if (!node) return; const time = (clip.sourceInFrame + frame - clip.startFrame) / 30; const sync = () => { if (Number.isFinite(time) && (Math.abs(node.currentTime - time) > (playing ? .12 : .01))) node.currentTime = Math.max(0, time); const fade = clip.blocks.find(block => block.blockId === "audio-fade"); const edge = Math.min(Number(fade?.parameters.seconds || 0), clip.durationFrames / 60); const elapsed = (frame - clip.startFrame) / 30; const remaining = (clip.durationFrames - (frame - clip.startFrame)) / 30; const gain = edge ? Math.max(0, Math.min(1, elapsed / edge, remaining / edge)) : 1; node.volume = Math.max(0, Math.min(1, clip.volume * gain)); node.muted = muted; if (playing) void node.play().catch((reason: DOMException) => { if (reason.name !== "AbortError") onError(`Cannot play ${asset.name} in this browser. ${reason.name === "NotAllowedError" ? "Click Play again to allow playback." : "Try an MP4 with H.264 video and AAC audio, or continue editing and export a compatible MP4."}`); }); else node.pause(); }; sync(); node.addEventListener("loadedmetadata", sync, { once: true }); return () => node.removeEventListener("loadedmetadata", sync); }, [asset.url, clip.sourceInFrame, clip.startFrame, clip.durationFrames, clip.volume, clip.blocks, frame, playing, muted, onError]);
-  useEffect(() => { const node = media.current; return () => node?.pause(); }, []);
+function SyncedMedia({ asset, clip, frame, muted, onError, register }: { asset: Asset; clip: Clip; frame: number; muted: boolean; onError: (message: string) => void; register: (id: string, node: HTMLMediaElement | null) => void }) {
+  const media = useRef<HTMLMediaElement | null>(null), eligible = asset.kind !== "audio" || (!muted && clip.volume > 0);
+  const bind = useCallback((node: HTMLMediaElement | null) => { media.current = node; register(clip.id, eligible ? node : null); }, [clip.id, eligible, register]);
+  useLayoutEffect(() => { const node = media.current; if (!node) return; const fade = clip.blocks.find(block => block.blockId === "audio-fade"); const edge = Math.min(Number(fade?.parameters.seconds || 0), clip.durationFrames / 60); const elapsed = (frame - clip.startFrame) / 30; const remaining = (clip.durationFrames - (frame - clip.startFrame)) / 30; const gain = edge ? Math.max(0, Math.min(1, elapsed / edge, remaining / edge)) : 1; node.volume = Math.max(0, Math.min(1, clip.volume * gain)); node.muted = muted; if (!eligible) node.pause(); }, [clip.blocks, clip.durationFrames, clip.startFrame, clip.volume, frame, muted, eligible]);
   const visualStyle: CSSProperties = { filter: clip.blocks.some(block => block.blockId === "grayscale") ? "grayscale(1)" : undefined, opacity: visualFadeOpacity(clip, frame) };
   if (asset.kind === "image") return <img src={asset.url} alt={asset.name} draggable={false} style={visualStyle}/>;
-  if (asset.kind === "audio") return <audio ref={media as React.RefObject<HTMLAudioElement>} src={asset.url} preload="metadata" onError={() => onError(`Cannot decode ${asset.name} for browser preview. Try MP4 with H.264/AAC; original media remains available for export.`)}/>;
-  return <video ref={media as React.RefObject<HTMLVideoElement>} src={asset.url} preload="metadata" playsInline onError={() => onError(`Cannot decode ${asset.name} for browser preview. Try MP4 with H.264/AAC; original media remains available for export.`)} aria-label={`Timeline preview ${asset.name}`} style={visualStyle} />;
+  if (asset.kind === "audio") return <audio ref={bind} src={asset.url} preload="metadata" onError={() => onError(`Cannot decode ${asset.name} for browser preview. Try MP4 with H.264/AAC; original media remains available for export.`)}/>;
+  return <video ref={bind} src={asset.url} preload="metadata" playsInline onError={() => onError(`Cannot decode ${asset.name} for browser preview. Try MP4 with H.264/AAC; original media remains available for export.`)} aria-label={`Timeline preview ${asset.name}`} style={visualStyle} />;
 }

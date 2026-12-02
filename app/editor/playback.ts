@@ -92,3 +92,29 @@ export function captionAtFrame(captions: readonly Caption[], sourceFrame: number
   }
   return best?.caption;
 }
+
+// This entry index lets the playback clock visit even a one-frame media clip
+// before advancing, so that its DOM element can join the readiness barrier.
+const mediaEntries = new WeakMap<PreviewIndex, readonly number[]>();
+export function firstMediaEntryBetween(index: PreviewIndex, after: number, through: number): number | undefined {
+  let starts = mediaEntries.get(index);
+  if (!starts) {
+    const unique = new Set<number>();
+    for (const { track, clips } of index.tracks) {
+      if (track.hidden) continue;
+      for (const clip of clips.clips) {
+        const asset = clip.assetId ? index.assets.get(clip.assetId) : undefined;
+        if (asset?.kind === "video" || (asset?.kind === "audio" && !track.muted && clip.volume > 0)) unique.add(clip.startFrame);
+      }
+    }
+    starts = [...unique].sort((a, b) => a - b); mediaEntries.set(index, starts);
+  }
+  const value = starts[firstTrue(starts.length, position => starts![position] > after)];
+  return value !== undefined && value <= through ? value : undefined;
+}
+
+/** A React frame update can run after a decoder wait or even after its later
+ * recovery. Reject updates scheduled under an earlier clock generation. */
+export function guardedClockFrame(previous: number, next: number, scheduledGeneration: number, currentGeneration: number, waiting: boolean): number {
+  return waiting || scheduledGeneration !== currentGeneration ? previous : next;
+}
