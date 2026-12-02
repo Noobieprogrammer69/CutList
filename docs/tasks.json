@@ -216,13 +216,19 @@
       "id": "AI-002",
       "phase": 4,
       "title": "Discovery and transcript editor integration",
-      "owner": "specialists",
+      "owner": "ai002_clip_transfer",
       "dependencies": [
-        "REV-001"
+        "REV-001",
+        "AI-003",
+        "AI-004"
       ],
       "acceptance": "Grounded suggestions/passages drag to timeline without redundant analysis",
       "status": "IN_PROGRESS",
-      "validation": []
+      "validation": [
+        "AI-004 completes only the owner-checked, opt-in frozen snapshot backend. The default import is still media-only; there is no snapshot retrieval or suggestion/caption apply UI, so AI-002 remains IN_PROGRESS.",
+        "Active native worker on an isolated worktree based at 0f39da0; ownership expanded to app/discovery-source-import.tsx, app/editor/editor-workspace.tsx, worker/discovery_editor.py, app/editor/model.ts and focused tests. Snapshot selection/apply remains opt-in and requires normal-browser and independent security review.",
+        "Implementation remains active in isolated native-agent branch `agent/ai-002-clip-transfer`, based at `0f39da0`; model/UI/API changes are not yet integrated. Independent graph-contract review QA-016 is now running against the base without reading the active implementation worktree."
+      ]
     },
     {
       "id": "QA-002",
@@ -784,7 +790,7 @@
       "validation": [
         "Assigned isolated investigation; no result claimed.",
         "Diagnostic normal, trimmed and section-boundary onset preview geometry closely matched sequential OpenCV decoded frames; Chromium paused-seek output repeats stale frames in the diagnostic. WIP automated sequential decoder/browser tests committed 4515f4a in /tmp/cutlist-caption-onset and included in verified bundle; test run pending.",
-        "Agent and independent reviewer isolated Chromium/export/sequential OpenCV tests passed normal+section frames17\u201322 and trimmed frames0\u20134; onset absence/presence, 30fps and blue witness checked; all yellow-caption bounding edges <=8px at1280 (2px at320). Integrated 1cccec7/5ff7919. Requires optional cv2 in .venv; one centered ASCII cue, sampled frames, not universal animation parity."
+        "Agent and independent reviewer isolated Chromium/export/sequential OpenCV tests passed normal+section frames17–22 and trimmed frames0–4; onset absence/presence, 30fps and blue witness checked; all yellow-caption bounding edges <=8px at1280 (2px at320). Integrated 1cccec7/5ff7919. Requires optional cv2 in .venv; one centered ASCII cue, sampled frames, not universal animation parity."
       ]
     },
     {
@@ -899,14 +905,14 @@
       "id": "BLOCK-006",
       "phase": 3,
       "title": "Investigate cross-dissolve transition semantics",
-      "owner": "specialists",
+      "owner": "block006_feasibility",
       "dependencies": [
         "BLOCK-005"
       ],
       "acceptance": "Propose a bounded, versioned and non-destructive transition contract consistent across preview and export; verify feasibility before implementation",
-      "status": "IN_PROGRESS",
+      "status": "COMPLETED",
       "validation": [
-        "Media specialist assigned isolated architecture and feasibility investigation; no implementation claimed."
+        "Feasibility-only investigation integrated as `24d3941` from agent handoff `8600d46`. The report defines a bounded graph contract and records remaining preview/readiness/removal/audio/lower-layer/parity/performance gates. Agent and independent reviewer each ran the feasibility + transition-validation suites: 8/8 passed. Lead clarified the test to state it checks guard behavior and fixture-byte preservation, then reran 8/8. FFmpeg Skill experiment demonstrates external FFmpeg feasibility only; no Cutlist transition controls, preview or renderer were enabled, and one-frame output/8 GB resource limits remain unverified."
       ]
     },
     {
@@ -932,7 +938,92 @@
       "acceptance": "Completed video analyses can copy the source to an owned editor project and open it; scope and copy limitations are disclosed",
       "status": "COMPLETED",
       "validation": [
-        "Agent and lead independently passed 20 source-import API/media tests; integrated 34 existing and new tests passed. Independent QA verified FIFO and repeated-cancellation fixes. TypeScript passed; actual bundled-sample analysis\u2192import\u2192playable editor passed both agent-worktree and integrated browser runs. Mock picker browser covered selection, duplicate names, stale requests, authorization errors and in-flight notice. No clips, edited ranges or captions are transferred."
+        "Agent and lead independently passed 20 source-import API/media tests; integrated 34 existing and new tests passed. Independent QA verified FIFO and repeated-cancellation fixes. TypeScript passed; actual bundled-sample analysis→import→playable editor passed both agent-worktree and integrated browser runs. Mock picker browser covered selection, duplicate names, stale requests, authorization errors and in-flight notice. No clips, edited ranges or captions are transferred."
+      ]
+    },
+    {
+      "id": "AI-004",
+      "phase": 4,
+      "title": "Freeze discovery results with an authorized editor media import",
+      "owner": "discovery_snapshot",
+      "dependencies": [
+        "AI-003"
+      ],
+      "acceptance": "Explicit owner-checked opt-in freezes the nonprovisional result and source under the discovery job guard, atomically binds a bounded snapshot to the editor asset, cleans it with the asset/project lifecycle, and validates source-frame conversion; no user-facing UI is claimed",
+      "status": "COMPLETED",
+      "validation": [
+        "Five focused suites passed 46/46, including the actual bundled-sample analysis and persisted-result ASGI flow. Independent reviewer reran 46/46 on d8fd728 and found no owner, source binding, provisional-result, quota, transaction or cleanup blocker. Combined default/opt-in behavior keeps ordinary AI-003 import media-only. Snapshot retrieval and UI application are deliberately absent."
+      ]
+    },
+    {
+      "id": "QA-012",
+      "phase": 2,
+      "title": "Freeze editor playhead during native media buffering",
+      "owner": "playback_integration",
+      "dependencies": [
+        "ENG-004"
+      ],
+      "acceptance": "Real native video/audio buffering tests verify playhead freeze, synchronized pause/resume and explicit seek; positive React scheduling and negative controls demonstrate the regression is detected; normal editor acceptance, TypeScript and production build pass",
+      "status": "COMPLETED",
+      "validation": [
+        "All six actual withheld-byte Chromium cases passed: video and audio resume, pause and seek. React scheduling positive control held the committed frame; deliberate negative control advanced it. Focused playback/index tests passed (14), frame-store/clock/readiness tests passed (23), full ordinary editor browser acceptance passed, typecheck and production build passed. Real-byte fixture was synthetic 20-second 160x90 H.264/AAC; no all-codec or long-HD performance claim."
+      ]
+    },
+    {
+      "id": "QA-013",
+      "phase": 1,
+      "title": "Verify editor light/dark theme persistence and cross-tab state",
+      "owner": "editor_theme",
+      "dependencies": [
+        "UI-001"
+      ],
+      "acceptance": "Normal browser verifies theme CSS tokens, accessible selected state, cross-tab synchronization and persistence across reload",
+      "status": "COMPLETED",
+      "validation": [
+        "The integrated normal-browser regression passed for both themes, exact CSS tokens, aria-pressed states, two-tab synchronization and reload persistence. No browser errors were emitted."
+      ]
+    },
+    {
+      "id": "QA-014",
+      "phase": 4,
+      "title": "Independent security and media-feasibility review",
+      "owner": "ai002_security_review",
+      "dependencies": [
+        "AI-004"
+      ],
+      "acceptance": "Read-only reviews of AI-002 snapshot ownership/lifecycle and BLOCK-006 feasibility evidence report accurate scope, concrete tests and remaining gates.",
+      "status": "COMPLETED",
+      "validation": [
+        "Independent read-only review of base `0f39da0` recorded at `docs/agent-reports/AI_002_SECURITY_REVIEW.md`; exact repository-venv base command passed 39 tests in 5.616s. No confirmed base blocker; route-specific authorization, project/asset binding, expiry/deletion and provisional-result tests remain gates for AI-002/QA-015.",
+        "Independently reviewed exact BLOCK-006 source commit `8600d46` in its isolated worktree, ran the focused 8-test suite and confirmed the report accurately scopes the FFmpeg experiment. Identified and corrected the misleading test name; lead reran 8/8."
+      ]
+    },
+    {
+      "id": "QA-015",
+      "phase": 4,
+      "title": "Normal-browser discovery snapshot to editable timeline acceptance",
+      "owner": "lead",
+      "dependencies": [
+        "AI-002"
+      ],
+      "acceptance": "A real sample analysis can be explicitly reviewed, selected source ranges and captions become editable graph data, save/reopen/undo behave correctly, default media-only import remains unchanged, and source bytes remain immutable.",
+      "status": "PENDING",
+      "validation": []
+    },
+    {
+      "id": "QA-016",
+      "phase": 4,
+      "title": "Independent editor graph contract review for discovery transfer",
+      "owner": "ai002_graph_review",
+      "dependencies": [
+        "AI-004",
+        "ENG-001",
+        "ENG-004"
+      ],
+      "acceptance": "Read-only review records existing preview/export caption semantics and concrete invariants/tests for atomic source-range and caption transfer into the versioned graph.",
+      "status": "IN_PROGRESS",
+      "validation": [
+        "Native editor-engine reviewer started on an isolated base worktree; no source/test changes or results claimed yet."
       ]
     }
   ],
@@ -1112,7 +1203,7 @@
       ],
       "worktree": "/tmp/cutlist-active-media-integration",
       "branch": "agent/active-media-integration",
-      "active": true,
+      "active": false,
       "files": []
     },
     {
@@ -1122,7 +1213,7 @@
       ],
       "worktree": "/tmp/cutlist-discovery-editor-snapshot",
       "branch": "development/discovery-editor-snapshot",
-      "active": true,
+      "active": false,
       "files": []
     },
     {
@@ -1132,7 +1223,72 @@
       ],
       "worktree": "/tmp/cutlist-discovery-source-control",
       "branch": "agent/discovery-source-control",
-      "active": true,
+      "active": false,
+      "files": []
+    },
+    {
+      "id": "playback_integration",
+      "taskIds": [
+        "BLOCK-006"
+      ],
+      "worktree": "/tmp/cutlist-active-media-integration",
+      "branch": "agent/active-media-integration",
+      "active": false,
+      "files": [
+        "app/editor/editor-workspace.tsx",
+        "app/editor/frame-store.ts",
+        "app/editor/media-clock-adapter.ts",
+        "app/editor/media-readiness.ts",
+        "tests/editor-active-buffering-diagnostic.mjs",
+        "tests/editor-frame-scheduling-browser.mjs"
+      ]
+    },
+    {
+      "id": "discovery_snapshot",
+      "taskIds": [
+        "AI-002"
+      ],
+      "worktree": "/tmp/cutlist-snapshot-real-sample",
+      "branch": "development/discovery-snapshot-real-sample",
+      "active": false,
+      "files": [
+        "worker/discovery_editor.py",
+        "worker/discovery_editor_snapshot.py",
+        "worker/editor_api.py",
+        "worker/tests/test_discovery_snapshot_sample.py"
+      ]
+    },
+    {
+      "id": "independent_review",
+      "taskIds": [
+        "AI-002",
+        "BLOCK-006"
+      ],
+      "worktree": "/tmp/cutlist-independent-review",
+      "branch": "read-only bundle clone",
+      "active": false,
+      "files": []
+    },
+    {
+      "id": "editor_theme",
+      "taskIds": [
+        "QA-013"
+      ],
+      "worktree": "/tmp/cutlist-ui-001-rev-001",
+      "branch": "agent/ui-001-rev-001",
+      "active": false,
+      "files": [
+        "tests/editor-theme-browser.mjs"
+      ]
+    },
+    {
+      "id": "snapshot_review",
+      "taskIds": [
+        "AI-004"
+      ],
+      "worktree": "/tmp/cutlist-independent-review",
+      "branch": "read-only bundle clone",
+      "active": false,
       "files": []
     }
   ]

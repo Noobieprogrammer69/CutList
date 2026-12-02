@@ -223,3 +223,36 @@ clipboard_review handed off isolated drag 7f2a66f and starts a separate ordinary
 AI-002 durable media backend increment d18242c integrated/pushed; specialists owns next unexposed caption/range contract in /tmp/cutlist-discovery-editor-ranges, branch development/discovery-editor-ranges. editor_ui owns standalone clock /tmp/cutlist-media-clock; clipboard_review owns actual-byte QA.
 
 AI-003 source-only handoff UI completed and pushed aaa3f14 after independent source review and browser acceptance; lead owns integration. QA continues review of editor playback. AI-002 remains assigned to specialists for snapshot/range groundwork.
+
+## Recovery assignments — 2026-12-02
+
+Root main f5966f4 is clean. Durable bundle refs restored into isolated native-agent clones after prior /tmp worktrees were removed. Lead alone owns /tmp/cutlist-development and integration. Active workers: playback_integration, BLOCK-006 ordinary buffering coordinator in /tmp/cutlist-active-media-integration at cd59c51; discovery_snapshot, AI-002 snapshot/sample path in /tmp/cutlist-snapshot-real-sample at f0647ab. Independent_review handed off from /tmp/cutlist-independent-review; four focused playback Node files and 24 snapshot/range Python tests passed, no real-byte browser test. Agent Office status was saved; peer listing is unavailable via plugin in this remote sandbox although localhost:4747 returned HTTP 200. Do not report live peer visibility. RTK was not re-audited. Next gate is the corrected real-sample ASGI test and final six-case normal-editor delayed-byte test; integrate only after lead and independent review.
+
+## December 2 recovered work assignments
+
+| Agent | Task | Worktree / branch | State | Ownership / result |
+|---|---|---|---|---|
+| playback_integration | QA-012 | `/tmp/cutlist-active-media-integration`, `agent/active-media-integration` | COMPLETED / handed off | Playback coordinator, frame store, readiness, and buffering regression files. Exact recovery source tip `3b03471`; integrated scoped commit `fdda734`. |
+| discovery_snapshot | AI-004 | `/tmp/cutlist-discovery-snapshot-current`, `development/discovery-snapshot-current` | COMPLETED / handed off | Snapshot/range modules, discovery import server hooks/tests, contract doc. Exact branch `d8fd728`; integrated as `c2e24f2`. |
+| editor_theme | QA-013 | `/tmp/cutlist-ui-001-rev-001`, `agent/ui-001-rev-001` | COMPLETED / handed off | `tests/editor-theme-browser.mjs`; exact branch `4c16d9a`; integrated as `7ee7d1d`. |
+| independent_review | AI-004 and QA-012 | `/tmp/cutlist-independent-review`, read-only bundle clone | COMPLETED | Independently reran snapshot 46/46 and playback real-byte/scheduling evidence; no edits. |
+| lead | Integration and recovery | `/tmp/cutlist-development`, `development/editor-reliability` | IN_PROGRESS | Owns shared task/docs/checkpoint edits, integration review, comprehensive suite, recovery bundle, and exact-hash remote push. |
+
+
+## Current recovery assignments — 2026-12-02 resumed session
+
+| Agent | Task | Worktree / branch | State | Ownership / result |
+|---|---|---|---|---|
+| ai002_clip_transfer | AI-002 | `/tmp/cutlist-ai-002-clip-transfer`, `agent/ai-002-clip-transfer` | IN_PROGRESS | Discovery source-import UI, owner-bound snapshot read in `worker/discovery_editor.py`, editor graph caption command/model tests; no shared integration edits. |
+| block006_feasibility | BLOCK-006 | `/tmp/cutlist-block006-feasibility`, `agent/block006-cross-dissolve-feasibility` | IN_PROGRESS | Isolated cross-dissolve feasibility report and new focused tests only; no editor/render core edits and no feature enablement. |
+| ai002_security_review | QA-014 | `/tmp/cutlist-ai002-security-review`, `review/ai002-security` | COMPLETED (scoped reviews) | AI-002 base security report integrated; BLOCK-006 handoff independently reviewed and 8 focused tests passed. Route-specific AI-002 review/tests remain with AI-002/QA-015. |
+| lead | QA-015 + integration | `/tmp/cutlist-development`, `development/editor-reliability` | PENDING / IN_PROGRESS | Owns integration browser acceptance, shared status/checkpoint docs, review, bundle and exact-hash push. |
+
+A fresh `git fetch origin development/editor-reliability` succeeded after initial DNS failure and verified the current remote at `0f39da0`. Local commits `747ef6b` and `24d3941` are ahead and await a reviewed exact-hash push. Agent Office accepted the lead status but `office_peers` reported that the office is not open in this remote environment, so no live peer list is claimed.
+
+
+| Agent | Task | Worktree / branch | State | Ownership / result |
+|---|---|---|---|---|
+| ai002_graph_review | QA-016 | isolated base worktree pending confirmation | IN_PROGRESS | Read-only editor graph/caption/undo contract review for AI-002; report file only. Must not inspect active AI-002 worktree. |
+
+Remote sync: fetched `origin/development/editor-reliability` and verified it equals the pushed exact commit `7c499808e0e7b2b1461543d532509180ff6fadee`. BLOCK-006 feasibility and QA-014 scoped reviews are complete. AI-002 implementation remains active.

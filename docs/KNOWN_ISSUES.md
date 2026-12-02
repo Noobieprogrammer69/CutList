@@ -64,3 +64,16 @@ AI-002 transfer WIP must reject a FIFO without blocking: open currently occurs b
 AI-002 FIFO and repeated-cancellation admission issues above are resolved in d18242c, with targeted independent repros and 20 regression tests. Captions, edited segments and frontend handoff are still not supported. Cooperative cancellation after the commit begins may result in an imported asset visible on reload.
 
 Normal editor playback: real delayed HTTP video bytes produced a native waiting event at frame 336 but the timeline advanced to frame 355 before data resumed (synthetic 20s fixture, one Chromium run). No fix is integrated; a standalone coordinator is under development.
+
+December 2 recovery: the previous /tmp worktrees were missing but durable bundle remained intact. Playback still has only an earlier six-case run (5 passed, audio/resume failed) on fdd17fb; a later candidate cd59c51 passed four focused scheduling/helper files but still needs real-byte browser acceptance. Discovery opt-in snapshot candidate f0647ab has 13 focused tests, but corrected full sample ASGI test is pending. Snapshot is not shown or retrievable in the normal editor, and suggestions/captions are still not transferred. Server-side provisional-result reachability requires validation before exposing any workflow.
+
+
+Resolved December 2: normal editor video/audio playback now pauses at actual native buffering events, including stale scheduled-frame protection. Browser evidence covers a synthetic 20-second 160x90 H.264/AAC source only; other codecs, browsers, hardware/network stalls and long-HD throughput remain unmeasured. Discovery snapshots remain explicit internal backend groundwork; no normal UI retrieves or applies them, and AI-002 remains open. Cross-dissolve preview/rendering remains unavailable pending BLOCK-006 acceptance.
+
+
+## Current resumed blockers
+
+- AI-002 snapshot retrieval/caption-range application is not implemented in the integrated tree. An owner-scoped read/apply implementation and independently reviewed normal-browser workflow are pending; default import must continue to import media only.
+- BLOCK-006 feasibility report/test is complete, but cross-dissolve is still not an implemented feature: no transition control/render is enabled pending frame/audio continuity, preview/export parity and resource-bound evidence.
+- An initial remote fetch failed at DNS resolution; a retry succeeded and verified remote `0f39da0`. Resumed local commits are not pushed yet.
+- Agent Office status was saved, but the Office peer tool reported the Office is not open in this remote environment; live activity-list visibility is therefore unverified. A BLOCK-006 patch helper initially wrote only its three assigned untracked report/test files into the protected main checkout; they were preserved unstaged, and the worker is recovering them to the isolated worktree.
